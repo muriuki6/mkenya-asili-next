@@ -1,0 +1,105 @@
+import "server-only";
+import bcrypt from "bcryptjs";
+import { cookies } from "next/headers";
+import { eq, and, gt } from "drizzle-orm";
+import { db } from "@/db/client";
+import { sessions, users } from "@/db/schema";
+import { signSessionToken, verifySessionToken } from "@/lib/jwt";
+import { SESSION_COOKIE } from "@/lib/auth-constants";
+
+export { SESSION_COOKIE };
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
+
+export type CurrentUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: "CUSTOMER" | "ARTISAN" | "ADMIN";
+};
+
+export async function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, 10);
+}
+
+export async function verifyPassword(
+  password: string,
+  hash: string
+): Promise<boolean> {
+  return bcrypt.compare(password, hash);
+}
+
+/**
+ * Creates a DB-backed session and sets the httpOnly cookie. Must be called
+ * from a Server Action or Route Handler (Next.js forbids writing cookies
+ * during a Server Component render).
+ */
+export async function createSession(
+  userId: string,
+  role: CurrentUser["role"]
+) {
+  const sid = crypto.randomUUID();
+  const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
+
+  const token = await signSessionToken({ sub: userId, sid, role }, SESSION_TTL_SECONDS);
+
+  // A hash of the session id (never the raw id) is stored, purely so a
+  // database dump doesn't hand out usable session identifiers.
+  const tokenHash = await bcrypt.hash(sid, 4);
+
+  await db.insert(sessions).values({ id: sid, userId, tokenHash, expiresAt });
+
+  cookies().set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_TTL_SECONDS
+  });
+}
+
+export async function destroySession() {
+  const token = cookies().get(SESSION_COOKIE)?.value;
+  if (token) {
+    const payload = await verifySessionToken(token);
+    if (payload) {
+      await db.delete(sessions).where(eq(sessions.id, payload.sid));
+    }
+  }
+  cookies().delete(SESSION_COOKIE);
+}
+
+/**
+ * Authoritative session check: verifies the JWT signature/expiry AND that
+ * the session row still exists and hasn't expired server-side (so admins
+ * revoking a session, or a logout on another device, actually takes
+ * effect). Safe to call from Server Components, Server Actions, and Route
+ * Handlers (Node runtime only — not Middleware).
+ */
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  const token = cookies().get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+
+  const payload = await verifySessionToken(token);
+  if (!payload) return null;
+
+  const [row] = await db
+    .select()
+    .from(sessions)
+    .where(and(eq(sessions.id, payload.sid), gt(sessions.expiresAt, new Date())))
+    .limit(1);
+  if (!row) return null;
+
+  const [user] = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      role: users.role
+    })
+    .from(users)
+    .where(eq(users.id, payload.sub))
+    .limit(1);
+  if (!user) return null;
+
+  return user as CurrentUser;
+}

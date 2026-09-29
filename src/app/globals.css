@@ -1,0 +1,424 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* --- Warm neutrals ------------------------------------------------- */
+    --bone-rgb: 246 243 236;
+    --bone-dim-rgb: 238 233 223;
+    --bone-deep-rgb: 227 220 207;
+    --ink-rgb: 20 18 15;
+    --ink-soft-rgb: 33 29 25;
+    --ink-lift-rgb: 46 41 35;
+
+    /* --- Primary: deep highland/moss green ----------------------------- */
+    --moss-rgb: 31 70 54;
+    --moss-deep-rgb: 22 50 39;
+    --moss-light-rgb: 44 92 71;
+
+    /* --- Accent: warm ochre ------------------------------------------- */
+    --ochre-rgb: 197 138 58; /* for use on dark surfaces            */
+    --ochre-deep-rgb: 138 93 26; /* for text on light surfaces        */
+    --ochre-light-rgb: 214 163 87;
+
+    --clay-rgb: 154 59 31; /* reserved for error and the registration seal */
+    --stone-rgb: 107 100 90;
+    --stone-faint-rgb: 140 133 120;
+
+    --hair-rgb: 20 18 15;
+    --hair-inv-rgb: 246 243 236;
+
+    color-scheme: light;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    /* Offset in-page anchors so the sticky header never covers a heading. */
+    scroll-padding-top: 6.5rem;
+  }
+
+  body {
+    @apply bg-bone text-ink font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+    /* Avoid horizontal scroll from any oversized child. */
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    @apply font-display font-normal text-ink;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: rgb(var(--moss-rgb) / 0.9);
+    color: rgb(var(--bone-rgb));
+  }
+
+  /* One consistent, high-contrast focus treatment across the whole site. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--moss-rgb));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .on-dark :focus-visible,
+  .on-dark :focus-visible * {
+    outline-color: rgb(var(--ochre-rgb));
+  }
+
+  /* Form controls should inherit the type system. */
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer components {
+  /* --- Rhythm ---------------------------------------------------------- */
+  .shell {
+    width: 100%;
+    max-width: theme("maxWidth.shell");
+    margin-inline: auto;
+    padding-inline: clamp(1.125rem, 0.35rem + 3.2vw, 4.5rem);
+  }
+
+  .shell-narrow {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.125rem, 0.35rem + 3.2vw, 4.5rem);
+  }
+
+  .section-y {
+    padding-block: clamp(3.5rem, 2rem + 6vw, 8rem);
+  }
+
+  .section-y-tight {
+    padding-block: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
+  }
+
+  /* --- The bead --------------------------------------------------------- */
+  /* A hairline drawn as a thread of beads rather than as a solid stroke. This
+     is the indicator the header navigation uses in place of an underline: the
+     same geometry as the registration seal, shrunk to a rule and repeated.
+     Beads are sized in device pixels so the strand stays crisp at any zoom,
+     and every one of them is the current text colour, so the strand inherits
+     whatever surface it lands on. */
+  .bead-rule {
+    background-image: radial-gradient(circle at 50% 50%, currentColor 0 1px, transparent 1.15px);
+    background-size: 6px 100%;
+    background-repeat: repeat-x;
+    background-position: 0 50%;
+  }
+
+  /* The same strand, finer, used as a stitched seam: the bottom edge of the
+     header and the top edge of a menu panel, so the two read as one object. */
+  .bead-thread {
+    background-image: radial-gradient(circle at 50% 50%, currentColor 0 0.5px, transparent 0.65px);
+    background-size: 6px 100%;
+    background-repeat: repeat-x;
+    background-position: 0 50%;
+  }
+
+  /* --- Type utilities -------------------------------------------------- */
+  .eyebrow {
+    @apply font-mono text-label uppercase text-moss;
+  }
+
+  .eyebrow-inv {
+    @apply font-mono text-label uppercase text-ochre;
+  }
+
+  .lede {
+    @apply text-lead text-stone;
+  }
+
+  .prose-body p + p {
+    margin-top: 1.1em;
+  }
+
+  .link-quiet {
+    @apply text-ink underline decoration-1 underline-offset-4 decoration-stone-faint/60 transition-colors hover:text-moss hover:decoration-moss;
+  }
+
+  /* --- Surfaces -------------------------------------------------------- */
+  /* A whisper-thin paper grain. Used on large dark fields only, where it
+     stops flat colour from reading as a solid digital block. */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  }
+
+  /* --- Media ----------------------------------------------------------- */
+  .media {
+    @apply relative overflow-hidden bg-bone-deep;
+  }
+
+  .media img {
+    @apply h-full w-full object-cover;
+    transition: transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  /* Only opt into the slow crop — never globally, it costs paint. */
+  .group:hover .media-zoom img,
+  a:hover .media-zoom img,
+  button:hover .media-zoom img {
+    transform: scale(1.045);
+  }
+
+  .scrim {
+    background: linear-gradient(
+      to top,
+      rgb(12 10 8 / 0.86) 0%,
+      rgb(12 10 8 / 0.52) 34%,
+      rgb(12 10 8 / 0.12) 66%,
+      rgb(12 10 8 / 0) 100%
+    );
+  }
+
+  .scrim-flat {
+    background: linear-gradient(to top, rgb(12 10 8 / 0.8) 0%, rgb(12 10 8 / 0.28) 70%, rgb(12 10 8 / 0) 100%);
+  }
+
+  /* The pool of lamplight a bracelet stands in.
+     The hero object is a transparent render on a flat dark field, so the light
+     that would once have come from a photograph is painted instead: one warm
+     ochre pool behind the object and a cooler moss counter-glow on the type
+     side, both soft enough that the object reads as lit by them rather than
+     pasted on top of them. Size and place it with arbitrary insets, e.g.
+     `inset-x-[8%] bottom-0 top-[14%]`, and pick `.light-pool-right` for an
+     object that sits off to the right on wide screens. */
+  .light-pool {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(46% 42% at 50% 48%, rgb(201 154 59 / 0.22), transparent 72%),
+      radial-gradient(58% 50% at 78% 18%, rgb(201 154 59 / 0.12), transparent 76%),
+      radial-gradient(50% 46% at 6% 74%, rgb(122 143 106 / 0.14), transparent 74%);
+  }
+
+  /* The same pool, for an object that sits high and right on wide screens. */
+  .light-pool-right {
+    background:
+      radial-gradient(42% 40% at 76% 50%, rgb(201 154 59 / 0.24), transparent 72%),
+      radial-gradient(54% 46% at 100% 8%, rgb(201 154 59 / 0.1), transparent 78%),
+      radial-gradient(46% 44% at 22% 84%, rgb(122 143 106 / 0.13), transparent 74%);
+  }
+
+  /* A hairline vignette, so the dark field falls off at the edges and the
+     object sits in a room rather than on a slab of colour. */
+  .room-vignette {
+    background: radial-gradient(120% 96% at 50% 42%, transparent 46%, rgb(6 5 4 / 0.62) 100%);
+  }
+
+  /* A sheet of paper lifted off the page. One shadow for every floating
+     surface in the header, so the nav, its menus and the notification panel
+     share the same elevation and read as the same material. */
+  .panel-lift {
+    box-shadow:
+      0 1px 0 rgb(var(--hair-rgb) / 0.05),
+      0 2px 4px -2px rgb(var(--hair-rgb) / 0.08),
+      0 28px 56px -34px rgb(var(--hair-rgb) / 0.45);
+  }
+
+  /* --- Controls -------------------------------------------------------- */
+  .rail {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, rgb(var(--bone-dim-rgb)) 25%, rgb(var(--bone-rgb)) 37%, rgb(var(--bone-dim-rgb)) 63%);
+    background-size: 400% 100%;
+    animation: skeleton 1.4s ease infinite;
+  }
+  @keyframes skeleton {
+    0% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0 50%;
+    }
+  }
+
+  /* --- Reading the tag -------------------------------------------------
+     A phone comes down onto the plate, holds while it reads, then lifts
+     away. The layer is placed on the plate by projecting the plate's world
+     position, so only the drop itself is animated: one transform on one
+     element, and every keyframe below touches transform and opacity alone. */
+  .scanphone-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 20;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .scanphone {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 50% 100%;
+    animation: scanphone 1.7s cubic-bezier(0.33, 0, 0.2, 1) both;
+    will-change: transform;
+  }
+  .scanphone-svg {
+    display: block;
+    width: var(--phone-w, 116px);
+    height: auto;
+    transform: translate(-50%, -84%) scale(1);
+    filter: drop-shadow(0 26px 32px rgb(0 0 0 / 0.55));
+  }
+  .scanphone-screen {
+    fill: #241a14;
+    transition: fill 0.45s ease;
+  }
+  .scanphone-ui {
+    opacity: 0;
+    transition: opacity 0.5s ease 0.1s;
+  }
+  .scanphone-read {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, 18px);
+    animation: scanread 1.7s ease both;
+  }
+  @keyframes scanphone {
+    0% {
+      transform: translate3d(0, 76px, 0) rotate(-7deg) scale(0.92);
+      opacity: 0;
+    }
+    22% {
+      transform: translate3d(0, 0, 0) rotate(-2deg) scale(1);
+      opacity: 1;
+    }
+    64% {
+      transform: translate3d(0, 0, 0) rotate(-2deg) scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(0, -58px, 0) rotate(4deg) scale(0.97);
+      opacity: 0;
+    }
+  }
+  @keyframes scanread {
+    0%,
+    24% {
+      opacity: 0;
+      transform: translate(-50%, 26px);
+    }
+    38%,
+    64% {
+      opacity: 1;
+      transform: translate(-50%, 18px);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, 10px);
+    }
+  }
+
+  /* A bead dropping down its thread, forever, behind the hero's scroll cue.
+     Keyed by name so the markup can ask for it with an arbitrary animation
+     value and nothing else has to change. */
+  @keyframes hero-scroll {
+    0% {
+      transform: translate3d(0, 0, 0);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(0, 24px, 0);
+      opacity: 0;
+    }
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  /* Hide visually but keep for assistive tech. */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Motion is decoration. Honour the user's preference and drop it.         */
+/* ---------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .media img {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

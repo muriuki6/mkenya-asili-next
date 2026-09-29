@@ -1,0 +1,422 @@
+{
+  "hero-savanna": {
+    "src": "/img/hero-savanna.webp",
+    "w": 1900,
+    "h": 1268,
+    "title": "i Mara savanna landscape, Kenya.jpg",
+    "place": "Maasai Mara, Kenya",
+    "author": "Daniel Case",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Maasai_Mara_savanna_landscape,_Kenya.jpg"
+  },
+  "hero-rift": {
+    "src": "/img/hero-rift.webp",
+    "w": 1900,
+    "h": 1268,
+    "title": "northeast into Great Rift Valley from Subukia lookout, Kenya.jpg",
+    "place": "Great Rift Valley, Kenya",
+    "author": "Daniel Case",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:View_northeast_into_Great_Rift_Valley_from_Subukia_lookout,_Kenya.jpg"
+  },
+  "hero-mountain": {
+    "src": "/img/hero-mountain.webp",
+    "w": 1900,
+    "h": 1263,
+    "title": " Kenya Peaks.jpg",
+    "place": "Mount Kenya",
+    "author": "Galkey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mount_Kenya_Peaks.jpg"
+  },
+  "hero-coast": {
+    "src": "/img/hero-coast.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": " Beach, Kenya - 51974802417.jpg",
+    "place": "Diani Beach, Kenya",
+    "author": "Ninara",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Diani_Beach,_Kenya_-_51974802417.jpg"
+  },
+  "hero-portrait": {
+    "src": "/img/hero-portrait.webp",
+    "w": 1900,
+    "h": 2614,
+    "title": "i Man, Kenya (23661389564).jpg",
+    "place": "Kenya",
+    "author": "Rod Waddington",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Maasai_Man,_Kenya_(23661389564).jpg"
+  },
+  "hero-city": {
+    "src": "/img/hero-city.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": "on Nairobi, Kenya, bustling with pedestrians and cars.jpg",
+    "place": "Nairobi, Kenya",
+    "author": "Stowe14",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Downton_Nairobi,_Kenya,_bustling_with_pedestrians_and_cars.jpg"
+  },
+  "band-nakuru": {
+    "src": "/img/band-nakuru.webp",
+    "w": 1900,
+    "h": 983,
+    "title": "Nakuru, Kenia, 2024-05-19, DD 01-03 PAN.jpg",
+    "place": "Lake Nakuru, Kenya",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lago_Nakuru,_Kenia,_2024-05-19,_DD_01-03_PAN.jpg"
+  },
+  "band-ngong": {
+    "src": "/img/band-ngong.webp",
+    "w": 1900,
+    "h": 601,
+    "title": " Hills Kenya.jpg",
+    "place": "Ngong Hills, Kenya",
+    "author": "Realisticbiscuit",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ngong_Hills_Kenya.jpg"
+  },
+  "comm-samburu": {
+    "src": "/img/comm-samburu.webp",
+    "w": 1900,
+    "h": 1041,
+    "title": "ru warriors at Lake Turkana.jpg",
+    "place": "Samburu, Kenya",
+    "author": "Dr. Ondřej Havelka (cestovatel)",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Samburu_warriors_at_Lake_Turkana.jpg"
+  },
+  "comm-narok": {
+    "src": "/img/comm-narok.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": " Maasai en el Parque Nacional Amboseli 04.jpg",
+    "place": "Amboseli, Kenya",
+    "author": "ProtoplasmaKid",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Villa_Maasai_en_el_Parque_Nacional_Amboseli_04.jpg"
+  },
+  "comm-marsabit": {
+    "src": "/img/comm-marsabit.webp",
+    "w": 1900,
+    "h": 1425,
+    "title": "nset.jpg",
+    "place": "Chalbi, Marsabit County",
+    "author": "Abudoalex",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:NH_sunset.jpg"
+  },
+  "comm-baringo": {
+    "src": "/img/comm-baringo.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": "t over Lake Baringo, Kenya - by Ferdinand Reus.jpg",
+    "place": "Lake Baringo, Kenya",
+    "author": "Ferdinand Reus from Arnhem, Holland",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sunset_over_Lake_Baringo,_Kenya_-_by_Ferdinand_Reus.jpg"
+  },
+  "comm-turkana": {
+    "src": "/img/comm-turkana.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": "t making in El Molo.jpg",
+    "place": "El Molo, Turkana County",
+    "author": "European Commission DG ECHO",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Basket_making_in_El_Molo.jpg"
+  },
+  "comm-pokot": {
+    "src": "/img/comm-pokot.webp",
+    "w": 1900,
+    "h": 1069,
+    "title": "ow in East Pokot 01.jpg",
+    "place": "East Pokot, Kenya",
+    "author": "FlowerJade",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rainbow_in_East_Pokot_01.jpg"
+  },
+  "place-nairobi": {
+    "src": "/img/place-nairobi.webp",
+    "w": 1900,
+    "h": 1211,
+    "title": "bi, Kenya (52559139466).jpg",
+    "place": "Nairobi, Kenya",
+    "author": "Ninara",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nairobi,_Kenya_(52559139466).jpg"
+  },
+  "place-nairobi-2": {
+    "src": "/img/place-nairobi-2.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": "e walking on the street in Nairobi, Kenya.jpg",
+    "place": "Nairobi, Kenya",
+    "author": "AEira-WMF",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:People_walking_on_the_street_in_Nairobi,_Kenya.jpg"
+  },
+  "place-market": {
+    "src": "/img/place-market.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": "bi City Market.jpg",
+    "place": "Nairobi, Kenya",
+    "author": "Queen Asali",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nairobi_City_Market.jpg"
+  },
+  "place-mombasa": {
+    "src": "/img/place-mombasa.webp",
+    "w": 1900,
+    "h": 1268,
+    "title": " from Fort Jesus, 2025 (12).jpg",
+    "place": "Mombasa, Kenya",
+    "author": "Bahnfrend",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Views_from_Fort_Jesus,_2025_(12).jpg"
+  },
+  "place-lamu": {
+    "src": "/img/place-lamu.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": "old town street.jpg",
+    "place": "Lamu, Kenya",
+    "author": "Mzein04",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lamu_old_town_street.jpg"
+  },
+  "place-lamu-2": {
+    "src": "/img/place-lamu-2.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": " wa Mui street Lamu Old Town.jpg",
+    "place": "Lamu Old Town, Kenya",
+    "author": "Abubakarsule533",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Usita_wa_Mui_street_Lamu_Old_Town.jpg"
+  },
+  "place-coast-market": {
+    "src": "/img/place-coast-market.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": "nnon Market, 2025 (01).jpg",
+    "place": "Mombasa, Kenya",
+    "author": "Bahnfrend",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mackinnon_Market,_2025_(01).jpg"
+  },
+  "craft-necklaces": {
+    "src": "/img/craft-necklaces.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": "i Beaded Necklaces.jpg",
+    "place": "Nairobi, Kenya",
+    "author": "Queen Asali",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Maasai_Beaded_Necklaces.jpg"
+  },
+  "craft-bracelet": {
+    "src": "/img/craft-bracelet.webp",
+    "w": 1900,
+    "h": 1262,
+    "title": " woman making beaded bracelet.jpg",
+    "place": "Kenya",
+    "author": "Roberto Carisi",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Masai_woman_making_beaded_bracelet.jpg"
+  },
+  "craft-bracelets": {
+    "src": "/img/craft-bracelets.webp",
+    "w": 1900,
+    "h": 1262,
+    "title": " woman making beaded bracelets 02.jpg",
+    "place": "Kenya",
+    "author": "Roberto Carisi",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Masai_woman_making_beaded_bracelets_02.jpg"
+  },
+  "craft-basket": {
+    "src": "/img/craft-basket.webp",
+    "w": 1900,
+    "h": 1425,
+    "title": "t Weaving.jpg",
+    "place": "Matondoni, Lamu",
+    "author": "Almaddy2022",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Basket_Weaving.jpg"
+  },
+  "craft-carving": {
+    "src": "/img/craft-carving.webp",
+    "w": 1900,
+    "h": 2235,
+    "title": "arving wood products in curio shop near Nanyuki, KE.jpg",
+    "place": "Nanyuki, Kenya",
+    "author": "Daniel Case",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Man_carving_wood_products_in_curio_shop_near_Nanyuki,_KE.jpg"
+  },
+  "craft-carving-2": {
+    "src": "/img/craft-carving-2.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": "Wood Curving.jpg",
+    "place": "Lamu, Kenya",
+    "author": "Huseinali22",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lamu_Wood_Curving.jpg"
+  },
+  "person-man": {
+    "src": "/img/person-man.webp",
+    "w": 1900,
+    "h": 2850,
+    "title": "ait of a Masai man (48061160658).jpg",
+    "place": "Amboseli, Kenya",
+    "author": "Kandukuru Nagarjun from Bangalore, India",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_Masai_man_(48061160658).jpg"
+  },
+  "person-woman": {
+    "src": "/img/person-woman.webp",
+    "w": 1900,
+    "h": 1900,
+    "title": "ait of a Masai woman (48061112781).jpg",
+    "place": "Amboseli, Kenya",
+    "author": "Kandukuru Nagarjun from Bangalore, India",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_Masai_woman_(48061112781).jpg"
+  },
+  "person-jumping": {
+    "src": "/img/person-jumping.webp",
+    "w": 1900,
+    "h": 1425,
+    "title": " tribe men, during traditional jumping ritual, Kenya.jpg",
+    "place": "Kenya",
+    "author": "Lali.dee",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Masai_tribe_men,_during_traditional_jumping_ritual,_Kenya.jpg"
+  },
+  "person-village": {
+    "src": "/img/person-village.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": " Maasai en el Parque Nacional Amboseli 07.jpg",
+    "place": "Amboseli, Kenya",
+    "author": "ProtoplasmaKid",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Villa_Maasai_en_el_Parque_Nacional_Amboseli_07.jpg"
+  },
+  "person-fire": {
+    "src": "/img/person-fire.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": " Maasai en el Parque Nacional Amboseli 05.jpg",
+    "place": "Amboseli, Kenya",
+    "author": "ProtoplasmaKid",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Villa_Maasai_en_el_Parque_Nacional_Amboseli_05.jpg"
+  },
+  "wild-acacia": {
+    "src": "/img/wild-acacia.webp",
+    "w": 1900,
+    "h": 1268,
+    "title": "ant under acacia tree, Mara North Conservancy, Kenya.jpg",
+    "place": "Mara North Conservancy, Kenya",
+    "author": "Daniel Case",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Elephant_under_acacia_tree,_Mara_North_Conservancy,_Kenya.jpg"
+  },
+  "wild-elephant": {
+    "src": "/img/wild-elephant.webp",
+    "w": 1900,
+    "h": 1267,
+    "title": "an bush elephant (Loxodonta africana), Masai Mara.jpg",
+    "place": "Maasai Mara, Kenya",
+    "author": "Hobbyfotowiki",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:African_bush_elephant_(Loxodonta_africana),_Masai_Mara.jpg"
+  },
+  "wild-giraffe": {
+    "src": "/img/wild-giraffe.webp",
+    "w": 1900,
+    "h": 1268,
+    "title": "ulated giraffe bending over to eat in Samburu National Reserve, Kenya.jpg",
+    "place": "Samburu National Reserve",
+    "author": "Daniel Case",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Reticulated_giraffe_bending_over_to_eat_in_Samburu_National_Reserve,_Kenya.jpg"
+  },
+  "landscape-wide": {
+    "src": "/img/landscape-wide.webp",
+    "w": 1600,
+    "h": 800,
+    "title": "arpet plantation of Kericho highlands, in Kenya.jpg",
+    "place": "Kericho highlands, Kenya",
+    "author": "Carter.Maina",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tea_carpet_plantation_of_Kericho_highlands,_in_Kenya.jpg"
+  },
+  "comm-kajiado": {
+    "src": "/img/comm-kajiado.webp",
+    "w": 1600,
+    "h": 1067,
+    "title": "i woman leading community discussion in Kajiado County.jpg",
+    "place": "Kajiado County, Kenya",
+    "author": "Mark Myles Mugambi",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Maasai_woman_leading_community_discussion_in_Kajiado_County.jpg"
+  },
+  "craft-necklace": {
+    "src": "/img/craft-necklace.webp",
+    "w": 1600,
+    "h": 1063,
+    "title": " woman making a beaded necklace.jpg",
+    "place": "Kenya",
+    "author": "Roberto Carisi",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Masai_woman_making_a_beaded_necklace.jpg"
+  },
+  "craft-belt": {
+    "src": "/img/craft-belt.webp",
+    "w": 1600,
+    "h": 1226,
+    "title": "aasai woman making a beaded leather belt on a bowed stick 'frame'.jpg",
+    "place": "Kenya",
+    "author": "FawziaAbdurRahman",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Old_maasai_woman_making_a_beaded_leather_belt_on_a_bowed_stick_%27frame%27.jpg"
+  },
+  "craft-cloth": {
+    "src": "/img/craft-cloth.webp",
+    "w": 1600,
+    "h": 2133,
+    "title": "a ( a maasai cloth).jpg",
+    "place": "Kenya",
+    "author": "Rosemary S Haule",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rubega_(_a_maasai_cloth).jpg"
+  },
+  "craft-beadwork": {
+    "src": "/img/craft-beadwork.webp",
+    "w": 1600,
+    "h": 2400,
+    "title": "tional Maasai beadwork and cultural identity in Kajiado County.jpg",
+    "place": "Kajiado County, Kenya",
+    "author": "Mark Myles Mugambi",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Traditional_Maasai_beadwork_and_cultural_identity_in_Kajiado_County.jpg"
+  },
+  "wild-flamingo": {
+    "src": "/img/wild-flamingo.webp",
+    "w": 1600,
+    "h": 1067,
+    "title": "Nakuru National Park 02 - Lesser Flamingo (Phoeniconaias minor).jpg",
+    "place": "Lake Nakuru National Park",
+    "author": "Thomas Fuhrmann",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lake_Nakuru_National_Park_02_-_Lesser_Flamingo_(Phoeniconaias_minor).jpg"
+  }
+}

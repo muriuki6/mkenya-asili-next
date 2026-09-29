@@ -1,0 +1,58 @@
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { notifications as notificationsTable } from "@/db/schema";
+import type { CurrentUser } from "@/lib/auth";
+import { logoutAction } from "@/lib/auth-actions";
+import { getHeaderData } from "@/lib/header-data";
+import HeaderBar from "./HeaderBar";
+import type { NotificationItem } from "./NotificationBell";
+
+/**
+ * Server wrapper around the client header: the notification query and the panel
+ * data stay on the server, the interaction stays on the client.
+ *
+ * The two run concurrently — the bell does not wait on the collection, the
+ * communities or the ledger, and a slow query in any of them costs the visitor
+ * nothing extra on the way in.
+ */
+export default async function SiteHeader({
+  user,
+  cartCount,
+  unreadCount
+}: {
+  user: CurrentUser | null;
+  cartCount: number;
+  unreadCount: number;
+}) {
+  const notificationsPromise: Promise<NotificationItem[]> = user
+    ? db
+        .select()
+        .from(notificationsTable)
+        .where(eq(notificationsTable.userId, user.id))
+        .orderBy(desc(notificationsTable.createdAt))
+        .limit(6)
+        .then((rows) =>
+          rows.map((r) => ({
+            id: r.id,
+            type: r.type,
+            title: r.title,
+            body: r.body,
+            isRead: r.isRead,
+            createdAt: r.createdAt.toISOString()
+          }))
+        )
+    : Promise.resolve([]);
+
+  const [notifications, data] = await Promise.all([notificationsPromise, getHeaderData()]);
+
+  return (
+    <HeaderBar
+      user={user ? { name: user.name, role: user.role } : null}
+      cartCount={cartCount}
+      unreadCount={unreadCount}
+      notifications={notifications}
+      data={data}
+      onSignOut={logoutAction}
+    />
+  );
+}

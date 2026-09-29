@@ -1,0 +1,164 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getAdminOrderDetail } from "@/lib/queries/admin";
+import { updateOrderStatusAction } from "@/lib/admin-actions/orders";
+import { Chip } from "@/components/ui/SectionHeader";
+import { DataRow } from "@/components/ui/Stat";
+import { Alert } from "@/components/ui/Alert";
+import { Field, Select } from "@/components/ui/Field";
+import { Button, LinkButton } from "@/components/ui/Button";
+import { formatUSD, formatDate } from "@/lib/money";
+
+export const metadata: Metadata = { title: "Admin · Order" };
+
+const STATUS_TONE = {
+  PENDING: "ochre",
+  PAID: "moss",
+  FULFILLED: "neutral",
+  CANCELLED: "clay"
+} as const;
+
+export default async function AdminOrderDetailPage({
+  params,
+  searchParams
+}: {
+  params: { id: string };
+  searchParams: { success?: string };
+}) {
+  const data = await getAdminOrderDetail(params.id);
+  if (!data) notFound();
+
+  const { order, items, ledger } = data;
+  const byBucket = { ARTISAN: 0, PLATFORM: 0, COMMUNITY: 0 } as Record<string, number>;
+  for (const l of ledger) byBucket[l.bucket] = (byBucket[l.bucket] ?? 0) + l.amountUSD;
+
+  return (
+    <div>
+      <p className="font-mono text-label uppercase tracking-wider text-stone">
+        <Link href="/admin/orders" className="transition-colors hover:text-ink">
+          Orders
+        </Link>
+      </p>
+
+      <div className="mt-3 flex flex-wrap items-center gap-4 border-b border-ink/15 pb-6">
+        <h1 className="text-title-sm text-ink">#{order.id.slice(0, 8)}</h1>
+        <Chip tone={STATUS_TONE[order.status as keyof typeof STATUS_TONE] ?? "neutral"}>
+          {order.status}
+        </Chip>
+      </div>
+
+      {searchParams.success && (
+        <div className="mt-6 max-w-prose">
+          <Alert tone="success">Status updated.</Alert>
+        </div>
+      )}
+
+      <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <section aria-label="Order">
+          <h2 className="font-mono text-label uppercase tracking-wider text-stone">Order</h2>
+          <dl className="mt-5 border-t border-ink/15">
+            <DataRow k="Placed" v={formatDate(order.createdAt)} />
+            <DataRow k="Total" v={formatUSD(order.totalAmount)} />
+            <DataRow k="Currency" v={order.currency} />
+            <DataRow k="Customer" v={order.customerName} mono={false} />
+            <DataRow k="Email" v={order.customerEmail} mono={false} />
+          </dl>
+
+          <h3 className="mt-10 font-mono text-label uppercase tracking-wider text-stone">
+            Ship to
+          </h3>
+          <address className="mt-4 not-italic text-[0.9375rem] leading-relaxed text-ink">
+            {order.shippingName}
+            <br />
+            {order.shippingLine1}
+            <br />
+            {order.shippingCity}
+            <br />
+            {order.shippingCountry}
+          </address>
+        </section>
+
+        <section aria-label="Change status">
+          <h2 className="font-mono text-label uppercase tracking-wider text-stone">Status</h2>
+          <form action={updateOrderStatusAction} className="mt-5 max-w-sm">
+            <input type="hidden" name="id" value={order.id} />
+            <Field label="Order status" htmlFor="status">
+              <Select id="status" name="status" defaultValue={order.status}>
+                <option value="PENDING">Pending</option>
+                <option value="PAID">Paid</option>
+                <option value="FULFILLED">Fulfilled</option>
+                <option value="CANCELLED">Cancelled</option>
+              </Select>
+            </Field>
+            <div className="mt-5">
+              <Button type="submit">Update status</Button>
+            </div>
+          </form>
+
+          <h3 className="mt-10 font-mono text-label uppercase tracking-wider text-stone">
+            Ledger split
+          </h3>
+          <dl className="mt-4 border-t border-ink/15">
+            {(["ARTISAN", "PLATFORM", "COMMUNITY"] as const).map((b) => (
+              <DataRow
+                key={b}
+                k={b === "ARTISAN" ? "Maker" : b === "PLATFORM" ? "Platform" : "Community"}
+                v={formatUSD(byBucket[b] ?? 0)}
+              />
+            ))}
+          </dl>
+        </section>
+      </div>
+
+      {/* ── Items ── */}
+      <section aria-label="Items" className="mt-14">
+        <h2 className="font-mono text-label uppercase tracking-wider text-stone">Items</h2>
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <caption className="sr-only">Items in this order</caption>
+            <thead>
+              <tr className="border-b border-ink/25">
+                {["Piece", "Code", "Unit price"].map((h, i) => (
+                  <th
+                    key={h}
+                    scope="col"
+                    className={`py-3 font-mono text-label font-normal uppercase tracking-wider text-stone ${i < 2 ? "pr-6" : "text-right"}`}
+                  >
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((it) => (
+                <tr key={it.id} className="border-b border-ink/12">
+                  <td className="py-4 pr-6">
+                    <Link
+                      href={`/shop/${it.braceletCode}`}
+                      className="text-[0.9375rem] text-ink transition-colors hover:text-moss"
+                    >
+                      {it.designName}
+                    </Link>
+                  </td>
+                  <td className="py-4 pr-6 font-mono text-[0.8125rem] tracking-wide text-stone">
+                    {it.braceletCode}
+                  </td>
+                  <td className="py-4 text-right tabular-nums text-[0.9375rem] text-ink">
+                    {formatUSD(it.unitPrice)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-10">
+          <LinkButton href="/admin/orders" variant="outline">
+            Back to orders
+          </LinkButton>
+        </div>
+      </section>
+    </div>
+  );
+}

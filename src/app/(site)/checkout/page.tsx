@@ -1,0 +1,157 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getCartItems } from "@/lib/cart";
+import { getCurrentUser } from "@/lib/auth";
+import { placeOrderAction } from "@/lib/order-actions";
+import { Swatch } from "@/components/ui/Swatch";
+import { Field, TextInput, Select } from "@/components/ui/Field";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { formatUSD } from "@/lib/money";
+
+export const metadata: Metadata = { title: "Checkout" };
+
+export default async function CheckoutPage({
+  searchParams
+}: {
+  searchParams: { error?: string };
+}) {
+  const [user, items] = await Promise.all([getCurrentUser(), getCartItems()]);
+  if (!user) redirect("/login?next=/checkout");
+  if (items.length === 0) redirect("/cart");
+
+  const total = items.reduce((sum, i) => sum + i.priceUSD, 0);
+
+  return (
+    <Container className="pb-24 pt-12 lg:pt-16">
+      <div className="max-w-3xl">
+        <p className="eyebrow">Checkout</p>
+        <h1 className="mt-6 text-display-2 text-ink">Where should it go?</h1>
+      </div>
+
+      {searchParams.error && (
+        <div className="mt-8 max-w-prose">
+          <Alert tone="error">{searchParams.error}</Alert>
+        </div>
+      )}
+
+      <div className="mt-14 grid gap-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
+        <form action={placeOrderAction} className="max-w-xl">
+          <h2 className="text-title-sm text-ink">Delivery</h2>
+
+          <div className="mt-8 space-y-6">
+            <Field label="Recipient name" htmlFor="shippingName">
+              <TextInput id="shippingName" name="shippingName" required defaultValue={user.name} />
+            </Field>
+
+            <Field label="Street address" htmlFor="shippingLine1">
+              <TextInput
+                id="shippingLine1"
+                name="shippingLine1"
+                required
+                autoComplete="address-line1"
+                placeholder="House and street"
+              />
+            </Field>
+
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="City" htmlFor="shippingCity">
+                <TextInput
+                  id="shippingCity"
+                  name="shippingCity"
+                  required
+                  autoComplete="address-level2"
+                  placeholder="Nairobi"
+                />
+              </Field>
+              <Field label="Country" htmlFor="shippingCountry">
+                <TextInput
+                  id="shippingCountry"
+                  name="shippingCountry"
+                  required
+                  autoComplete="country-name"
+                  placeholder="Kenya"
+                />
+              </Field>
+            </div>
+
+            <Field
+              label="Receipt currency"
+              htmlFor="currency"
+              hint="How your receipt is written. Prices are held in USD and converted for display."
+            >
+              <Select id="currency" name="currency" defaultValue="USD">
+                <option value="USD">USD</option>
+                <option value="KES">KES</option>
+              </Select>
+            </Field>
+          </div>
+
+          {/* Stated plainly, because a checkout that takes money with no gateway
+              must never let you think a card was charged. */}
+          <div className="mt-10 max-w-prose">
+            <Alert tone="info" title="How payment is taken">
+              No card is charged at this step. Placing an order records it as paid and reserves your
+              piece straight away — M-Pesa and card settlement are completed with you directly, and
+              the ledger split is written the moment the order is placed.
+            </Alert>
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Button type="submit" size="lg">
+              Place order &middot; {formatUSD(total)}
+            </Button>
+            <p className="text-[0.8125rem] leading-relaxed text-stone">
+              By placing the order you accept our terms of sale and the documented split shown in
+              your order.
+            </p>
+          </div>
+        </form>
+
+        {/* ── Summary ── */}
+        <aside className="lg:sticky lg:top-28 lg:self-start">
+          <div className="border-t border-ink/15 pt-6">
+            <h2 className="font-mono text-label uppercase tracking-wider text-stone">
+              Order summary
+            </h2>
+
+            <ul className="mt-6 border-t border-ink/12">
+              {items.map((item) => (
+                <li key={item.id} className="flex items-center gap-4 border-b border-ink/12 py-4">
+                  <Swatch colors={item.designColors} size={44} beads={18} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[0.9375rem] text-ink">{item.designName}</p>
+                    <p className="mt-0.5 font-mono text-label tracking-wider text-stone-faint">
+                      {item.code}
+                    </p>
+                  </div>
+                  <span className="flex-none tabular-nums text-[0.9375rem] text-ink">
+                    {formatUSD(item.priceUSD)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <dl className="mt-6 space-y-3">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-[0.9375rem] text-stone">Subtotal</dt>
+                <dd className="tabular-nums text-[0.9375rem] text-ink">{formatUSD(total)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-[0.9375rem] text-stone">Shipping</dt>
+                <dd className="text-[0.9375rem] text-stone">Not modelled</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 border-t border-ink/15 pt-3.5">
+                <dt className="font-display text-[1.1rem] text-ink">Total</dt>
+                <dd className="font-display text-[1.5rem] tabular-nums text-ink">
+                  {formatUSD(total)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </Container>
+  );
+}

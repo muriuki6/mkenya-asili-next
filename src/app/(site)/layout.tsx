@@ -1,0 +1,81 @@
+import type { Metadata } from "next";
+import { getCurrentUser } from "@/lib/auth";
+import { getCartCount } from "@/lib/cart";
+import { db } from "@/db/client";
+import { notifications as notificationsTable } from "@/db/schema";
+import { and, eq } from "drizzle-orm";
+import { fontVariables } from "@/lib/fonts";
+import SiteHeader from "@/components/layout/SiteHeader";
+import SiteFooter from "@/components/layout/SiteFooter";
+import { MainFrame } from "@/components/layout/MainFrame";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: {
+    default: "Mkenya Asili — Kenyan Craft, Provenance & Community Impact",
+    template: "%s · Mkenya Asili"
+  },
+  description:
+    "One-off Kenyan bracelets, each with a digital passport: the community it came from, the maker it documents, and the ledger showing where the money lands.",
+  openGraph: {
+    type: "website",
+    siteName: "Mkenya Asili",
+    title: "Mkenya Asili — Kenyan Craft, Provenance & Community Impact",
+    description:
+      "One-off Kenyan bracelets, each with a digital passport and a published impact ledger.",
+    locale: "en_KE"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mkenya Asili — Kenyan Craft, Provenance & Community Impact",
+    description:
+      "One-off Kenyan bracelets, each with a digital passport and a published impact ledger."
+  },
+  robots: { index: true, follow: true }
+};
+
+export const viewport = {
+  themeColor: "#F6F3EC",
+  colorScheme: "light"
+};
+
+/**
+ * The public site's own root layout.
+ *
+ * This lives in the `(site)` route group rather than at the app root, which is
+ * what lets `/admin` have a completely different shell — no public header, no
+ * public footer, its own sidebar and its own scroll behaviour — while sharing
+ * the same fonts, palette and type system. A route group changes nothing about
+ * the URLs: `/shop` here is `/shop` everywhere.
+ *
+ * The session work lives here rather than in the app root so the admin area does
+ * not pay for a cart count and a notification query it will never use.
+ */
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser();
+  const cartCount = await getCartCount();
+
+  let unreadCount = 0;
+  if (user) {
+    const rows = await db
+      .select({ id: notificationsTable.id })
+      .from(notificationsTable)
+      .where(and(eq(notificationsTable.userId, user.id), eq(notificationsTable.isRead, false)));
+    unreadCount = rows.length;
+  }
+
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only-focusable fixed left-4 top-4 z-[100] rounded-[3px] bg-ink px-4 py-2.5 text-[0.875rem] text-bone"
+      >
+        Skip to content
+      </a>
+
+      <SiteHeader user={user} cartCount={cartCount} unreadCount={unreadCount} />
+      <MainFrame>{children}</MainFrame>
+      <SiteFooter />
+    </>
+  );
+}

@@ -1,0 +1,899 @@
+/* eslint-disable no-console */
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import bcrypt from "bcryptjs";
+import path from "path";
+import * as schema from "../src/db/schema";
+import { splitAmount } from "../src/lib/money";
+
+const dbPath = (process.env.DATABASE_URL ?? "file:./dev.db").replace(/^file:/, "");
+const sqlite = new Database(path.resolve(process.cwd(), dbPath));
+sqlite.pragma("foreign_keys = ON");
+const db = drizzle(sqlite, { schema });
+
+const uid = () => crypto.randomUUID();
+const hash = (pw: string) => bcrypt.hashSync(pw, 10);
+
+async function main() {
+  console.log("Seeding Mkenya Asili initial data...");
+
+  // Wipe existing rows (idempotent re-seed) — children first for FKs.
+  const tablesInDeleteOrder = [
+    "notifications",
+    "reward_events",
+    "circle_memberships",
+    "ledger_entries",
+    "order_items",
+    "orders",
+    "journey_events",
+    "story_unlocks",
+    "bracelets",
+    "designs",
+    "artisan_profiles",
+    // `impact_initiatives` references `communities`, so it has to be cleared
+    // before them. It was missing from this list, which made every re-seed fail
+    // with a foreign key error the moment an initiative existed.
+    "impact_initiatives",
+    "communities",
+    "password_resets",
+    "sessions",
+    // Admin access tables reference `users`, so they go first. `admin_audit_log`
+    // is deliberately NOT wiped: it is an append-only record of what
+    // administrators did, and re-seeding the catalogue is not a reason to erase
+    // the history of it.
+    "admin_user_roles",
+    "admin_roles",
+    "users"
+  ];
+  for (const table of tablesInDeleteOrder) {
+    sqlite.prepare(`DELETE FROM ${table}`).run();
+  }
+
+  // ---------------------------------------------------------------------
+  // Communities
+  // ---------------------------------------------------------------------
+  const communities = {
+    samburu: uid(),
+    narok: uid(),
+    kajiado: uid(),
+    marsabit: uid(),
+    baringo: uid(),
+    turkana: uid(),
+    westPokot: uid()
+  };
+
+  await db.insert(schema.communities).values([
+    {
+      id: communities.samburu,
+      slug: "samburu",
+      name: "Samburu",
+      county: "Samburu County",
+      status: "ACTIVE",
+      summary: "Beadwork, pastoral heritage, jewellery and traditional ornamentation.",
+      description:
+        "The Samburu are semi-nomadic pastoralists of north-central Kenya, closely related to the Maasai. Beadwork here marks age, marital status and social standing, worked in bright, densely layered collars and bands.",
+      lat: 1.1,
+      lon: 36.7
+    },
+    {
+      id: communities.narok,
+      slug: "narok",
+      name: "Maasai Mara / Narok",
+      county: "Narok County",
+      status: "ACTIVE",
+      summary: "Maasai beadwork, geometric symbolism and pastoral culture.",
+      description:
+        "Narok County, home to the Maasai Mara, has one of the best-known Maasai beadworking traditions, using geometric patterns that encode clan, age-set and ceremonial meaning.",
+      lat: -1.08,
+      lon: 35.87
+    },
+    {
+      id: communities.kajiado,
+      slug: "kajiado",
+      name: "Kajiado",
+      county: "Kajiado County",
+      status: "ACTIVE",
+      summary: "Beadwork, leatherwork and pastoral artistry.",
+      description:
+        "Kajiado County sits on Nairobi's southern edge and is a centre of Maasai craftsmanship, combining beadwork with leatherwork drawing on generations of pastoral life.",
+      lat: -1.85,
+      lon: 36.78
+    },
+    {
+      id: communities.marsabit,
+      slug: "marsabit",
+      name: "Marsabit",
+      county: "Marsabit County",
+      status: "FUTURE",
+      summary: "Rendille, Gabbra and Borana craft traditions.",
+      description:
+        "Marsabit County in northern Kenya is home to the Rendille, Gabbra and Borana communities, each with distinct craft traditions not yet part of the Mkenya Asili network.",
+      lat: 2.33,
+      lon: 37.99
+    },
+    {
+      id: communities.baringo,
+      slug: "baringo",
+      name: "Baringo",
+      county: "Baringo County",
+      status: "FUTURE",
+      summary: "Pokot and Tugen ornamentation, weaving and traditional craft.",
+      description:
+        "Baringo County is home to Pokot and Tugen communities, known for ornamentation and weaving techniques that Mkenya Asili hopes to document in a future phase.",
+      lat: 0.47,
+      lon: 35.97
+    },
+    {
+      id: communities.turkana,
+      slug: "turkana",
+      name: "Turkana",
+      county: "Turkana County",
+      status: "FUTURE",
+      summary: "Distinctive bead structures, ornamentation and cultural design.",
+      description:
+        "Turkana County in Kenya's far north-west has a distinctive beadworking style with structural, sculptural forms unlike its pastoral neighbours.",
+      lat: 3.12,
+      lon: 35.6
+    },
+    {
+      id: communities.westPokot,
+      slug: "west-pokot",
+      name: "West Pokot",
+      county: "West Pokot County",
+      status: "FUTURE",
+      summary: "Traditional bead styling, colour systems and artistic heritage.",
+      description:
+        "West Pokot County has its own colour systems and styling conventions in beadwork, related to but distinct from neighbouring Baringo.",
+      lat: 1.24,
+      lon: 35.11
+    }
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Users
+  // ---------------------------------------------------------------------
+  const adminId = uid();
+  const naisulaUserId = uid();
+  const aminaId = uid();
+  const customer2Id = uid();
+  const customer3Id = uid();
+
+  await db.insert(schema.users).values([
+    {
+      id: adminId,
+      name: "Wanjiru Kamau",
+      email: "admin@mkenyaasili.com",
+      passwordHash: hash("Admin1234!"),
+      role: "ADMIN"
+    },
+    {
+      id: naisulaUserId,
+      name: "Naisula Sankei",
+      email: "naisula@mkenyaasili.com",
+      passwordHash: hash("Artisan1234!"),
+      role: "ARTISAN"
+    },
+    {
+      id: aminaId,
+      name: "Amina Yusuf",
+      email: "amina@example.com",
+      passwordHash: hash("Customer1234!"),
+      role: "CUSTOMER"
+    },
+    {
+      id: customer2Id,
+      name: "Tom Whitfield",
+      email: "tom@example.com",
+      passwordHash: hash("Customer1234!"),
+      role: "CUSTOMER"
+    },
+    {
+      id: customer3Id,
+      name: "Grace Mwangi",
+      email: "grace@example.com",
+      passwordHash: hash("Customer1234!"),
+      role: "CUSTOMER"
+    }
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Administrator roles
+  // ---------------------------------------------------------------------
+  // Every role the platform recognises, created whether or not anyone holds it.
+  // The permission grants live in `src/lib/admin/permissions.ts` — the
+  // application code, not this script, is the single authority on what a role
+  // may do. This table only records that the role exists.
+  const adminRoleIds = {
+    SUPER_ADMIN: uid(),
+    SHOP_ADMIN: uid(),
+    CONTENT_ADMIN: uid(),
+    COMMUNITY_ADMIN: uid(),
+    MODERATOR: uid(),
+    SUPPORT_ADMIN: uid(),
+    ANALYTICS_ADMIN: uid()
+  };
+
+  await db.insert(schema.adminRoles).values([
+    {
+      id: adminRoleIds.SUPER_ADMIN,
+      key: "SUPER_ADMIN",
+      label: "Super admin",
+      description: "Unrestricted access to every area, including roles and the audit log."
+    },
+    {
+      id: adminRoleIds.SHOP_ADMIN,
+      key: "SHOP_ADMIN",
+      label: "Shop admin",
+      description: "Products, categories, collections, inventory and orders."
+    },
+    {
+      id: adminRoleIds.CONTENT_ADMIN,
+      key: "CONTENT_ADMIN",
+      label: "Content admin",
+      description: "Stories, featured content and the site’s published pages."
+    },
+    {
+      id: adminRoleIds.COMMUNITY_ADMIN,
+      key: "COMMUNITY_ADMIN",
+      label: "Community admin",
+      description: "Communities, their members and the artisans who make the work."
+    },
+    {
+      id: adminRoleIds.MODERATOR,
+      key: "MODERATOR",
+      label: "Moderator",
+      description: "Reviews, reported content, passports and reports."
+    },
+    {
+      id: adminRoleIds.SUPPORT_ADMIN,
+      key: "SUPPORT_ADMIN",
+      label: "Support admin",
+      description: "Customer accounts, orders on behalf of customers, and enquiries."
+    },
+    {
+      id: adminRoleIds.ANALYTICS_ADMIN,
+      key: "ANALYTICS_ADMIN",
+      label: "Analytics admin",
+      description: "Reporting and analytics. Read-only everywhere else."
+    }
+  ]);
+
+  // The seeded administrator is given SUPER_ADMIN and nothing else. Authority
+  // comes from this recorded assignment, not from `users.role` — which is only
+  // the coarse "may enter the admin area at all" flag the middleware checks.
+  await db.insert(schema.adminUserRoles).values([
+    {
+      id: uid(),
+      userId: adminId,
+      roleId: adminRoleIds.SUPER_ADMIN,
+      grantedBy: adminId
+    }
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Artisans
+  // ---------------------------------------------------------------------
+  const artisans = {
+    naisula: uid(),
+    lekishon: uid(),
+    ntinyari: uid(),
+    nashipae: uid(),
+    kiptoo: uid()
+  };
+
+  await db.insert(schema.artisanProfiles).values([
+    {
+      id: artisans.naisula,
+      userId: naisulaUserId,
+      communityId: communities.kajiado,
+      name: "Naisula Sankei",
+      origin: "Kajiado County, Rift Valley, Kenya",
+      bio: "Naisula has worked in Maasai ceremonial beadwork for over two decades, learning from her grandmother and now teaching her own daughters.",
+      craftHistory:
+        "Naisula began beading at age seven, first practising simple single-strand patterns before progressing to multi-strand warrior adornments used in ceremonial dress.",
+      specialization: "Maasai Ceremonial Beadwork & Warrior Adornments",
+      yearsActive: 23,
+      piecesMade: 500,
+      countriesReached: 25,
+      quote:
+        "I learned beadwork from my grandmother when I was seven years old. Each bracelet I create carries the wisdom of generations. Through this work, I support my three children's education and keep our traditions alive for future generations.",
+      swatchSeed: 7
+    },
+    {
+      id: artisans.lekishon,
+      userId: null,
+      communityId: communities.samburu,
+      name: "Naomi Lekishon",
+      origin: "Samburu County, Rift Valley, Kenya",
+      bio: "Naomi leads a cooperative of eleven beadworkers in her manyatta, specialising in the dense collar work Samburu beadwork is known for.",
+      craftHistory:
+        "Naomi trained under her mother and aunts, and now trains younger women in the community, passing on colour conventions specific to Samburu age-sets.",
+      specialization: "Samburu Collar Beadwork & Age-Set Ornamentation",
+      yearsActive: 18,
+      piecesMade: 340,
+      countriesReached: 14,
+      quote:
+        "Every colour we choose says something about who is wearing it. When I teach a young girl to bead, I am teaching her to read our history.",
+      swatchSeed: 23
+    },
+    {
+      id: artisans.ntinyari,
+      userId: null,
+      communityId: communities.narok,
+      name: "Sarah Ntinyari",
+      origin: "Narok County, Rift Valley, Kenya",
+      bio: "Sarah is known across the Maasai Mara region for precise geometric beadwork used in wedding and coming-of-age ceremonies.",
+      craftHistory:
+        "Sarah apprenticed for six years before being permitted to bead pieces for warrior initiation ceremonies, a mark of standing within her community.",
+      specialization: "Maasai Geometric Beadwork & Ceremonial Pieces",
+      yearsActive: 15,
+      piecesMade: 260,
+      countriesReached: 9,
+      quote:
+        "A pattern is never just decoration. Every triangle and line has a reason for being there, and I only bead what I was taught is true to it.",
+      swatchSeed: 41
+    },
+    {
+      id: artisans.nashipae,
+      userId: null,
+      communityId: communities.kajiado,
+      name: "Nashipae Ole Sankale",
+      origin: "Kajiado County, Rift Valley, Kenya",
+      bio: "Nashipae combines beadwork with leatherwork, a pairing distinctive to parts of Kajiado.",
+      craftHistory:
+        "Nashipae's family has worked leather and hide for three generations; she added beadwork detailing after marrying into a beading family.",
+      specialization: "Beaded Leatherwork",
+      yearsActive: 11,
+      piecesMade: 150,
+      countriesReached: 6,
+      quote: "The leather is our grandfathers' craft, the beads are our grandmothers'. I try to honour both.",
+      swatchSeed: 58
+    },
+    {
+      id: artisans.kiptoo,
+      userId: null,
+      communityId: communities.samburu,
+      name: "Christine Kiptoo",
+      origin: "Samburu County, Rift Valley, Kenya",
+      bio: "Christine is one of the youngest lead beadworkers in her cooperative, known for adapting traditional colourways into contemporary pieces.",
+      craftHistory:
+        "Christine trained under Naomi Lekishon and now runs a smaller group of beadworkers focused on pieces for the diaspora market.",
+      specialization: "Contemporary Samburu Beadwork",
+      yearsActive: 9,
+      piecesMade: 120,
+      countriesReached: 7,
+      quote: "I want someone in Nairobi or in Manchester to wear this and ask where it came from, and to get a true answer.",
+      swatchSeed: 12
+    }
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Designs
+  // ---------------------------------------------------------------------
+  const designs = {
+    warriorsPride: uid(),
+    moransReturn: uid(),
+    beadedHorizon: uid(),
+    riverSong: uid(),
+    maraSunrise: uid(),
+    duskCollar: uid()
+  };
+
+  await db.insert(schema.designs).values([
+    {
+      id: designs.warriorsPride,
+      slug: "warriors-pride",
+      name: "Warrior's Pride",
+      communityId: communities.kajiado,
+      artisanId: artisans.naisula,
+      story:
+        "The Warrior's Pride design is inspired by traditional Maasai coming-of-age ceremonies. The bold red and blue pattern represents the journey from youth to warrior, while the white bands symbolise the purity of purpose and community bonds.",
+      designInspiration:
+        "Inspired by the Maasai Enkiama ceremony, the warrior initiation rite where young men transition into protectors of the community. The bold geometric pattern mirrors the shields carried by warriors.",
+      dailyLifeContext:
+        "For generations, beadwork has been central to Kenyan pastoral communities. Each piece serves as a form of communication, expressing identity, social status and life stages within the community.",
+      symbolicPatterns:
+        "The patterns and colour combinations in this bracelet follow traditional designs refined over centuries. Each element carries specific meaning recognised by community members, not arbitrary decoration.",
+      livingTradition:
+        "By wearing this bracelet, you participate in preserving these traditional art forms. Mkenya Asili is committed to ensuring the meanings behind each design are documented, respected and shared authentically.",
+      colors: "red,white,green,gold,blue,black",
+      category: "Bracelets"
+    },
+    {
+      id: designs.moransReturn,
+      slug: "morans-return",
+      name: "Moran's Return",
+      communityId: communities.kajiado,
+      artisanId: artisans.nashipae,
+      story:
+        "Moran's Return combines a beaded band with a slender leather backing, a style worn to welcome warriors home from cattle-herding journeys.",
+      designInspiration:
+        "Drawn from the homecoming rituals that mark a moran's return to the manyatta, when families exchange beaded gifts.",
+      dailyLifeContext:
+        "Leather and bead combinations mark practical resilience alongside decoration, suited to daily wear during pastoral work.",
+      symbolicPatterns:
+        "Alternating red and black bands represent strength and endurance, framed by the natural leather beneath.",
+      livingTradition:
+        "Nashipae teaches this combined technique to two apprentices in Kajiado, keeping the leather-and-bead pairing from disappearing.",
+      colors: "red,black,gold",
+      category: "Bracelets"
+    },
+    {
+      id: designs.beadedHorizon,
+      slug: "beaded-horizon",
+      name: "Beaded Horizon",
+      communityId: communities.samburu,
+      artisanId: artisans.lekishon,
+      story:
+        "Beaded Horizon takes its band structure from the wide collars worn at Samburu naming ceremonies, scaled down for daily wear.",
+      designInspiration:
+        "Inspired by the layered horizon of the Samburu lowlands at sunrise, when naming ceremonies are traditionally held.",
+      dailyLifeContext:
+        "Samburu beadwork marks age-set transitions; a young woman's beadwork changes as she moves through recognised life stages.",
+      symbolicPatterns:
+        "Horizontal bands in blue and white represent sky and highland pasture; the gold thread marks a completed age-set transition.",
+      livingTradition:
+        "Naomi's cooperative trains younger beadworkers each season so the specific Samburu colour grammar is not lost to simplified commercial patterns.",
+      colors: "blue,white,gold,black",
+      category: "Bracelets"
+    },
+    {
+      id: designs.riverSong,
+      slug: "river-song",
+      name: "River Song",
+      communityId: communities.samburu,
+      artisanId: artisans.kiptoo,
+      story:
+        "River Song is a contemporary reinterpretation of a Samburu wedding pattern, adapted by Christine for everyday wear while keeping its colour grammar intact.",
+      designInspiration:
+        "Inspired by the seasonal rivers that sustain Samburu grazing land, and by patterns traditionally beaded for wedding attire.",
+      dailyLifeContext:
+        "Wedding beadwork is among the most elaborate in Samburu tradition; this design simplifies the structure while keeping the colour sequence.",
+      symbolicPatterns:
+        "Green and blue bands represent water and grazing land; white marks the bride's household in the original ceremonial piece.",
+      livingTradition:
+        "Christine consults elders in her cooperative before adapting any ceremonial pattern for everyday pieces, to keep the adaptation respectful.",
+      colors: "green,blue,white,gold",
+      category: "Bracelets"
+    },
+    {
+      id: designs.maraSunrise,
+      slug: "mara-sunrise",
+      name: "Mara Sunrise",
+      communityId: communities.narok,
+      artisanId: artisans.ntinyari,
+      story:
+        "Mara Sunrise uses the layered orange-and-red palette worn during Maasai wedding ceremonies in the Mara region.",
+      designInspiration:
+        "Inspired by sunrise over the Maasai Mara plains, a time associated with new beginnings in Maasai ceremony.",
+      dailyLifeContext:
+        "Wedding beadwork in Narok uses colour intensity to signal the importance of an occasion, more saturated palettes for more significant events.",
+      symbolicPatterns:
+        "Red represents bravery and unity, orange represents the land, and the fine white outline traditionally marks a blessing from elders.",
+      livingTradition:
+        "Sarah only beads wedding-pattern pieces after a community blessing, a practice she has kept for pieces sold through Mkenya Asili.",
+      colors: "red,gold,white,black",
+      category: "Bracelets"
+    },
+    {
+      id: designs.duskCollar,
+      slug: "dusk-collar",
+      name: "Dusk Collar",
+      communityId: communities.narok,
+      artisanId: artisans.ntinyari,
+      story:
+        "Dusk Collar is a narrower, everyday-wear version of ceremonial collar beadwork, in a muted palette suited to daily use.",
+      designInspiration: "Inspired by the colours of dusk settling over the Mara plains.",
+      dailyLifeContext:
+        "Everyday beadwork uses simpler, more muted palettes than ceremonial pieces, allowing beadwork to be worn during ordinary pastoral work.",
+      symbolicPatterns: "Deep blue and muted gold alternate in a simple repeating band, without ceremonial-only motifs.",
+      livingTradition: "Sarah developed this design specifically for pieces intended to travel outside the community, keeping ceremonial-only patterns reserved.",
+      colors: "blue,gold,black",
+      category: "Bracelets"
+    }
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Bracelets
+  // ---------------------------------------------------------------------
+  type BraceletSeed = {
+    id: string;
+    code: string;
+    designId: string;
+    artisanId: string;
+    communityId: string;
+    editionNumber: number;
+    editionSize: number;
+    priceUSD: number;
+    priceKES: number;
+    status: "IN_STOCK" | "SOLD" | "ACTIVATED";
+    ownerId: string | null;
+    createdAt: Date;
+    activatedAt: Date | null;
+  };
+
+  const mb001 = uid();
+  const braceletSeeds: BraceletSeed[] = [
+    {
+      id: mb001,
+      code: "MB001",
+      designId: designs.warriorsPride,
+      artisanId: artisans.naisula,
+      communityId: communities.kajiado,
+      editionNumber: 1,
+      editionSize: 100,
+      priceUSD: 35,
+      priceKES: 2000,
+      status: "ACTIVATED",
+      ownerId: aminaId,
+      createdAt: new Date("2026-02-15T09:00:00Z"),
+      activatedAt: new Date("2026-03-01T12:00:00Z")
+    },
+    {
+      id: uid(),
+      code: "MB002",
+      designId: designs.warriorsPride,
+      artisanId: artisans.naisula,
+      communityId: communities.kajiado,
+      editionNumber: 2,
+      editionSize: 100,
+      priceUSD: 35,
+      priceKES: 2000,
+      status: "IN_STOCK",
+      ownerId: null,
+      createdAt: new Date("2026-02-15T09:05:00Z"),
+      activatedAt: null
+    },
+    {
+      id: uid(),
+      code: "MB003",
+      designId: designs.moransReturn,
+      artisanId: artisans.nashipae,
+      communityId: communities.kajiado,
+      editionNumber: 1,
+      editionSize: 60,
+      priceUSD: 42,
+      priceKES: 2400,
+      status: "IN_STOCK",
+      ownerId: null,
+      createdAt: new Date("2026-02-18T09:00:00Z"),
+      activatedAt: null
+    },
+    {
+      id: uid(),
+      code: "MB004",
+      designId: designs.moransReturn,
+      artisanId: artisans.nashipae,
+      communityId: communities.kajiado,
+      editionNumber: 2,
+      editionSize: 60,
+      priceUSD: 42,
+      priceKES: 2400,
+      status: "SOLD",
+      ownerId: customer2Id,
+      createdAt: new Date("2026-02-18T09:10:00Z"),
+      activatedAt: null
+    },
+    {
+      id: uid(),
+      code: "MB005",
+      designId: designs.beadedHorizon,
+      artisanId: artisans.lekishon,
+      communityId: communities.samburu,
+      editionNumber: 1,
+      editionSize: 80,
+      priceUSD: 32,
+      priceKES: 1850,
+      status: "IN_STOCK",
+      ownerId: null,
+      createdAt: new Date("2026-02-20T09:00:00Z"),
+      activatedAt: null
+    },
+    {
+      id: uid(),
+      code: "MB006",
+      designId: designs.beadedHorizon,
+      artisanId: artisans.lekishon,
+      communityId: communities.samburu,
+      editionNumber: 2,
+      editionSize: 80,
+      priceUSD: 32,
+      priceKES: 1850,
+      status: "SOLD",
+      ownerId: customer3Id,
+      createdAt: new Date("2026-02-20T09:12:00Z"),
+      activatedAt: null
+    },
+    {
+      id: uid(),
+      code: "MB007",
+      designId: designs.riverSong,
+      artisanId: artisans.kiptoo,
+      communityId: communities.samburu,
+      editionNumber: 1,
+      editionSize: 50,
+      priceUSD: 38,
+      priceKES: 2150,
+      status: "IN_STOCK",
+      ownerId: null,
+      createdAt: new Date("2026-02-22T09:00:00Z"),
+      activatedAt: null
+    },
+    {
+      id: uid(),
+      code: "MB008",
+      designId: designs.maraSunrise,
+      artisanId: artisans.ntinyari,
+      communityId: communities.narok,
+      editionNumber: 1,
+      editionSize: 70,
+      priceUSD: 40,
+      priceKES: 2300,
+      status: "IN_STOCK",
+      ownerId: null,
+      createdAt: new Date("2026-02-25T09:00:00Z"),
+      activatedAt: null
+    },
+    {
+      id: uid(),
+      code: "MB009",
+      designId: designs.maraSunrise,
+      artisanId: artisans.ntinyari,
+      communityId: communities.narok,
+      editionNumber: 2,
+      editionSize: 70,
+      priceUSD: 40,
+      priceKES: 2300,
+      status: "SOLD",
+      ownerId: aminaId,
+      createdAt: new Date("2026-02-25T09:15:00Z"),
+      activatedAt: null
+    },
+    {
+      id: uid(),
+      code: "MB010",
+      designId: designs.duskCollar,
+      artisanId: artisans.ntinyari,
+      communityId: communities.narok,
+      editionNumber: 1,
+      editionSize: 90,
+      priceUSD: 30,
+      priceKES: 1750,
+      status: "IN_STOCK",
+      ownerId: null,
+      createdAt: new Date("2026-03-01T09:00:00Z"),
+      activatedAt: null
+    },
+    {
+      id: uid(),
+      code: "MB011",
+      designId: designs.warriorsPride,
+      artisanId: artisans.naisula,
+      communityId: communities.kajiado,
+      editionNumber: 3,
+      editionSize: 100,
+      priceUSD: 35,
+      priceKES: 2000,
+      status: "IN_STOCK",
+      ownerId: null,
+      createdAt: new Date("2026-03-02T09:00:00Z"),
+      activatedAt: null
+    },
+    {
+      id: uid(),
+      code: "MB012",
+      designId: designs.riverSong,
+      artisanId: artisans.kiptoo,
+      communityId: communities.samburu,
+      editionNumber: 2,
+      editionSize: 50,
+      priceUSD: 38,
+      priceKES: 2150,
+      status: "SOLD",
+      ownerId: customer2Id,
+      createdAt: new Date("2026-03-04T09:00:00Z"),
+      activatedAt: null
+    }
+  ];
+
+  await db.insert(schema.bracelets).values(braceletSeeds.map((b) => ({ ...b, collection: "Heritage Collection" })));
+
+  // Stories unlocked for the activated MB001.
+  await db.insert(schema.storyUnlocks).values([
+    { braceletId: mb001, storyKey: "welcome" },
+    { braceletId: mb001, storyKey: "artisan" },
+    { braceletId: mb001, storyKey: "culture" },
+    { braceletId: mb001, storyKey: "impact" }
+    // "video" intentionally left locked — no artisan video asset yet.
+  ]);
+
+  await db.insert(schema.journeyEvents).values([
+    {
+      braceletId: mb001,
+      label: "Made in Kajiado",
+      city: "Kajiado",
+      country: "Kenya",
+      lat: -1.85,
+      lon: 36.78,
+      occurredAt: new Date("2026-02-15T09:00:00Z")
+    },
+    {
+      braceletId: mb001,
+      label: "Activated in Nairobi",
+      city: "Nairobi",
+      country: "Kenya",
+      lat: -1.29,
+      lon: 36.82,
+      occurredAt: new Date("2026-03-01T12:00:00Z")
+    },
+    {
+      braceletId: mb001,
+      label: "Worn in New York",
+      city: "New York",
+      country: "USA",
+      lat: 40.71,
+      lon: -74.0,
+      occurredAt: new Date("2026-03-10T00:00:00Z")
+    }
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Orders + ledger, for the bracelets marked SOLD/ACTIVATED above
+  // ---------------------------------------------------------------------
+  const soldBracelets = braceletSeeds.filter((b) => b.status !== "IN_STOCK");
+
+  // Real addresses, taken from the account holder the order belongs to. An order
+  // record is customer-facing on the account side, so it must never carry a
+  // placeholder name or street.
+  const SHIPPING: Record<string, { name: string; line1: string; city: string }> = {
+    [aminaId]: { name: "Amina Yusuf", line1: "Riverside Drive, Apt 4B", city: "Nairobi" },
+    [customer2Id]: { name: "Tom Whitfield", line1: "18 Loreside Crescent", city: "Manchester" },
+    [customer3Id]: { name: "Grace Mwangi", line1: "Mfangano Street, House 27", city: "Kisumu" }
+  };
+
+  for (const b of soldBracelets) {
+    const orderId = uid();
+    const orderItemId = uid();
+    const ship = SHIPPING[b.ownerId!] ?? {
+      name: "Amina Yusuf",
+      line1: "Riverside Drive, Apt 4B",
+      city: "Nairobi"
+    };
+    await db.insert(schema.orders).values({
+      id: orderId,
+      userId: b.ownerId!,
+      status: "PAID",
+      currency: "USD",
+      totalAmount: b.priceUSD,
+      shippingName: ship.name,
+      shippingLine1: ship.line1,
+      shippingCity: ship.city,
+      shippingCountry: ship.city === "Nairobi" || ship.city === "Kisumu" ? "Kenya" : "United Kingdom",
+      createdAt: b.createdAt,
+      updatedAt: b.createdAt
+    });
+    await db.insert(schema.orderItems).values({
+      id: orderItemId,
+      orderId,
+      braceletId: b.id,
+      unitPrice: b.priceUSD,
+      createdAt: b.createdAt
+    });
+    const split = splitAmount(b.priceUSD);
+    await db.insert(schema.ledgerEntries).values([
+      { orderItemId, bucket: "ARTISAN", amountUSD: split.ARTISAN, createdAt: b.createdAt },
+      { orderItemId, bucket: "PLATFORM", amountUSD: split.PLATFORM, createdAt: b.createdAt },
+      { orderItemId, bucket: "COMMUNITY", amountUSD: split.COMMUNITY, createdAt: b.createdAt }
+    ]);
+  }
+
+  // ---------------------------------------------------------------------
+  // Asili Circle + rewards for Amina
+  // ---------------------------------------------------------------------
+  await db.insert(schema.circleMemberships).values({
+    id: uid(),
+    userId: aminaId,
+    joinedAt: new Date("2026-03-01T12:05:00Z"),
+    points: 150
+  });
+
+  await db.insert(schema.rewardEvents).values([
+    { id: uid(), userId: aminaId, label: "First Tap", points: 100, status: "EARNED", createdAt: new Date("2026-03-01T12:05:00Z") },
+    { id: uid(), userId: aminaId, label: "Share Your Story", points: 50, status: "EARNED", createdAt: new Date("2026-03-02T10:00:00Z") },
+    { id: uid(), userId: aminaId, label: "Refer a Friend", points: 100, status: "PENDING", createdAt: new Date("2026-03-02T10:00:00Z") },
+    { id: uid(), userId: aminaId, label: "Exclusive Design Access", points: 500, status: "PENDING", createdAt: new Date("2026-03-02T10:00:00Z") }
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Impact initiatives
+  // ---------------------------------------------------------------------
+  await db.insert(schema.impactInitiatives).values([
+    {
+      id: uid(),
+      communityId: communities.kajiado,
+      title: "Bursary Fund — Secondary Education",
+      description: "School fee support for children of artisan families in Kajiado County.",
+      partner: "Community Elders Committee",
+      status: "ACTIVE",
+      targetDate: new Date("2026-01-15T00:00:00Z"),
+      amountUSD: 1200
+    },
+    {
+      id: uid(),
+      communityId: communities.samburu,
+      title: "Mobile Health Clinic Access",
+      description: "Regular medical checkups for artisan families in Samburu County.",
+      partner: "Kenya Red Cross",
+      status: "ACTIVE",
+      targetDate: new Date("2026-03-01T00:00:00Z"),
+      amountUSD: 950
+    },
+    {
+      id: uid(),
+      communityId: communities.narok,
+      title: "Beadwork Training — Next Generation",
+      description: "Training programme teaching traditional beadwork techniques to younger artisans.",
+      partner: "Mkenya Asili Foundation",
+      status: "ACTIVE",
+      targetDate: new Date("2026-02-01T00:00:00Z"),
+      amountUSD: 800
+    },
+    {
+      id: uid(),
+      communityId: communities.kajiado,
+      title: "Traditional Materials Sourcing",
+      description: "Sourcing traditional fibres, natural dyes and beading materials across partner regions.",
+      partner: "Local Cooperatives",
+      status: "PLANNING",
+      targetDate: new Date("2026-05-01T00:00:00Z"),
+      amountUSD: 400
+    }
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Notifications for Amina
+  // ---------------------------------------------------------------------
+  await db.insert(schema.notifications).values([
+    {
+      id: uid(),
+      userId: aminaId,
+      type: "ORDER",
+      title: "Your bracelet has shipped",
+      body: "MB001, Warrior's Pride, is on its way. You'll be able to activate it on arrival.",
+      isRead: true,
+      createdAt: new Date("2026-02-20T09:00:00Z")
+    },
+    {
+      id: uid(),
+      userId: aminaId,
+      type: "REWARD",
+      title: "You earned 100 points",
+      body: "Thanks for tapping your bracelet for the first time. First Tap: +100 points.",
+      isRead: true,
+      createdAt: new Date("2026-03-01T12:05:00Z")
+    },
+    {
+      id: uid(),
+      userId: aminaId,
+      type: "IMPACT",
+      title: "Your purchase is funding education in Kajiado",
+      body: "Part of your purchase of MB001 has gone toward the Bursary Fund for secondary education.",
+      isRead: false,
+      createdAt: new Date("2026-03-05T09:00:00Z")
+    }
+  ]);
+
+  console.log("Seed complete.");
+  console.log("");
+  console.log("Seeded accounts:");
+  console.log("  Admin     admin@mkenyaasili.com     / Admin1234!");
+  console.log("  Artisan   naisula@mkenyaasili.com    / Artisan1234!");
+  console.log("  Customer  amina@example.com          / Customer1234!  (owns MB001)");
+  sqlite.close();
+}
+
+main().catch((err) => {
+  console.error(err);
+  sqlite.close();
+  process.exit(1);
+});
