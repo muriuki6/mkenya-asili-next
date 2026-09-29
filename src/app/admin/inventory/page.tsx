@@ -217,7 +217,7 @@ export default async function AdminInventoryPage({
           Every adjustment, newest first. Nothing here is ever edited or removed.
         </p>
         <div className="mt-6">
-          <MovementTable rows={movements} />
+          <MovementTable rows={movements.rows} />
         </div>
         {movements.totalCount > movements.rows.length && (
           <p className="mt-4 text-[0.8125rem] text-stone">
