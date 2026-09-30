@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getImpactInitiative, getCommunityOptions } from "@/lib/queries/admin";
 import { updateImpactInitiativeAction } from "@/lib/admin-actions/impact";
 import ImpactInitiativeForm from "@/components/admin/ImpactInitiativeForm";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Edit impact initiative" };
 
@@ -14,6 +15,7 @@ export default async function EditImpactInitiativePage({
   params: { id: string };
   searchParams: { error?: string };
 }) {
+  await requirePermission("impact.manage", "/admin/impact");
   const [initiative, communities] = await Promise.all([
     getImpactInitiative(params.id),
     getCommunityOptions()

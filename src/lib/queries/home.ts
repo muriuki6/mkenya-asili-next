@@ -31,11 +31,43 @@ const featuredSelect = {
 };
 
 /**
+ * The row `getFeaturedBracelet` returns.
+ *
+ * Spelled out as a nullable row type rather than left to inference, because
+ * inference gets this wrong in the dangerous direction: Drizzle types the
+ * destructured element of a `.limit(1)` query as the row type rather than
+ * `row | undefined`, so the `?? null` in the function body looks like dead code
+ * to the compiler and the inferred return type loses its `| null`. Callers then
+ * write `let x: ReturnType<typeof getFeaturedBracelet> = null` and get an error
+ * about a null that the type system insisted could never happen — or, worse,
+ * skip the empty check because the type says the value is always present.
+ *
+ * The query genuinely can return nothing, so the type says so.
+ */
+type FeaturedBracelet = {
+  id: string;
+  code: string;
+  collection: string;
+  editionNumber: number;
+  editionSize: number;
+  createdAt: Date;
+  designName: string;
+  designColors: string;
+  designStory: string;
+  designSymbolic: string;
+  designTradition: string;
+  artisanName: string;
+  communityName: string;
+  communitySlug: string;
+  county: string;
+};
+
+/**
  * The homepage hero features a real bracelet from the database (never
  * invented data) — preferring one that's already been activated, so the
  * passport it links to is fully populated.
  */
-export async function getFeaturedBracelet() {
+export async function getFeaturedBracelet(): Promise<FeaturedBracelet | null> {
   const base = () =>
     db
       .select(featuredSelect)

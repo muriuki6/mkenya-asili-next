@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { bracelets } from "@/db/schema";
 import { braceletSchema } from "@/lib/validation";
-import { requireRole } from "@/lib/guard";
+import { assertPermission } from "@/lib/admin/actor";
 import { isCodeTaken } from "@/lib/queries/admin";
 
 function parse(formData: FormData) {
@@ -25,7 +25,7 @@ function parse(formData: FormData) {
 }
 
 export async function createBraceletAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("products.create");
   const parsed = parse(formData);
   if (!parsed.success) {
     redirect(`/admin/bracelets/new?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Check the form.")}`);
@@ -41,7 +41,7 @@ export async function createBraceletAction(formData: FormData) {
 }
 
 export async function updateBraceletAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("products.update");
   const id = String(formData.get("id") ?? "");
   const parsed = parse(formData);
   if (!parsed.success) {
@@ -71,7 +71,7 @@ export async function updateBraceletAction(formData: FormData) {
 }
 
 export async function deleteBraceletAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("products.delete");
   const id = String(formData.get("id") ?? "");
   try {
     await db.delete(bracelets).where(eq(bracelets.id, id));

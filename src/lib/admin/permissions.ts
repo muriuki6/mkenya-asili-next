@@ -34,6 +34,11 @@ export const PERMISSIONS = [
   ["products", "create"],
   ["products", "update"],
   ["products", "delete"],
+  // Publication is deliberately separate from `update`. Drafting a product and
+  // deciding it may be offered for sale are different acts with different
+  // consequences, and a role that can edit copy should not thereby be able to
+  // put it in front of customers.
+  ["products", "publish"],
   ["categories", "view"],
   ["categories", "manage"],
   ["collections", "view"],
@@ -44,10 +49,17 @@ export const PERMISSIONS = [
   ["orders", "update"],
 
   // Content
-  ["stories", "view"],
-  ["stories", "create"],
-  ["stories", "update"],
-  ["stories", "delete"],
+  //
+  // Named `content` rather than `stories` because it covers more than stories:
+  // articles, culture, heritage, destinations, and the artisan and community
+  // narratives are all the same kind of record with the same publication
+  // lifecycle, and splitting them across resources would mean duplicating the
+  // whole gate set for each.
+  ["content", "view"],
+  ["content", "create"],
+  ["content", "update"],
+  ["content", "delete"],
+  ["content", "publish"],
   ["featured", "view"],
   ["featured", "manage"],
 
@@ -72,7 +84,28 @@ export const PERMISSIONS = [
   // People and reporting
   ["users", "view"],
   ["users", "update"],
+  // Verification is its own power, not a side effect of editing: it is a public
+  // claim about a person, and who may make that claim is worth separating from
+  // who may change their postcode.
+  ["users", "verify"],
   ["users", "suspend"],
+  // Deactivation is stronger than suspension. A suspended account can be
+  // restored; a deactivated one is closed, and the row is kept so orders and
+  // ledger entries that reference it still read correctly.
+  ["users", "deactivate"],
+
+  // Administrative staff
+  //
+  // Creating an administrator, and disabling one, are separated from
+  // `roles.manage` on purpose. `roles.manage` is held only by SUPER_ADMIN, so
+  // the practical effect today is the same, but the concepts are different:
+  // the role table decides who administers the platform, while these decide who
+  // can join or be removed from it. A future non-super role that may disable
+  // staff should not automatically be able to promote them.
+  ["admins", "view"],
+  ["admins", "create"],
+  ["admins", "disable"],
+
   ["support", "view"],
   ["support", "act"],
   ["analytics", "view"],
@@ -146,6 +179,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, PermissionSet> = {
     "products.create",
     "products.update",
     "products.delete",
+    "products.publish",
     "categories.view",
     "categories.manage",
     "collections.view",
@@ -159,10 +193,11 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, PermissionSet> = {
   CONTENT_ADMIN: [
     "dashboard.view",
     "profile.view",
-    "stories.view",
-    "stories.create",
-    "stories.update",
-    "stories.delete",
+    "content.view",
+    "content.create",
+    "content.update",
+    "content.delete",
+    "content.publish",
     "featured.view",
     "featured.manage",
     "communities.view",
@@ -192,7 +227,12 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, PermissionSet> = {
     "passports.manage",
     "reports.view",
     "reports.act",
-    "users.view"
+    "users.view",
+    // A moderator may warn and suspend, because that is what a warning is for.
+    // They may not verify someone's identity or close their account: those are
+    // decisions about the person rather than about the content they posted.
+    "users.verify",
+    "users.suspend"
   ],
 
   SUPPORT_ADMIN: [
@@ -201,6 +241,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, PermissionSet> = {
     "support.view",
     "support.act",
     "users.view",
+    "users.update",
     "orders.view",
     "orders.update",
     "passports.view"
@@ -234,7 +275,16 @@ export function permissionsForRole(role: AdminRoleKey): Permission[] {
  * loaded, and from tests, with no database at all.
  */
 export function can(roles: readonly AdminRoleKey[], permission: Permission): boolean {
-  return roles.some((role) => ROLE_PERMISSIONS[role].includes("*") || ROLE_PERMISSIONS[role].includes(permission));
+  return roles.some((role) => {
+    // A role key that is not in the table grants nothing rather than throwing.
+    // The keys come from a `$type<>` cast on a database column, so a row
+    // written by an older build or a hand-edited database can carry a key this
+    // version no longer knows. That must fail closed — an unrecognised role
+    // holding nothing — not crash a page, and never fall through to "allowed".
+    const held = ROLE_PERMISSIONS[role];
+    if (!held) return false;
+    return held.includes("*") || held.includes(permission);
+  });
 }
 
 export function canAll(roles: readonly AdminRoleKey[], permissions: readonly Permission[]): boolean {

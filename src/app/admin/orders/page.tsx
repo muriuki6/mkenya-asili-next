@@ -5,6 +5,7 @@ import { Chip } from "@/components/ui/SectionHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatUSD, formatDate } from "@/lib/money";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Admin · Orders" };
 
@@ -16,6 +17,7 @@ const STATUS_TONE = {
 } as const;
 
 export default async function AdminOrdersPage({ searchParams }: { searchParams: { page?: string } }) {
+  await requirePermission("orders.view", "/admin/orders");
   const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
   const { rows, totalPages } = await listOrders(page);
 

@@ -3,7 +3,7 @@ import { db } from "@/db/client";
 import { notifications as notificationsTable } from "@/db/schema";
 import type { CurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
-import { getHeaderData } from "@/lib/header-data";
+import { getHeaderData, type HeaderData } from "@/lib/header-data";
 import HeaderBar from "./HeaderBar";
 import type { NotificationItem } from "./NotificationBell";
 
@@ -25,25 +25,35 @@ export default async function SiteHeader({
   unreadCount: number;
 }) {
   const notificationsPromise: Promise<NotificationItem[]> = user
-    ? db
-        .select()
-        .from(notificationsTable)
-        .where(eq(notificationsTable.userId, user.id))
-        .orderBy(desc(notificationsTable.createdAt))
-        .limit(6)
-        .then((rows) =>
-          rows.map((r) => ({
+    ? (async () => {
+        try {
+          const rows = await db
+            .select()
+            .from(notificationsTable)
+            .where(eq(notificationsTable.userId, user.id))
+            .orderBy(desc(notificationsTable.createdAt))
+            .limit(6);
+          return rows.map((r) => ({
             id: r.id,
             type: r.type,
             title: r.title,
             body: r.body,
             isRead: r.isRead,
             createdAt: r.createdAt.toISOString()
-          }))
-        )
+          }));
+        } catch (error) {
+          console.error("[site-header] Could not load notifications; omitting the bell data.", error);
+          return [];
+        }
+      })()
     : Promise.resolve([]);
 
-  const [notifications, data] = await Promise.all([notificationsPromise, getHeaderData()]);
+  const dataPromise: Promise<HeaderData | null> = getHeaderData().catch((error: unknown) => {
+    console.error("[site-header] Could not load live navigation data; rendering its static links.", error);
+    return null;
+  });
+
+  const [notifications, data] = await Promise.all([notificationsPromise, dataPromise]);
 
   return (
     <HeaderBar

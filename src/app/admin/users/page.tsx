@@ -6,6 +6,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDate } from "@/lib/money";
 import AdminSearchForm from "@/components/admin/AdminSearchForm";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Admin · Users" };
 
@@ -16,6 +17,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: { q?: string; page?: string };
 }) {
+  await requirePermission("users.view", "/admin/users");
   const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
   const { rows, totalPages } = await listUsers(searchParams.q, page);
 

@@ -12,7 +12,8 @@ import {
   integer,
   real,
   uniqueIndex,
-  index
+  index,
+  type AnySQLiteColumn
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
@@ -39,13 +40,74 @@ export const users = sqliteTable(
     email: text("email").notNull(),
     passwordHash: text("password_hash").notNull(),
     role: text("role").notNull().default("CUSTOMER").$type<"CUSTOMER" | "ARTISAN" | "ADMIN">(),
+
+    // ---------------------------------------------------------------------
+    // Account lifecycle
+    // ---------------------------------------------------------------------
+    //
+    // Four states rather than a boolean, because the four are genuinely
+    // different and an admin needs to be able to tell them apart at a glance:
+    //
+    //   ACTIVE      the account works as normal
+    //   UNVERIFIED  can sign in, but cannot transact — see `isVerified` below
+    //   SUSPENDED   deliberately blocked, reversible, reason recorded
+    //   DEACTIVATED closed. The row is kept, because orders, ledger entries
+    //               and audit entries all reference it and must still read
+    //               correctly. Reversible only by a super admin.
+    //
+    // `status` is a single source of truth rather than a set of boolean columns
+    // so that "suspended and deactivated" is not a representable state.
+    status: text("status").notNull().default("ACTIVE").$type<
+      "ACTIVE" | "UNVERIFIED" | "SUSPENDED" | "DEACTIVATED"
+    >(),
+
+    /**
+     * Identity verification, separate from `status`.
+     *
+     * A person can be an unverified customer, a verified artisan, or a verified
+     * admin. Modelling it as its own boolean keeps "verified" meaning one thing
+     * — this account is who it claims to be — instead of overloading it with
+     * "can transact", which is what `status` is for.
+     */
+    isVerified: integer("is_verified", { mode: "boolean" }).notNull().default(false),
+    verifiedAt: integer("verified_at", { mode: "timestamp" }),
+    /** Who verified them. Null when seeded or self-attested at registration. */
+    verifiedBy: text("verified_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+
+    /**
+     * Why an account was suspended, and who did it.
+     *
+     * Free text on purpose, and required whenever a suspension is written: an
+     * unexplained suspension that someone later has to undo is how a platform
+     * loses the trust of the people it suspended. `suspendedBy` is null only for
+     * a break-glass action taken directly in the database.
+     */
+    suspendedAt: integer("suspended_at", { mode: "timestamp" }),
+    suspendedBy: text("suspended_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    suspendedReason: text("suspended_reason"),
+
+    deactivatedAt: integer("deactivated_at", { mode: "timestamp" }),
+    deactivatedBy: text("deactivated_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+
+    /**
+     * Set when an administrator account is disabled.
+     *
+     * A disabled admin is signed out and refused at the admin gate, but the
+     * account and its audit trail are kept: entries they wrote must remain
+     * attributable afterwards. This is the same reasoning as keeping a
+     * deactivated customer's row, and it is why "disable" never sets `role`.
+     */
+    disabledAt: integer("disabled_at", { mode: "timestamp" }),
+    disabledBy: text("disabled_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+
     createdAt: createdAt(),
     updatedAt: integer("updated_at", { mode: "timestamp" })
       .notNull()
       .$defaultFn(() => new Date())
   },
   (t) => ({
-    emailIdx: uniqueIndex("users_email_idx").on(t.email)
+    emailIdx: uniqueIndex("users_email_idx").on(t.email),
+    statusIdx: index("users_status_idx").on(t.status)
   })
 );
 
@@ -107,7 +169,7 @@ export const artisanProfiles = sqliteTable(
   "artisan_profiles",
   {
     id: id(),
-    userId: text("user_id").references(() => users.id),
+    userId: text("user_id").references((): AnySQLiteColumn => users.id),
     communityId: text("community_id")
       .notNull()
       .references(() => communities.id),
@@ -193,7 +255,7 @@ export const bracelets = sqliteTable(
     priceUSD: real("price_usd").notNull(),
     priceKES: real("price_kes").notNull(),
     status: text("status").notNull().default("IN_STOCK").$type<"IN_STOCK" | "SOLD" | "ACTIVATED">(),
-    ownerId: text("owner_id").references(() => users.id),
+    ownerId: text("owner_id").references((): AnySQLiteColumn => users.id),
     createdAt: createdAt(),
     activatedAt: integer("activated_at", { mode: "timestamp" })
   },
@@ -312,7 +374,7 @@ export const orders = sqliteTable(
     id: id(),
     userId: text("user_id")
       .notNull()
-      .references(() => users.id),
+      .references((): AnySQLiteColumn => users.id),
     status: text("status").notNull().default("PAID").$type<"PENDING" | "PAID" | "FULFILLED" | "CANCELLED">(),
     currency: text("currency").notNull().default("USD").$type<"USD" | "KES">(),
     totalAmount: real("total_amount").notNull(),
@@ -511,7 +573,7 @@ export const adminUserRoles = sqliteTable(
      * actor) or directly in the database during a break-glass recovery — the
      * audit log records the grant either way.
      */
-    grantedBy: text("granted_by").references(() => users.id, { onDelete: "set null" }),
+    grantedBy: text("granted_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
     createdAt: createdAt()
   },
   (t) => ({
@@ -562,5 +624,398 @@ export const adminAuditLog = sqliteTable(
     createdIdx: index("admin_audit_created_idx").on(t.createdAt),
     actorIdx: index("admin_audit_actor_idx").on(t.actorId),
     resourceIdx: index("admin_audit_resource_idx").on(t.resource, t.resourceId)
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Content
+// ---------------------------------------------------------------------------
+//
+// One table for every kind of published narrative, because they share a
+// lifecycle: an author drafts it, an editor reviews it, someone with
+// `content.publish` decides it goes live, and it is later archived rather than
+// deleted. Stories, articles, culture notes, heritage entries, destination
+// guides, artisan narratives and community narratives differ in what they
+// *describe* — which is what `kind` and the free-text body are for — not in how
+// they are governed. Splitting them into seven tables would mean seven copies of
+// the publication state machine and seven chances for them to disagree.
+//
+// `status` is the whole publication model. There is no separate "live" flag, so
+// a record cannot be both archived and visible.
+
+/** The kinds of content the platform publishes. */
+export type ContentKind =
+  | "STORY"
+  | "ARTICLE"
+  | "CULTURE"
+  | "HERITAGE"
+  | "DESTINATION"
+  | "ARTISAN_STORY"
+  | "COMMUNITY_STORY";
+
+/** Draft → Published → Archived. Archived is still readable; it is just not new. */
+export type ContentStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+
+export const contentEntries = sqliteTable(
+  "content_entries",
+  {
+    id: id(),
+    slug: text("slug").notNull(),
+    kind: text("kind").notNull().$type<ContentKind>(),
+    status: text("status").notNull().default("DRAFT").$type<ContentStatus>(),
+    title: text("title").notNull(),
+    /** Short standfirst shown in listings and meta descriptions. */
+    summary: text("summary").notNull(),
+    /** The body. Stored as plain text, rendered as paragraphs. */
+    body: text("body").notNull(),
+
+    /**
+     * Optional relationships.
+     *
+     * A destination is about a place, an artisan story is about a maker, a
+     * community story is about a community. All three are nullable because most
+     * content belongs to none of them, and a foreign key to the wrong one would
+     * be worse than no relationship at all.
+     */
+    communityId: text("community_id").references(() => communities.id, { onDelete: "set null" }),
+    artisanId: text("artisan_id").references(() => artisanProfiles.id, { onDelete: "set null" }),
+
+    /** Displayed author. A free-text name, not a user id: content is credited to
+     *  the person who wrote it, who may never have an account here. */
+    author: text("author").notNull(),
+
+    // ---- SEO -------------------------------------------------------------
+    seoTitle: text("seo_title"),
+    seoDescription: text("seo_description"),
+    /** Canonical URL when the entry is syndicated elsewhere. */
+    seoCanonical: text("seo_canonical"),
+
+    publishedAt: integer("published_at", { mode: "timestamp" }),
+    createdBy: text("created_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    updatedBy: text("updated_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (t) => ({
+    slugIdx: uniqueIndex("content_entries_slug_idx").on(t.slug),
+    statusIdx: index("content_entries_status_idx").on(t.status),
+    kindIdx: index("content_entries_kind_idx").on(t.kind),
+    publishedIdx: index("content_entries_published_idx").on(t.publishedAt)
+  })
+);
+
+/**
+ * Images attached to a content entry.
+ *
+ * `role` distinguishes the one image used in listings and social cards from the
+ * rest of the gallery. Modelled as a row per image rather than a column plus a
+ * JSON array so that ordering, captions and alt text are all first-class and a
+ * gallery can grow without a migration.
+ */
+export const contentMedia = sqliteTable(
+  "content_media",
+  {
+    id: id(),
+    entryId: text("entry_id")
+      .notNull()
+      .references(() => contentEntries.id, { onDelete: "cascade" }),
+    /** Path or URL. No uploads are performed by the application yet. */
+    url: text("url").notNull(),
+    alt: text("alt").notNull(),
+    caption: text("caption"),
+    /** 'FEATURED' is the single image used in listings; 'GALLERY' the rest. */
+    role: text("role").notNull().default("GALLERY").$type<"FEATURED" | "GALLERY">(),
+    position: integer("position").notNull().default(0),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    entryIdx: index("content_media_entry_idx").on(t.entryId)
+  })
+);
+
+/** Free-form categories, so an editor can add one without a code change. */
+export const contentCategories = sqliteTable(
+  "content_categories",
+  {
+    id: id(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    description: text("description"),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    slugIdx: uniqueIndex("content_categories_slug_idx").on(t.slug)
+  })
+);
+
+export const contentTags = sqliteTable(
+  "content_tags",
+  {
+    id: id(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    slugIdx: uniqueIndex("content_tags_slug_idx").on(t.slug)
+  })
+);
+
+/** Many-to-many. An entry has many categories and many tags. */
+export const contentEntryCategories = sqliteTable(
+  "content_entry_categories",
+  {
+    entryId: text("entry_id")
+      .notNull()
+      .references(() => contentEntries.id, { onDelete: "cascade" }),
+    categoryId: text("category_id")
+      .notNull()
+      .references(() => contentCategories.id, { onDelete: "cascade" })
+  },
+  (t) => ({
+    pairIdx: uniqueIndex("content_entry_categories_pair_idx").on(t.entryId, t.categoryId),
+    entryIdx: index("content_entry_categories_entry_idx").on(t.entryId)
+  })
+);
+
+export const contentEntryTags = sqliteTable(
+  "content_entry_tags",
+  {
+    entryId: text("entry_id")
+      .notNull()
+      .references(() => contentEntries.id, { onDelete: "cascade" }),
+    tagId: text("tag_id")
+      .notNull()
+      .references(() => contentTags.id, { onDelete: "cascade" })
+  },
+  (t) => ({
+    pairIdx: uniqueIndex("content_entry_tags_pair_idx").on(t.entryId, t.tagId),
+    entryIdx: index("content_entry_tags_entry_idx").on(t.entryId)
+  })
+);
+
+/**
+ * What the homepage promotes.
+ *
+ * A slot names *what kind of thing* is being promoted; the id names which one.
+ * That indirection is the point: the homepage asks for "the featured story" and
+ * gets whatever the editors chose, so promotion is data an administrator
+ * changes rather than a component someone edited. `position` orders the slots
+ * that take a list.
+ *
+ * `entityId` is a bare string with no foreign key, because the five slot kinds
+ * point at five different tables. A union column per kind would be worse: the
+ * invariant "exactly one of these five is set" is not something a database can
+ * check without five nullable columns and a trigger, and a mistake should be
+ * caught by the action that writes it — which validates the id before writing.
+ */
+export const featuredSlots = sqliteTable(
+  "featured_slots",
+  {
+    id: id(),
+    /**
+     * 'STORY' | 'PRODUCT' | 'ARTISAN' | 'COMMUNITY' | 'COLLECTION'
+     *
+     * COLLECTION is a design's collection name rather than a row id, because
+     * collections are a label on the bracelet, not an entity.
+     */
+    slot: text("slot").notNull().$type<
+      "STORY" | "PRODUCT" | "ARTISAN" | "COMMUNITY" | "COLLECTION"
+    >(),
+    entityId: text("entity_id").notNull(),
+    /** Optional editorial note shown beside the promoted item. */
+    note: text("note"),
+    position: integer("position").notNull().default(0),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    setBy: text("set_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (t) => ({
+    slotIdx: index("featured_slots_slot_idx").on(t.slot)
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Community membership
+// ---------------------------------------------------------------------------
+
+/**
+ * A person within a community.
+ *
+ * Separate from `users` because a member is a real-world relationship, not an
+ * account: most members will never register. `userId` is optional and unique,
+ * so an account can be linked to at most one membership.
+ */
+export const communityMembers = sqliteTable(
+  "community_members",
+  {
+    id: id(),
+    communityId: text("community_id")
+      .notNull()
+      .references(() => communities.id, { onDelete: "cascade" }),
+    userId: text("user_id").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    role: text("role").notNull().default("MEMBER").$type<"MEMBER" | "LEADER" | "MODERATOR">(),
+    /** Consent to be named publicly. Nothing public reads a member without it. */
+    consentGiven: integer("consent_given", { mode: "boolean" }).notNull().default(false),
+    bio: text("bio"),
+    joinedAt: integer("joined_at", { mode: "timestamp" }),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    communityIdx: index("community_members_community_idx").on(t.communityId),
+    userIdx: uniqueIndex("community_members_user_idx").on(t.userId)
+  })
+);
+
+/**
+ * A request from a community to join the network.
+ *
+ * Modelled as a queue rather than a boolean on `communities` because the
+ * decision needs a trail: who asked, when, and who approved or declined it.
+ * Approving creates the community; declining keeps the request with a reason.
+ */
+export const communityRequests = sqliteTable(
+  "community_requests",
+  {
+    id: id(),
+    communityName: text("community_name").notNull(),
+    county: text("county").notNull(),
+    contactName: text("contact_name").notNull(),
+    contactEmail: text("contact_email").notNull(),
+    summary: text("summary").notNull(),
+    status: text("status").notNull().default("PENDING").$type<
+      "PENDING" | "APPROVED" | "DECLINED"
+    >(),
+    decidedBy: text("decided_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    decidedAt: integer("decided_at", { mode: "timestamp" }),
+    decisionNote: text("decision_note"),
+    /** Set when approving created the community. */
+    communityId: text("community_id").references(() => communities.id, { onDelete: "set null" }),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    statusIdx: index("community_requests_status_idx").on(t.status)
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Moderation
+// ---------------------------------------------------------------------------
+
+/**
+ * One row per report, whatever it is about.
+ *
+ * `subjectType` and `subjectId` are a polymorphic reference rather than four
+ * nullable foreign keys, for the same reason as featured slots: a queue is a
+ * queue, and modelling it as "one nullable column per subject type" would make
+ * "report of a comment" and "report of a user" structurally different rows
+ * needing different queries. The trade is that the database cannot enforce the
+ * reference, so the action that writes a report checks the subject exists.
+ */
+export const reports = sqliteTable(
+  "reports",
+  {
+    id: id(),
+    subjectType: text("subject_type").notNull().$type<
+      "POST" | "COMMENT" | "USER" | "COMMUNITY" | "CONTENT"
+    >(),
+    subjectId: text("subject_id").notNull(),
+    /** Free text from the reporter. Required: "spam" is not a usable report. */
+    reason: text("reason").notNull(),
+    detail: text("detail"),
+    status: text("status").notNull().default("OPEN").$type<
+      "OPEN" | "REVIEWING" | "RESOLVED" | "DISMISSED"
+    >(),
+    reportedBy: text("reported_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    assignedTo: text("assigned_to").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    resolvedBy: text("resolved_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    resolvedAt: integer("resolved_at", { mode: "timestamp" }),
+    resolutionNote: text("resolution_note"),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    statusIdx: index("reports_status_idx").on(t.status),
+    subjectIdx: index("reports_subject_idx").on(t.subjectType, t.subjectId),
+    createdIdx: index("reports_created_idx").on(t.createdAt)
+  })
+);
+
+/**
+ * Every moderation decision, kept separately from the report it closed.
+ *
+ * A report records what was reported; this records what was done about it. The
+ * separation matters because one report can attract several actions — a warning
+ * and then a suspension, say — and because a decision is the thing a reviewer
+ * of the platform's conduct needs to find. Append-only, like the audit log.
+ */
+export const moderationActions = sqliteTable(
+  "moderation_actions",
+  {
+    id: id(),
+    reportId: text("report_id").references(() => reports.id, { onDelete: "set null" }),
+    action: text("action").notNull().$type<
+      "REVIEW" | "DISMISS" | "REMOVE" | "WARN" | "SUSPEND"
+    >(),
+    subjectType: text("subject_type").notNull(),
+    subjectId: text("subject_id").notNull(),
+    moderatorId: text("moderator_id").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    moderatorName: text("moderator_name").notNull(),
+    note: text("note"),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    reportIdx: index("moderation_actions_report_idx").on(t.reportId),
+    createdIdx: index("moderation_actions_created_idx").on(t.createdAt)
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Announcements
+// ---------------------------------------------------------------------------
+
+/**
+ * A broadcast sent to users through the existing notifications table.
+ *
+ * The announcement itself is stored here so it can be scheduled, edited and
+ * withdrawn. It does not replace `notifications`: delivery writes one ordinary
+ * notification per recipient, so a recipient reads it in exactly the same place
+ * and by exactly the same code path as every other message they get. Nothing
+ * here is user-visible.
+ *
+ * There is deliberately no recurring or scheduled sending. An announcement is
+ * written once and sent once, by a person.
+ */
+export const announcements = sqliteTable(
+  "announcements",
+  {
+    id: id(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    /**
+     * 'ALL' | 'CUSTOMERS' | 'ARTISANS' | 'ADMIN_STAFF'
+     *
+     * Deliberately not per-user-id. Sending is always to a whole audience, and a
+     * row addressed to named individuals is a mailshot, which is not what this
+     * feature is for.
+     */
+    audience: text("audience").notNull().default("ALL").$type<
+      "ALL" | "CUSTOMERS" | "ARTISANS" | "ADMIN_STAFF"
+    >(),
+    sentBy: text("sent_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    sentByName: text("sent_by_name").notNull(),
+    sentAt: integer("sent_at", { mode: "timestamp" }),
+    /** How many notifications it actually produced, for honesty about delivery. */
+    recipientCount: integer("recipient_count"),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    sentIdx: index("announcements_sent_idx").on(t.sentAt)
   })
 );

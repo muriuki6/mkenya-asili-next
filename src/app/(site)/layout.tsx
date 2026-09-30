@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 import { getCartCount } from "@/lib/cart";
 import { db } from "@/db/client";
 import { notifications as notificationsTable } from "@/db/schema";
@@ -52,8 +52,19 @@ export const viewport = {
  * not pay for a cart count and a notification query it will never use.
  */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const user = await getCurrentUser();
-  const cartCount = await getCartCount();
+  let user: CurrentUser | null = null;
+  try {
+    user = await getCurrentUser();
+  } catch (error) {
+    console.error("[site-layout] Could not load the current session; rendering as signed out.", error);
+  }
+
+  let cartCount = 0;
+  try {
+    cartCount = await getCartCount();
+  } catch (error) {
+    console.error("[site-layout] Could not load the cart count; omitting it from the header.", error);
+  }
 
   let unreadCount = 0;
   if (user) {

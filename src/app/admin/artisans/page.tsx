@@ -6,6 +6,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { Alert } from "@/components/ui/Alert";
 import AdminSearchForm from "@/components/admin/AdminSearchForm";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Admin · Artisans" };
 
@@ -14,6 +15,7 @@ export default async function AdminArtisansPage({
 }: {
   searchParams: { q?: string; page?: string; error?: string };
 }) {
+  await requirePermission("artisans.view", "/admin/artisans");
   const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
   const { rows, totalPages } = await listArtisans(searchParams.q, page);
 

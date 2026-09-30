@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import HeroBracelet, { type BraceletHandle } from "./HeroBracelet";
@@ -39,15 +39,27 @@ export default function HeroTap({ featured }: { featured: FeaturedBraceletData }
     timers.current = [];
   }, []);
 
+  // A read is a 1.7s sequence of timers. Leaving the page half way through it
+  // must not leave them running against a component that is gone.
+  useEffect(() => clear, [clear]);
+
   const scan = useCallback(() => {
     if (scanning) return;
     setScanning(true);
     clear();
     timers.current.push(
+      // The band turns its plate to the viewer and holds still, so the phone
+      // is reading metal that is not drifting away under it.
+      window.setTimeout(() => bracelet.current?.face(), 0),
+      // The phone is down and reading: light the plate and send the pulse out.
+      window.setTimeout(() => bracelet.current?.pulse(), 620),
       window.setTimeout(() => {
         setOpen(true);
       }, 760),
+      // The phone lifts: the visitor gets the object back, and the open panel
+      // keeps the record the read produced.
       window.setTimeout(() => {
+        bracelet.current?.release();
         setScanning(false);
       }, 1700)
     );

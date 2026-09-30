@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getCommunityOptions } from "@/lib/queries/admin";
 import { createImpactInitiativeAction } from "@/lib/admin-actions/impact";
 import ImpactInitiativeForm from "@/components/admin/ImpactInitiativeForm";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "New impact initiative" };
 
@@ -11,6 +12,7 @@ export default async function NewImpactInitiativePage({
 }: {
   searchParams: { error?: string };
 }) {
+  await requirePermission("impact.manage", "/admin/impact");
   const communities = await getCommunityOptions();
 
   return (

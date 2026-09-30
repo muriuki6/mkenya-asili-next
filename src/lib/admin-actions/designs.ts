@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { designs } from "@/db/schema";
 import { designSchema } from "@/lib/validation";
-import { requireRole } from "@/lib/guard";
+import { assertPermission } from "@/lib/admin/actor";
 
 function slugify(name: string) {
   return name
@@ -32,7 +32,7 @@ function parse(formData: FormData) {
 }
 
 export async function createDesignAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("products.create");
   const parsed = parse(formData);
   if (!parsed.success) {
     redirect(`/admin/designs/new?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Check the form.")}`);
@@ -43,7 +43,7 @@ export async function createDesignAction(formData: FormData) {
 }
 
 export async function updateDesignAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("products.update");
   const id = String(formData.get("id") ?? "");
   const parsed = parse(formData);
   if (!parsed.success) {
@@ -60,7 +60,7 @@ export async function updateDesignAction(formData: FormData) {
 }
 
 export async function deleteDesignAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("products.delete");
   const id = String(formData.get("id") ?? "");
   try {
     await db.delete(designs).where(eq(designs.id, id));

@@ -9,6 +9,10 @@ import ScanPhone from "./ScanPhone";
 import BraceletStill from "./BraceletStill";
 
 export type BraceletHandle = {
+  /** Turn the plate to the viewer and hold the band still to be read. */
+  face: () => void;
+  /** Light the plate and let the pulse travelling out of the tag go. */
+  pulse: () => void;
   /** Hand control back to the visitor once a read is done. */
   release: () => void;
 };
@@ -48,6 +52,8 @@ const HeroBracelet = forwardRef<
   const [ready, setReady] = useState(false);
 
   useImperativeHandle(ref, () => ({
+    face: () => engineRef.current?.faceTag(),
+    pulse: () => engineRef.current?.pulseTag(),
     release: () => engineRef.current?.release()
   }));
 

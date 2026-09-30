@@ -5,6 +5,7 @@ import { Chip } from "@/components/ui/SectionHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/Button";
 import { formatUSD, formatDate } from "@/lib/money";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Admin dashboard" };
 
@@ -16,6 +17,7 @@ const STATUS_TONE = {
 } as const;
 
 export default async function AdminDashboardPage() {
+  await requirePermission("dashboard.view", "/admin/");
   const s = await getAdminDashboardStats();
 
   return (

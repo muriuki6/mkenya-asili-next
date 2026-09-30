@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { artisanProfiles } from "@/db/schema";
 import { artisanSchema } from "@/lib/validation";
-import { requireRole } from "@/lib/guard";
+import { assertPermission } from "@/lib/admin/actor";
 
 function parse(formData: FormData) {
   return artisanSchema.safeParse({
@@ -24,7 +24,7 @@ function parse(formData: FormData) {
 }
 
 export async function createArtisanAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("artisans.manage");
   const parsed = parse(formData);
   if (!parsed.success) {
     redirect(`/admin/artisans/new?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Check the form.")}`);
@@ -35,7 +35,7 @@ export async function createArtisanAction(formData: FormData) {
 }
 
 export async function updateArtisanAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("artisans.manage");
   const id = String(formData.get("id") ?? "");
   const parsed = parse(formData);
   if (!parsed.success) {
@@ -49,7 +49,7 @@ export async function updateArtisanAction(formData: FormData) {
 }
 
 export async function deleteArtisanAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("artisans.manage");
   const id = String(formData.get("id") ?? "");
   try {
     await db.delete(artisanProfiles).where(eq(artisanProfiles.id, id));

@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Field, Select } from "@/components/ui/Field";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { formatUSD, formatDate } from "@/lib/money";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Admin · Order" };
 
@@ -26,6 +27,7 @@ export default async function AdminOrderDetailPage({
   params: { id: string };
   searchParams: { success?: string };
 }) {
+  await requirePermission("orders.view", "/admin/orders");
   const data = await getAdminOrderDetail(params.id);
   if (!data) notFound();
 

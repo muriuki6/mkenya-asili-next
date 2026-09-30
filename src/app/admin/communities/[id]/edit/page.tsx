@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCommunity } from "@/lib/queries/admin";
 import { updateCommunityAction } from "@/lib/admin-actions/communities";
 import CommunityForm from "@/components/admin/CommunityForm";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Edit community" };
 
@@ -13,6 +14,7 @@ export default async function EditCommunityPage({
   params: { id: string };
   searchParams: { error?: string };
 }) {
+  await requirePermission("communities.manage", "/admin/communities");
   const community = await getCommunity(params.id);
   if (!community) notFound();
 

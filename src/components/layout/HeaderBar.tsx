@@ -67,7 +67,7 @@ export default function HeaderBar({
   cartCount: number;
   unreadCount: number;
   notifications: NotificationItem[];
-  data: HeaderData;
+  data: HeaderData | null;
   onSignOut: () => void | Promise<void>;
 }) {
   const pathname = usePathname();
@@ -200,23 +200,41 @@ export default function HeaderBar({
 
                     {item.menu === "collection" && (
                       <HeaderPanel id={panelId!} label="The Collection" open={isOpen}>
-                        <CollectionMenu
-                          collections={data.collections}
-                          pieces={data.pieces}
-                          onNavigate={hide}
-                        />
+                        {data ? (
+                          <CollectionMenu
+                            collections={data.collections}
+                            pieces={data.pieces}
+                            onNavigate={hide}
+                          />
+                        ) : (
+                          <p className="shell py-8 text-sm text-stone" role="status">
+                            Live collection details are temporarily unavailable.
+                          </p>
+                        )}
                       </HeaderPanel>
                     )}
 
                     {item.menu === "communities" && (
                       <HeaderPanel id={panelId!} label="Communities" open={isOpen}>
-                        <CommunitiesMenu communities={data.communities} onNavigate={hide} />
+                        {data ? (
+                          <CommunitiesMenu communities={data.communities} onNavigate={hide} />
+                        ) : (
+                          <p className="shell py-8 text-sm text-stone" role="status">
+                            Live community details are temporarily unavailable.
+                          </p>
+                        )}
                       </HeaderPanel>
                     )}
 
                     {item.menu === "impact" && (
                       <HeaderPanel id={panelId!} label="Impact" open={isOpen}>
-                        <ImpactMenu impact={data.impact} open={isOpen} onNavigate={hide} />
+                        {data ? (
+                          <ImpactMenu impact={data.impact} open={isOpen} onNavigate={hide} />
+                        ) : (
+                          <p className="shell py-8 text-sm text-stone" role="status">
+                            Live impact details are temporarily unavailable.
+                          </p>
+                        )}
                       </HeaderPanel>
                     )}
                   </li>

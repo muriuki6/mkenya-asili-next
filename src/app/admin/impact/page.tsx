@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/Button";
 import { formatUSD, formatDate } from "@/lib/money";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Admin · Impact initiatives" };
 
@@ -18,6 +19,7 @@ export default async function AdminImpactPage({
 }: {
   searchParams: { page?: string };
 }) {
+  await requirePermission("impact.view", "/admin/impact");
   const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
   const { rows, totalPages } = await listImpactInitiatives(page);
 

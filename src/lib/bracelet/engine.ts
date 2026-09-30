@@ -920,11 +920,18 @@ export class BraceletEngine {
     this.zoomTarget = clamp(this.zoomTarget + delta, ZOOM_MIN, ZOOM_MAX);
   }
 
-  /** Turn the plate to face the viewer before the read. */
+  /**
+   * Turn the plate to face the viewer before the read, and hold it there.
+   *
+   * The band is locked for the duration: a phone is about to be read off the
+   * tag, so neither the slow drift nor the inertia left over from a drag gets
+   * to move it mid-read. `release` hands control back when the phone lifts.
+   */
   faceTag(duration = 620) {
     this.spinTarget = 0;
     this.tiltTarget = REST_TILT;
     this.spinVel = 0;
+    this.locked = true;
     // Roughly the number of time constants that has to elapse to get there.
     this.faceRate = Math.max(2, 7 * (620 / Math.max(duration, 120)));
   }

@@ -75,17 +75,41 @@ const CIRCLE_POINTS = [
 ];
 
 export default async function HomePage() {
-  const [featured, { items: newest }, communities, impact, prices] = await Promise.all([
-    getFeaturedBracelet(),
-    getShopListing({ sort: "newest", pageSize: 4 }),
-    getAllCommunities(),
-    getImpactSummary(),
-    getPriceRange()
-  ]);
+  let featured: Awaited<ReturnType<typeof getFeaturedBracelet>> = null;
+  let newest: Awaited<ReturnType<typeof getShopListing>>["items"] = [];
+  let communities: Awaited<ReturnType<typeof getAllCommunities>> = [];
+  let impact: Awaited<ReturnType<typeof getImpactSummary>> | null = null;
+  let prices: Awaited<ReturnType<typeof getPriceRange>> | null = null;
+  let liveDataAvailable = true;
 
-  // The rest of the featured piece's passport. The story section tells one
-  // bracelet's story end to end, so it may only use records that exist.
-  const story = await getFeaturedStory(featured?.id);
+  try {
+    const [featuredRow, listing, communityRows, impactSummary, priceRange] = await Promise.all([
+      getFeaturedBracelet(),
+      getShopListing({ sort: "newest", pageSize: 4 }),
+      getAllCommunities(),
+      getImpactSummary(),
+      getPriceRange()
+    ]);
+    featured = featuredRow;
+    newest = listing.items;
+    communities = communityRows;
+    impact = impactSummary;
+    prices = priceRange;
+  } catch (error) {
+    liveDataAvailable = false;
+    console.error("[home] Live catalogue and impact data could not be loaded; rendering the editorial page without those sections.", error);
+  }
+
+  // The story is useful but not required to render the public landing page.
+  // Keep it tied to real records and omit it if its separate query fails.
+  let story: Awaited<ReturnType<typeof getFeaturedStory>> = null;
+  if (liveDataAvailable && featured) {
+    try {
+      story = await getFeaturedStory(featured.id);
+    } catch (error) {
+      console.error("[home] The featured bracelet story could not be loaded; omitting that section.", error);
+    }
+  }
 
   const mapCommunities = communities.map((c) => ({
     slug: c.slug,
@@ -132,6 +156,12 @@ export default async function HomePage() {
                 the community it came from, and a published ledger of where its money went.
               </p>
 
+              {!liveDataAvailable && (
+                <p className="mt-4 text-sm text-bone/55" role="status">
+                  Live catalogue details are temporarily unavailable.
+                </p>
+              )}
+
               <div
                 className="animate-fade-rise mt-10 flex flex-wrap items-center gap-x-10 gap-y-5"
                 style={{ animationDelay: "240ms" }}
@@ -150,12 +180,20 @@ export default async function HomePage() {
                 className="animate-fade-rise mt-14 grid max-w-lg grid-cols-2 gap-x-8 gap-y-7 border-t border-bone/20 pt-8 sm:grid-cols-4"
                 style={{ animationDelay: "320ms" }}
               >
-                {[
-                  { v: impact.artisansSupported, l: "Artisans" },
-                  { v: impact.communitiesSupported, l: "Communities" },
-                  { v: impact.braceletsSold, l: "Pieces sold" },
-                  { v: formatUSD(impact.grandTotal), l: "Value created" }
-                ].map((s) => (
+                {(impact
+                  ? [
+                      { v: impact.artisansSupported, l: "Artisans" },
+                      { v: impact.communitiesSupported, l: "Communities" },
+                      { v: impact.braceletsSold, l: "Pieces sold" },
+                      { v: formatUSD(impact.grandTotal), l: "Value created" }
+                    ]
+                  : [
+                      { v: "—", l: "Artisans" },
+                      { v: "—", l: "Communities" },
+                      { v: "—", l: "Pieces sold" },
+                      { v: "—", l: "Value created" }
+                    ]
+                ).map((s) => (
                   <div key={s.l}>
                     <dt className="sr-only">{s.l}</dt>
                     <dd>
@@ -359,7 +397,13 @@ export default async function HomePage() {
             title="Communities, each with its own craft."
             lede="Select a place on the map to see what it is known for."
           />
-          <CommunityMap communities={mapCommunities} />
+          {liveDataAvailable ? (
+            <CommunityMap communities={mapCommunities} />
+          ) : (
+            <p className="mt-8 text-sm text-stone" role="status">
+              Live community records are temporarily unavailable.
+            </p>
+          )}
         </Container>
       </Section>
 
@@ -373,11 +417,17 @@ export default async function HomePage() {
             lede="Every sale is split three ways and written to a record. Move the slider to see how a price divides."
           />
 
-          <div className="mt-14">
-            <SplitCalculator {...prices} />
-          </div>
+          {prices ? (
+            <div className="mt-14">
+              <SplitCalculator {...prices} />
+            </div>
+          ) : (
+            <p className="mt-8 text-sm text-bone/65" role="status">
+              The live price calculation is temporarily unavailable.
+            </p>
+          )}
 
-          <div className="mt-20 border-t border-bone/20 pt-12">
+          {impact && <div className="mt-20 border-t border-bone/20 pt-12">
             <Rule label="Recorded totals" tone="dark" />
             <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
               <Stat tone="dark" value={impact.artisansSupported} label="Artisans supported" />
@@ -390,7 +440,7 @@ export default async function HomePage() {
                 See the full impact ledger
               </CtaLink>
             </div>
-          </div>
+          </div>}
         </Container>
       </Section>
 

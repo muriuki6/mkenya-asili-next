@@ -7,6 +7,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { Alert } from "@/components/ui/Alert";
 import AdminSearchForm from "@/components/admin/AdminSearchForm";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Admin · Communities" };
 
@@ -15,6 +16,7 @@ export default async function AdminCommunitiesPage({
 }: {
   searchParams: { q?: string; page?: string; error?: string };
 }) {
+  await requirePermission("communities.view", "/admin/communities");
   const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
   const { rows, totalPages } = await listCommunities(searchParams.q, page);
 

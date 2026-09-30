@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { communities } from "@/db/schema";
 import { communitySchema } from "@/lib/validation";
-import { requireRole } from "@/lib/guard";
+import { assertPermission } from "@/lib/admin/actor";
 
 function slugify(name: string) {
   return name
@@ -29,7 +29,7 @@ function parse(formData: FormData) {
 }
 
 export async function createCommunityAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("communities.manage");
   const parsed = parse(formData);
   if (!parsed.success) {
     redirect(`/admin/communities/new?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Check the form.")}`);
@@ -42,7 +42,7 @@ export async function createCommunityAction(formData: FormData) {
 }
 
 export async function updateCommunityAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("communities.manage");
   const id = String(formData.get("id") ?? "");
   const parsed = parse(formData);
   if (!parsed.success) {
@@ -61,7 +61,7 @@ export async function updateCommunityAction(formData: FormData) {
 }
 
 export async function deleteCommunityAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("communities.manage");
   const id = String(formData.get("id") ?? "");
   try {
     await db.delete(communities).where(eq(communities.id, id));

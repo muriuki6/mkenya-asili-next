@@ -115,6 +115,7 @@ export async function requirePermission(
 ): Promise<AdminActor> {
   const actor = await requireAdmin(returnTo);
   if (!can(actor.roles, permission)) {
+    await recordDenial(actor, [permission], returnTo);
     const qs = new URLSearchParams({
       error: `You do not have the ${permission} permission.`,
       permission
@@ -131,6 +132,7 @@ export async function requirePermissions(
 ): Promise<AdminActor> {
   const actor = await requireAdmin(returnTo);
   if (!canAll(actor.roles, permissions)) {
+    await recordDenial(actor, permissions, returnTo);
     const qs = new URLSearchParams({
       error: `You need all of these permissions: ${permissions.join(", ")}.`,
       permission: permissions.join(",")
@@ -138,6 +140,34 @@ export async function requirePermissions(
     redirect(`/admin/forbidden?${qs.toString()}`);
   }
   return actor;
+}
+
+/**
+ * A refused attempt, written before the redirect.
+ *
+ * A denial is a consequential administrative event in its own right: it is how
+ * someone notices that an account has been given access to a screen it should
+ * not reach, or that a role was revoked and a stale tab is still open. Without
+ * it the audit log only records what people were allowed to do, which is the
+ * half that was never in question.
+ *
+ * `attempted` is the path that was refused. It is the administrator's own
+ * navigation, not user-supplied content, and it is the one field here that
+ * could carry anything odd — it is stored as a path and re-escaped on render.
+ */
+async function recordDenial(
+  actor: AdminActor,
+  missing: readonly Permission[],
+  attempted?: string
+): Promise<void> {
+  await recordAudit({
+    actorId: actor.user.id,
+    actorName: actor.user.name,
+    action: "access.denied",
+    resource: "permission",
+    resourceId: missing.join(","),
+    newValue: { missing, attempted: attempted ?? null }
+  });
 }
 
 /**

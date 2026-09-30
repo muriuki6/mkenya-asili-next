@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { orders } from "@/db/schema";
-import { requireRole } from "@/lib/guard";
+import { assertPermission } from "@/lib/admin/actor";
 
 const schema = z.object({
   id: z.string().min(1),
@@ -14,7 +14,7 @@ const schema = z.object({
 });
 
 export async function updateOrderStatusAction(formData: FormData) {
-  await requireRole(["ADMIN"]);
+  await assertPermission("orders.update");
   const parsed = schema.safeParse({
     id: String(formData.get("id") ?? ""),
     status: String(formData.get("status") ?? "")

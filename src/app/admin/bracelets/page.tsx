@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/Alert";
 import AdminSearchForm from "@/components/admin/AdminSearchForm";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { formatUSD } from "@/lib/money";
+import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Admin · Bracelets" };
 
@@ -17,6 +18,7 @@ export default async function AdminBraceletsPage({
 }: {
   searchParams: { q?: string; page?: string; error?: string };
 }) {
+  await requirePermission("inventory.view", "/admin/bracelets");
   const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
   const { rows, totalPages } = await listBracelets(searchParams.q, page);
 

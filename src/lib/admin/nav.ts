@@ -120,21 +120,21 @@ export const ADMIN_NAV: AdminNavEntry[] = [
   },
   {
     label: "Content",
-    permission: "stories.view",
+    permission: "content.view",
     items: [
       {
         label: "Stories",
         status: "coming",
-        permission: "stories.view",
-        blurb: "The published narrative pages.",
-        note: "Phase 3"
+        href: "/admin/content",
+        permission: "content.view",
+        blurb: "Stories, articles, culture, heritage and destinations."
       },
       {
         label: "Featured content",
         status: "coming",
+        href: "/admin/featured",
         permission: "featured.view",
-        blurb: "What the homepage promotes, and in what order.",
-        note: "Phase 3"
+        blurb: "What the homepage promotes, and in what order."
       }
     ]
   },
