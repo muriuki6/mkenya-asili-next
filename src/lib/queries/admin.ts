@@ -297,7 +297,19 @@ export async function listUsers(search: string | undefined, page: number) {
     ? or(like(users.name, `%${search}%`), like(users.email, `%${search}%`))
     : undefined;
   const rows = await db
-    .select({ id: users.id, name: users.name, email: users.email, role: users.role, createdAt: users.createdAt })
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      role: users.role,
+      // Lifecycle state travels with the list because "is this account usable"
+      // is the first question the screen exists to answer, and fetching it per
+      // user afterwards would be an N+1 for a column already in the table.
+      status: users.status,
+      isVerified: users.isVerified,
+      disabledAt: users.disabledAt,
+      createdAt: users.createdAt
+    })
     .from(users)
     .where(where)
     .orderBy(users.name)
@@ -305,6 +317,38 @@ export async function listUsers(search: string | undefined, page: number) {
     .offset((page - 1) * PAGE_SIZE);
   const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(users).where(where);
   return { rows, ...paginate(page, Number(count)) };
+}
+
+/**
+ * One account, for the lifecycle screen.
+ *
+ * Every column is named. This is the query most likely to be widened by someone
+ * who "just needs one more field", and a bare `select()` here would put the
+ * password hash on the page. `passwordHash` is never selected anywhere in the
+ * admin, and `tests/permissions.test.ts` asserts that by name.
+ */
+export async function getUserDetail(id: string) {
+  const [row] = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      role: users.role,
+      status: users.status,
+      isVerified: users.isVerified,
+      verifiedAt: users.verifiedAt,
+      suspendedAt: users.suspendedAt,
+      suspendedReason: users.suspendedReason,
+      deactivatedAt: users.deactivatedAt,
+      disabledAt: users.disabledAt,
+      createdAt: users.createdAt,
+      updatedAt: users.updatedAt
+    })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+
+  return row ?? null;
 }
 
 // ---------------------------------------------------------------------

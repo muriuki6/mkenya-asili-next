@@ -72,7 +72,10 @@ export const users = sqliteTable(
     isVerified: integer("is_verified", { mode: "boolean" }).notNull().default(false),
     verifiedAt: integer("verified_at", { mode: "timestamp" }),
     /** Who verified them. Null when seeded or self-attested at registration. */
-    verifiedBy: text("verified_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    // A bare user id, not a foreign key: SQLite cannot add a foreign key to an
+    // existing column without a full table rebuild, and the trail of who did
+    // what has to outlive the account. Same reasoning as `adminAuditLog.actorId`.
+    verifiedBy: text("verified_by"),
 
     /**
      * Why an account was suspended, and who did it.
@@ -83,11 +86,11 @@ export const users = sqliteTable(
      * a break-glass action taken directly in the database.
      */
     suspendedAt: integer("suspended_at", { mode: "timestamp" }),
-    suspendedBy: text("suspended_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    suspendedBy: text("suspended_by"),
     suspendedReason: text("suspended_reason"),
 
     deactivatedAt: integer("deactivated_at", { mode: "timestamp" }),
-    deactivatedBy: text("deactivated_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    deactivatedBy: text("deactivated_by"),
 
     /**
      * Set when an administrator account is disabled.
@@ -98,7 +101,7 @@ export const users = sqliteTable(
      * deactivated customer's row, and it is why "disable" never sets `role`.
      */
     disabledAt: integer("disabled_at", { mode: "timestamp" }),
-    disabledBy: text("disabled_by").references((): AnySQLiteColumn => users.id, { onDelete: "set null" }),
+    disabledBy: text("disabled_by"),
 
     createdAt: createdAt(),
     updatedAt: integer("updated_at", { mode: "timestamp" })

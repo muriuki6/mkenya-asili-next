@@ -19,6 +19,21 @@ async function main() {
 
   // Wipe existing rows (idempotent re-seed) — children first for FKs.
   const tablesInDeleteOrder = [
+    // Content, community and moderation tables first: they reference `users`,
+    // `artisan_profiles`, `communities` and each other, so they have to be
+    // cleared ahead of everything below or the re-seed fails on a foreign key.
+    "content_entry_tags",
+    "content_entry_categories",
+    "content_media",
+    "featured_slots",
+    "content_entries",
+    "content_tags",
+    "content_categories",
+    "moderation_actions",
+    "reports",
+    "announcements",
+    "community_requests",
+    "community_members",
     "notifications",
     "reward_events",
     "circle_memberships",
@@ -164,7 +179,8 @@ async function main() {
       name: "Wanjiru Kamau",
       email: "admin@mkenyaasili.com",
       passwordHash: hash("Admin1234!"),
-      role: "ADMIN"
+      role: "ADMIN",
+      isVerified: true
     },
     {
       id: naisulaUserId,

@@ -15,6 +15,15 @@ export type CurrentUser = {
   name: string;
   email: string;
   role: "CUSTOMER" | "ARTISAN" | "ADMIN";
+  /**
+   * Account state, as of this request. Optional because it is read from a
+   * column that did not exist when the session type was written, and because
+   * `createSession` legitimately returns a user-shaped object from elsewhere.
+   * Absence means "no lifecycle state recorded", which is treated as active.
+   */
+  status?: "ACTIVE" | "SUSPENDED" | "DEACTIVATED" | null;
+  /** Set when an administrator has been disabled by another administrator. */
+  disabledAt?: Date | null;
 };
 
 export async function hashPassword(password: string): Promise<string> {
@@ -94,12 +103,29 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       id: users.id,
       name: users.name,
       email: users.email,
-      role: users.role
+      role: users.role,
+      status: users.status,
+      disabledAt: users.disabledAt
     })
     .from(users)
     .where(eq(users.id, payload.sub))
     .limit(1);
   if (!user) return null;
+
+  // The account's own state, re-read on every request.
+  //
+  // A session row existing is not evidence that the account may still be used.
+  // Suspension deletes the sessions as well, but that only helps the *next*
+  // login: a request already in flight, or a token that was validated a
+  // microsecond before the delete committed, would otherwise sail through. This
+  // is the check that makes the status column a control rather than a label.
+  //
+  // `disabledAt` is checked for every role, not only administrators, because
+  // the column lives on the account and the rule should not depend on who is
+  // asking.
+  if (user.status === "SUSPENDED" || user.status === "DEACTIVATED" || user.disabledAt) {
+    return null;
+  }
 
   return user as CurrentUser;
 }

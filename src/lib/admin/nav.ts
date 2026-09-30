@@ -204,14 +204,21 @@ export const ADMIN_NAV: AdminNavEntry[] = [
     href: "/admin/users",
     status: "live",
     permission: "users.view",
-    blurb: "Accounts, roles and access."
+    blurb: "Accounts and their lifecycle: verification, suspension and closure."
+  },
+  {
+    label: "Staff",
+    href: "/admin/admins",
+    status: "live",
+    permission: "admins.view",
+    blurb: "Administrators, the roles they hold, and disabling an account."
   },
   {
     label: "Roles & access",
-    status: "coming",
+    href: "/admin/roles",
+    status: "live",
     permission: "roles.view",
-    blurb: "Which administrator holds which role, and who assigned it.",
-    note: "Phase 8"
+    blurb: "Which administrator holds which role, and who assigned it."
   },
   {
     label: "Audit log",
