@@ -4,17 +4,29 @@ export function formatUSD(amount: number): string {
     currency: "USD"
   }).format(amount);
 }
+export const formatUsd = formatUSD;
 
-export function formatKES(amount: number): string {
+/** Single display conversion rate. Update here when the indicative rate changes. */
+export const USD_TO_KES_RATE = Number(process.env.NEXT_PUBLIC_USD_TO_KES) || 129;
+
+/** Convert using the shared indicative exchange rate and round to clean retail tens. */
+export function usdToKes(usd: number): number {
+  return Math.round((usd * USD_TO_KES_RATE) / 10) * 10;
+}
+
+export function formatKes(amount: number): string {
   return new Intl.NumberFormat("en-KE", {
-    style: "currency",
-    currency: "KES",
     maximumFractionDigits: 0
-  }).format(amount);
+  }).format(amount).replace(/^/, "Ksh ");
+}
+
+export function availablePieceLabel(stock: number): string {
+  if (stock <= 0) return "Sold out";
+  return stock === 1 ? "One piece available" : `${stock} pieces available`;
 }
 
 export function formatMoney(amount: number, currency: "USD" | "KES"): string {
-  return currency === "USD" ? formatUSD(amount) : formatKES(amount);
+  return currency === "USD" ? formatUSD(amount) : formatKes(amount);
 }
 
 // The impact split every sale is divided into. Kept in one place so the

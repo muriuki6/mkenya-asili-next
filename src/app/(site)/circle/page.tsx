@@ -96,12 +96,12 @@ export default async function CirclePage() {
                 <p className="mt-6 font-display text-[clamp(3rem,2rem+3.6vw,4.5rem)] leading-none tabular-nums text-ink">
                   {points}
                 </p>
-                <p className="mt-2 font-mono text-label uppercase tracking-wider text-moss">
+                <p className="mt-2 font-mono text-label uppercase tracking-wider text-brand">
                   points earned
                 </p>
 
                 <div className="mt-9 flex flex-wrap items-center gap-3">
-                  <Chip tone="moss">{tier.name}</Chip>
+                  <Chip tone="brand">{tier.name}</Chip>
                   {nextTier && (
                     <span className="text-[0.9375rem] text-stone">
                       {pointsToNext} {pointsToNext === 1 ? "point" : "points"} to {nextTier.name}
@@ -121,13 +121,13 @@ export default async function CirclePage() {
                       className="h-1.5 w-full bg-ink/10"
                     >
                       <div
-                        className="h-full bg-moss transition-[width] duration-500 ease-editorial"
+                        className="h-full bg-brand transition-[width] duration-500 ease-editorial"
                         style={{
                           width: `${Math.min(100, Math.max(0, ((points - tierMin) / (tier.next! - tierMin)) * 100))}%`
                         }}
                       />
                     </div>
-                    <p className="mt-3 font-mono text-label tabular-nums tracking-wider text-stone-faint">
+                    <p className="mt-3 font-mono text-label tabular-nums tracking-wider text-stone">
                       {tierMin.toLocaleString()} &rarr; {tier.next!.toLocaleString()} pts
                     </p>
                   </div>
@@ -158,14 +158,14 @@ export default async function CirclePage() {
                         <div>
                           <p className="text-[0.9375rem] text-ink">{e.label}</p>
                           {e.createdAt && (
-                            <p className="mt-1 font-mono text-label uppercase tracking-wider text-stone-faint">
+                            <p className="mt-1 font-mono text-label uppercase tracking-wider text-stone">
                               {formatDate(e.createdAt)}
                             </p>
                           )}
                         </div>
                         <div className="flex items-baseline gap-4">
-                          <Badge tone={e.status === "EARNED" ? "green" : "gold"}>{e.status}</Badge>
-                          <span className="font-display text-[1.15rem] tabular-nums text-moss">
+                          <Badge tone={e.status === "EARNED" ? "brand" : "ink"}>{e.status}</Badge>
+                          <span className="font-display text-[1.15rem] tabular-nums text-brand">
                             +{e.points}
                           </span>
                         </div>
@@ -217,15 +217,15 @@ export default async function CirclePage() {
                   key={t.name}
                   className={
                     isCurrent
-                      ? "border-t-2 border-moss pt-6"
+                      ? "border-t-2 border-brand pt-6"
                       : "border-t border-ink/15 pt-6"
                   }
                 >
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="font-display text-[1.25rem] text-ink">{t.name}</h3>
-                    {isCurrent && <Chip tone="moss">Yours</Chip>}
+                    {isCurrent && <Chip tone="brand">Yours</Chip>}
                   </div>
-                  <p className="mt-2 font-mono text-label tabular-nums tracking-wider text-moss">
+                  <p className="mt-2 font-mono text-label tabular-nums tracking-wider text-brand">
                     {t.min.toLocaleString()}+ pts
                   </p>
                   <p className="mt-4 text-[0.9375rem] leading-relaxed text-stone">{t.perk}</p>
@@ -249,7 +249,7 @@ export default async function CirclePage() {
               <li key={w.name} className="border-t border-ink/15 pt-6">
                 <div className="flex items-baseline justify-between gap-4">
                   <h3 className="font-display text-[1.2rem] text-ink">{w.name}</h3>
-                  <span className="font-display text-[1.2rem] tabular-nums text-moss">
+                  <span className="font-display text-[1.2rem] tabular-nums text-brand">
                     +{w.points}
                   </span>
                 </div>

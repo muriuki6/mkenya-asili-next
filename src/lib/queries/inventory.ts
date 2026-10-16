@@ -37,6 +37,7 @@ export type DesignStock = {
   designId: string;
   name: string;
   slug: string;
+  colors: string;
   status: StockState;
   /** Unsold pieces of this design. */
   inStock: number;
@@ -55,6 +56,7 @@ const stockSelect = {
   designId: designs.id,
   name: designs.name,
   slug: designs.slug,
+  colors: designs.colors,
   lowStockThreshold: designs.lowStockThreshold,
   inStock: inStockCount,
   totalPieces: sql<number>`(select count(*) from ${bracelets} where ${bracelets.designId} = ${designs.id})`,
@@ -66,7 +68,14 @@ const stockSelect = {
     select count(*) from ${bracelets}
     where ${bracelets.designId} = ${designs.id} and ${bracelets.status} = 'ACTIVATED'
   )`,
-  editionNumber: sql<number>`coalesce(max(${bracelets.editionNumber}), 0)`
+  // A correlated subquery, like the counts above it. A bare
+  // `max(bracelets.edition_number)` here is not a reference into some outer
+  // FROM — `bracelets` is not in this query's FROM clause at all, so SQLite
+  // rejects the whole statement rather than the expression.
+  editionNumber: sql<number>`coalesce((
+    select max(${bracelets.editionNumber}) from ${bracelets}
+    where ${bracelets.designId} = ${designs.id}
+  ), 0)`
 };
 
 function toState(inStock: number, threshold: number): StockState {
@@ -83,6 +92,7 @@ function rowsToStock(rows: Record<string, unknown>[]): DesignStock[] {
       designId: String(r.designId),
       name: String(r.name),
       slug: String(r.slug),
+      colors: String(r.colors),
       inStock,
       lowStockThreshold: threshold,
       totalPieces: Number(r.totalPieces),

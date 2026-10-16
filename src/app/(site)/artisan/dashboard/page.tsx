@@ -84,7 +84,7 @@ export default async function ArtisanDashboardPage({
                 {bracelets.map((b) => (
                   <tr key={b.code} className="border-b border-ink/15">
                     <td className="py-3 pr-4">
-                      <Link href={`/bracelet/${b.code}`} className="flex items-center gap-2 font-medium hover:text-moss">
+                      <Link href={`/bracelet/${b.code}`} className="flex items-center gap-2 font-medium hover:text-brand">
                         <Swatch colors={b.designColors} size={28} />
                         {b.code}
                       </Link>
@@ -93,7 +93,7 @@ export default async function ArtisanDashboardPage({
                     <td className="py-3 pr-4 text-stone">{b.editionNumber}/{b.editionSize}</td>
                     <td className="py-3 pr-4">{formatUSD(b.priceUSD)}</td>
                     <td className="py-3 pr-4">
-                      <Badge tone={b.status === "ACTIVATED" ? "green" : b.status === "SOLD" ? "blue" : "muted"}>
+                      <Badge tone={b.status === "ACTIVATED" ? "brand" : b.status === "SOLD" ? "ink" : "quiet"}>
                         {b.status}
                       </Badge>
                     </td>
@@ -126,7 +126,7 @@ export default async function ArtisanDashboardPage({
           <Field label="Quote" htmlFor="quote" hint="Shown as a pull-quote on your passport pages.">
             <TextArea id="quote" name="quote" required defaultValue={profile.quote} />
           </Field>
-          <button type="submit" className="min-h-[46px] px-5 rounded-full bg-moss text-bone text-sm font-semibold">
+          <button type="submit" className="min-h-[46px] px-5 rounded-full bg-brand text-bone text-sm font-semibold">
             Save changes
           </button>
         </form>

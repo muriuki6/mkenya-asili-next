@@ -67,7 +67,7 @@ export async function getShopListing(filters: ShopFilters) {
       id: bracelets.id,
       code: bracelets.code,
       priceUSD: bracelets.priceUSD,
-      priceKES: bracelets.priceKES,
+      stock: sql<number>`case when ${bracelets.status} = 'IN_STOCK' then 1 else 0 end`,
       editionNumber: bracelets.editionNumber,
       editionSize: bracelets.editionSize,
       collection: bracelets.collection,

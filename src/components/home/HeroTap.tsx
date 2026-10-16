@@ -39,8 +39,6 @@ export default function HeroTap({ featured }: { featured: FeaturedBraceletData }
     timers.current = [];
   }, []);
 
-  // A read is a 1.7s sequence of timers. Leaving the page half way through it
-  // must not leave them running against a component that is gone.
   useEffect(() => clear, [clear]);
 
   const scan = useCallback(() => {
@@ -48,16 +46,9 @@ export default function HeroTap({ featured }: { featured: FeaturedBraceletData }
     setScanning(true);
     clear();
     timers.current.push(
-      // The band turns its plate to the viewer and holds still, so the phone
-      // is reading metal that is not drifting away under it.
       window.setTimeout(() => bracelet.current?.face(), 0),
-      // The phone is down and reading: light the plate and send the pulse out.
       window.setTimeout(() => bracelet.current?.pulse(), 620),
-      window.setTimeout(() => {
-        setOpen(true);
-      }, 760),
-      // The phone lifts: the visitor gets the object back, and the open panel
-      // keeps the record the read produced.
+      window.setTimeout(() => setOpen(true), 760),
       window.setTimeout(() => {
         bracelet.current?.release();
         setScanning(false);
@@ -77,26 +68,25 @@ export default function HeroTap({ featured }: { featured: FeaturedBraceletData }
       <div className="relative">
         <HeroBracelet
           ref={bracelet}
-          colorway={featured.designColors}
           label={`${featured.designName} — a hand-strung beaded bracelet by ${featured.artisanName} of ${featured.communityName}, ${featured.county}. Its plate carries an NFC tag; tap it to open the digital passport.`}
           onScan={scan}
           scanning={scanning}
-          className="aspect-[5/4] w-full sm:aspect-[16/11] lg:aspect-[6/5]"
+          className="w-full"
         />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-bone/15 pt-3">
-        <p className="font-mono text-label uppercase tracking-wider text-ochre/85">
+        <p className="font-mono text-label uppercase tracking-wider text-brand-tint/85">
           The featured piece · {featured.designName}
         </p>
         <button
           type="button"
           onClick={scan}
-          className="group inline-flex min-h-[38px] items-center gap-2 font-mono text-label uppercase tracking-wider text-bone/70 transition-colors duration-300 hover:text-ochre focus-visible:text-ochre"
+          className="group inline-flex min-h-[38px] items-center gap-2 font-mono text-label uppercase tracking-wider text-bone/70 transition-colors duration-300 hover:text-brand-tint focus-visible:text-brand-tint"
         >
           <span
             aria-hidden="true"
-            className="grid h-6 w-6 place-items-center rounded-full border border-bone/25 transition-colors duration-300 group-hover:border-ochre/70"
+            className="grid h-6 w-6 place-items-center rounded-full border border-bone/25 transition-colors duration-300 group-hover:border-brand/70"
           >
             <svg width="9" height="9" viewBox="0 0 10 10" fill="none" aria-hidden="true">
               <path d="M5 1v8M1.6 3.2 5 1l3.4 2.2" stroke="currentColor" strokeWidth="1.2" />
@@ -116,7 +106,7 @@ export default function HeroTap({ featured }: { featured: FeaturedBraceletData }
           <div className="mt-4 border border-bone/15 bg-bone p-5 text-ink sm:p-6">
             <div className="flex items-start justify-between gap-4 border-b border-ink/10 pb-4">
               <div>
-                <p className="font-mono text-label uppercase tracking-wider text-moss">
+                <p className="font-mono text-label uppercase tracking-wider text-brand">
                   Digital passport · {featured.code}
                 </p>
                 <h3 className="mt-2 font-display text-title-sm text-ink">{featured.designName}</h3>
@@ -144,7 +134,7 @@ export default function HeroTap({ featured }: { featured: FeaturedBraceletData }
 
             <Link
               href={`/bracelet/${featured.code}`}
-              className="mt-6 inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-[3px] bg-moss px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-moss-deep"
+              className="mt-6 inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-[3px] bg-brand px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-brand-deep"
             >
               Open the full passport
               <svg width="16" height="9" viewBox="0 0 18 10" fill="none" aria-hidden="true">

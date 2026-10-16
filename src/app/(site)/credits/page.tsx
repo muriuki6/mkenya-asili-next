@@ -46,7 +46,7 @@ export default function CreditsPage() {
           {/* ── The rule, stated up front ── */}
           <div className="grid gap-10 border-b border-ink/15 pb-12 lg:grid-cols-3 lg:gap-14">
             <div>
-              <h2 className="font-mono text-label uppercase tracking-wider text-moss">
+              <h2 className="font-mono text-label uppercase tracking-wider text-brand">
                 Licences in use
               </h2>
               <ul className="mt-5 space-y-3">
@@ -55,7 +55,7 @@ export default function CreditsPage() {
                   .map(([licence, n]) => (
                     <li key={licence} className="flex items-baseline justify-between gap-4 border-b border-ink/12 pb-2.5">
                       <span className="text-[0.9375rem] text-ink">{licence}</span>
-                      <span className="font-mono text-label tabular-nums tracking-wider text-stone-faint">
+                      <span className="font-mono text-label tabular-nums tracking-wider text-stone">
                         {n} {n === 1 ? "image" : "images"}
                       </span>
                     </li>
@@ -69,7 +69,7 @@ export default function CreditsPage() {
             </div>
 
             <div className="lg:col-span-2">
-              <h2 className="font-mono text-label uppercase tracking-wider text-moss">
+              <h2 className="font-mono text-label uppercase tracking-wider text-brand">
                 What the photographs are allowed to mean
               </h2>
               <div className="mt-5 space-y-5 text-[0.9375rem] leading-relaxed text-stone">
@@ -103,7 +103,7 @@ export default function CreditsPage() {
                   className="border border-ink/15 px-3.5 py-2 text-[0.875rem] text-ink"
                 >
                   {a.author}
-                  <span className="ml-2 font-mono text-label tabular-nums tracking-wider text-stone-faint">
+                  <span className="ml-2 font-mono text-label tabular-nums tracking-wider text-stone">
                     {a.count}
                   </span>
                 </li>
@@ -130,18 +130,18 @@ export default function CreditsPage() {
                   </div>
 
                   <div className="mt-4 flex flex-1 flex-col">
-                    <p className="font-mono text-label uppercase tracking-wider text-moss">
+                    <p className="font-mono text-label uppercase tracking-wider text-brand">
                       {photo.place}
                     </p>
                     <h3 className="mt-2 text-[0.9375rem] leading-snug text-ink">{photo.title}</h3>
 
                     <dl className="mt-3 space-y-1 text-[0.8125rem] text-stone">
                       <div className="flex gap-1.5">
-                        <dt className="font-mono uppercase tracking-wider text-stone-faint">By</dt>
+                        <dt className="font-mono uppercase tracking-wider text-stone">By</dt>
                         <dd className="text-ink">{photo.author}</dd>
                       </div>
                       <div className="flex gap-1.5">
-                        <dt className="font-mono uppercase tracking-wider text-stone-faint">
+                        <dt className="font-mono uppercase tracking-wider text-stone">
                           Licence
                         </dt>
                         <dd className="text-ink">{photo.license}</dd>
@@ -152,7 +152,7 @@ export default function CreditsPage() {
                       href={photo.page}
                       target="_blank"
                       rel="noopener noreferrer nofollow"
-                      className="mt-auto pt-4 font-mono text-label uppercase tracking-wider text-moss transition-colors hover:text-ink"
+                      className="mt-auto pt-4 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
                     >
                       Source &nearr;
                     </a>
@@ -165,7 +165,7 @@ export default function CreditsPage() {
           <div className="mt-16 border-t border-ink/15 pt-8">
             <p className="max-w-prose text-meta leading-relaxed text-stone">
               An image is missing its credit, or the credit is wrong? That is a bug.{" "}
-              <Link href="/credits" className="text-moss underline underline-offset-4 hover:decoration-moss">
+              <Link href="/credits" className="text-brand underline underline-offset-4 hover:decoration-brand">
                 This register
               </Link>{" "}
               is generated directly from the metadata each photograph was downloaded with, so a

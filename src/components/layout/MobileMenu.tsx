@@ -138,7 +138,7 @@ export function MobileMenu({
                   >
                     <span
                       aria-hidden="true"
-                      className="mt-[0.35rem] font-mono text-[0.625rem] tabular-nums text-stone-faint"
+                      className="mt-[0.35rem] font-mono text-[0.625rem] tabular-nums text-stone"
                     >
                       0{i + 1}
                     </span>
@@ -146,14 +146,14 @@ export function MobileMenu({
                       <span
                         className={clsx(
                           "block font-display text-[1.4rem] leading-tight transition-colors",
-                          active ? "text-moss" : "text-ink group-hover:text-moss"
+                          active ? "text-brand" : "text-ink group-hover:text-brand"
                         )}
                       >
                         {item.label}
                       </span>
                       <span className="mt-1 block text-meta leading-relaxed text-stone">{item.blurb}</span>
                     </span>
-                    {active && <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full bg-moss" />}
+                    {active && <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full bg-brand" />}
                   </Link>
                 </li>
               );
@@ -171,7 +171,7 @@ export function MobileMenu({
                   href={accountHref}
                   onClick={onClose}
                   tabIndex={open ? 0 : -1}
-                  className="inline-flex min-h-[46px] items-center justify-center rounded-[3px] bg-moss px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-moss-deep"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-[3px] bg-brand px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-brand-deep"
                 >
                   {roleLabel ?? "Your account"}
                 </Link>
@@ -190,7 +190,7 @@ export function MobileMenu({
                   href="/register"
                   onClick={onClose}
                   tabIndex={open ? 0 : -1}
-                  className="inline-flex min-h-[46px] items-center justify-center rounded-[3px] bg-moss px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-moss-deep"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-[3px] bg-brand px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-brand-deep"
                 >
                   Join the Circle
                 </Link>
@@ -207,7 +207,7 @@ export function MobileMenu({
           </div>
         </nav>
 
-        <p className="border-t border-ink/10 px-5 py-4 font-mono text-label uppercase tracking-wider text-stone-faint">
+        <p className="border-t border-ink/10 px-5 py-4 font-mono text-label uppercase tracking-wider text-stone">
           Nairobi, Kenya · EST 2019
         </p>
       </div>

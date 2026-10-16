@@ -8,16 +8,17 @@ import { DataRow } from "@/components/ui/Stat";
 import { Alert } from "@/components/ui/Alert";
 import { Field, Select } from "@/components/ui/Field";
 import { Button, LinkButton } from "@/components/ui/Button";
-import { formatUSD, formatDate } from "@/lib/money";
+import { formatUSD, formatKes, formatDate } from "@/lib/money";
 import { requirePermission } from "@/lib/admin/actor";
+import { Swatch } from "@/components/ui/Swatch";
 
 export const metadata: Metadata = { title: "Admin · Order" };
 
 const STATUS_TONE = {
-  PENDING: "ochre",
-  PAID: "moss",
+  PENDING: "ink",
+  PAID: "brand",
   FULFILLED: "neutral",
-  CANCELLED: "clay"
+  CANCELLED: "danger"
 } as const;
 
 export default async function AdminOrderDetailPage({
@@ -61,7 +62,7 @@ export default async function AdminOrderDetailPage({
           <h2 className="font-mono text-label uppercase tracking-wider text-stone">Order</h2>
           <dl className="mt-5 border-t border-ink/15">
             <DataRow k="Placed" v={formatDate(order.createdAt)} />
-            <DataRow k="Total" v={formatUSD(order.totalAmount)} />
+            <DataRow k="Total" v={order.currency === "USD" ? formatUSD(order.totalAmount) : formatKes(order.totalAmount)} />
             <DataRow k="Currency" v={order.currency} />
             <DataRow k="Customer" v={order.customerName} mono={false} />
             <DataRow k="Email" v={order.customerEmail} mono={false} />
@@ -135,19 +136,20 @@ export default async function AdminOrderDetailPage({
             <tbody>
               {items.map((it) => (
                 <tr key={it.id} className="border-b border-ink/12">
-                  <td className="py-4 pr-6">
+                  <td className="py-4 pr-6"><div className="flex items-center gap-3"><Swatch colors={it.colors} size={40} beads={16} label={`${it.designName} colourway`} />
                     <Link
                       href={`/shop/${it.braceletCode}`}
-                      className="text-[0.9375rem] text-ink transition-colors hover:text-moss"
+                      className="text-[0.9375rem] text-ink transition-colors hover:text-brand"
                     >
                       {it.designName}
                     </Link>
+                  </div>
                   </td>
                   <td className="py-4 pr-6 font-mono text-[0.8125rem] tracking-wide text-stone">
                     {it.braceletCode}
                   </td>
                   <td className="py-4 text-right tabular-nums text-[0.9375rem] text-ink">
-                    {formatUSD(it.unitPrice)}
+                    {order.currency === "USD" ? formatUSD(it.unitPrice) : formatKes(it.unitPrice)}
                   </td>
                 </tr>
               ))}

@@ -39,13 +39,6 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
-  if (
-    (pathname === "/login" || pathname === "/register") &&
-    payload
-  ) {
-    return NextResponse.redirect(new URL("/account", req.url));
-  }
-
   return NextResponse.next();
 }
 

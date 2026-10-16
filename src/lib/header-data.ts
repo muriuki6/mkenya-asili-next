@@ -25,7 +25,7 @@ export type HeaderPiece = {
   /** Comma-separated bead colour names, drawn as a strand by `Swatch`. */
   designColors: string;
   communityName: string;
-  priceKES: number;
+  priceUSD: number;
   editionNumber: number;
   editionSize: number;
 };
@@ -71,7 +71,7 @@ export async function getHeaderData(): Promise<HeaderData> {
       designName: i.designName,
       designColors: i.designColors,
       communityName: i.communityName,
-      priceKES: i.priceKES,
+      priceUSD: i.priceUSD,
       editionNumber: i.editionNumber,
       editionSize: i.editionSize
     })),

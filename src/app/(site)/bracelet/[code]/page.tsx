@@ -137,8 +137,8 @@ export default async function BraceletPassportPage({ params }: { params: { code:
                   const isUnlocked = unlocked.has(s.key);
                   return (
                     <li key={s.key} className="flex items-center justify-between gap-4 border-b border-ink/12 py-3.5">
-                      <span className={isUnlocked ? "text-ink" : "text-stone-faint"}>{s.label}</span>
-                      <Badge tone={isUnlocked ? "green" : "muted"}>
+                      <span className={isUnlocked ? "text-ink" : "text-stone"}>{s.label}</span>
+                      <Badge tone={isUnlocked ? "brand" : "quiet"}>
                         {isUnlocked ? "Unlocked" : "Locked"}
                       </Badge>
                     </li>
@@ -161,7 +161,7 @@ export default async function BraceletPassportPage({ params }: { params: { code:
               <p className="mt-4 max-w-prose text-[1.05rem] leading-relaxed text-stone">
                 {bracelet.artisan.bio}
               </p>
-              <blockquote className="mt-6 border-l-2 border-ochre-deep pl-5">
+              <blockquote className="mt-6 border-l-2 border-brand-deep pl-5">
                 <p className="font-display text-[1.2rem] leading-snug text-ink">
                   &ldquo;{bracelet.artisan.quote}&rdquo;
                 </p>
@@ -186,7 +186,7 @@ export default async function BraceletPassportPage({ params }: { params: { code:
                       key={j.id}
                       className="flex gap-4 border-b border-ink/12 py-3.5"
                     >
-                      <span aria-hidden="true" className="mt-[0.5rem] h-1.5 w-1.5 flex-none rounded-full bg-moss" />
+                      <span aria-hidden="true" className="mt-[0.5rem] h-1.5 w-1.5 flex-none rounded-full bg-brand" />
                       <div className="flex-1">
                         <p className="text-[0.9375rem] text-ink">{j.label}</p>
                       </div>
@@ -220,7 +220,7 @@ export default async function BraceletPassportPage({ params }: { params: { code:
               <div className="mt-7">
                 <Link
                   href="/impact"
-                  className="inline-flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-moss transition-colors hover:text-ink"
+                  className="inline-flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
                 >
                   See where the community share goes
                   <svg width="16" height="9" viewBox="0 0 18 10" fill="none" aria-hidden="true">
@@ -240,7 +240,7 @@ function ImpactRow({ label, amount, note }: { label: string; amount: number; not
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-ink/12 py-4">
       <div>
-        <span className="font-mono text-label uppercase tracking-wider text-moss">{label}</span>
+        <span className="font-mono text-label uppercase tracking-wider text-brand">{label}</span>
         <p className="mt-1 text-meta text-stone">{note}</p>
       </div>
       <span className="font-display text-[1.5rem] tabular-nums text-ink">{formatUSD(amount)}</span>

@@ -2,32 +2,143 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ======================================================================
+   MKENYA ASILI — DESIGN TOKENS
+   ----------------------------------------------------------------------
+   The single source of truth for colour and type across the whole
+   product: storefront, passports, and admin studio alike.
+
+   THE PALETTE — Kenyan flag, read as three colours and four neutrals.
+   Red carries the brand. Black carries structure. White and warm
+   off-white carry the page. Light grey carries every rule on the page.
+   There is no green in this system.
+
+     RED     #BB1E2D  the brand voice: primary actions, active
+                       navigation, focus, badges, small marks
+     DEEP    #8F1725  red hover / selected emphasis, red text on light
+     BLACK   #171717  headings, dark fields, footer, the admin rail
+     WHITE   #FFFFFF  cards, type on red and on black
+     IVORY   #FAF8F5  the paper the brand is printed on
+     GREY    #E8E5E1  borders, dividers, subtle backgrounds
+     BODY    #343434  readable paragraph text
+     MUTED   #777777  secondary information and metadata
+
+   PROPORTION (enforced by review, not by a linter)
+     ~60%  Ivory / White            the paper
+     ~25%  Black                    structure: dark fields, footer, rails
+     ~12%  Red                      the accent, never a whole page twice
+     ~3%   Grey                     rules and quiet surfaces
+
+   Red is an ACCENT, not a flood. It takes fields where a single strong
+   block earns its place — the hero, one or two sections — and otherwise
+   appears as buttons, rules, active states and marks. Black and ivory
+   do the structural work so the red stays loud.
+
+   CONTRAST — every text pair below was measured, not eyeballed.
+     body        #343434 on ivory ......... 11.75:1  AAA
+     body        #343434 on white ......... 12.36:1  AAA
+     ivory       #FAF8F5 on black ......... 16.72:1  AAA
+     white       #FFFFFF on black ......... 17.85:1  AAA
+     white       #FFFFFF on red ............  6.29:1  AA
+     ivory       #FAF8F5 on red ............  5.94:1  AA
+     red         #BB1E2D on ivory .........  5.94:1  AA
+     deep red    #8F1725 on ivory .........  8.63:1  AAA
+     deep red    #8F1725 on white .........  8.92:1  AAA
+     brand tint  #F7D4D6 on black ......... 13.16:1  AAA
+     brand tint  #F7D4D6 on red ............  4.60:1  AA
+     muted       #6F6F6F on ivory .........  4.67:1  AA
+     control edge #8C8A8A on ivory ........  3.24:1  non-text, AA 1.4.11
+   Consequence, and it is the rule the whole codebase obeys:
+     small text on a DARK or RED field is ivory, white or brand-tint —
+     never plain red, never plain deep red.
+   ====================================================================== */
+
 @layer base {
   :root {
-    /* --- Warm neutrals ------------------------------------------------- */
-    --bone-rgb: 246 243 236;
-    --bone-dim-rgb: 238 233 223;
-    --bone-deep-rgb: 227 220 207;
-    --ink-rgb: 20 18 15;
-    --ink-soft-rgb: 33 29 25;
-    --ink-lift-rgb: 46 41 35;
+    /* --- Named tokens, exactly as the brand specifies ------------------ */
+    --background: #faf8f5; /* Warm Off-White — the primary page ground   */
+    --surface: #ffffff; /* White — cards, forms, elevated content       */
+    --foreground: #343434; /* Body text                                 */
+    --muted: #777777; /* Muted text                                   */
+    --primary: #bb1e2d; /* Primary Red                                 */
+    --primary-hover: #8f1725; /* Deep Kenyan Red                          */
+    --dark: #171717; /* Black — dark fields, footer, rails             */
+    --accent-red: #bb1e2d; /* Primary Red — brand voice                  */
+    --accent-soft: #f7d4d6; /* Red tint — type on black or on red        */
+    --border: #e8e5e1; /* Light Grey — hairline rules and dividers     */
+    --success: #171717; /* Black — "healthy" reads as normal, not hot   */
+    --warning: #bb1e2d;
+    --danger: #8f1725;
 
-    /* --- Primary: deep highland/moss green ----------------------------- */
-    --moss-rgb: 31 70 54;
-    --moss-deep-rgb: 22 50 39;
-    --moss-light-rgb: 44 92 71;
+    /* --- Triplets, for Tailwind's /alpha compositing ------------------ */
+    /* Expressed as space-separated channels so `rgb(var(--x-rgb) / <a>)`
+       works and every utility can be tinted without a second token. */
 
-    /* --- Accent: warm ochre ------------------------------------------- */
-    --ochre-rgb: 197 138 58; /* for use on dark surfaces            */
-    --ochre-deep-rgb: 138 93 26; /* for text on light surfaces        */
-    --ochre-light-rgb: 214 163 87;
+    /* Paper family — light grounds */
+    --surface-rgb: 255 255 255; /* surface    #FFFFFF */
+    --foreground-rgb: 52 52 52; /* foreground #343434 */
+    --ink-mid-rgb: 42 42 42; /* a mid charcoal, for placeholder art */
+    --ivory-rgb: 250 248 245; /* ivory      #FAF8F5 */
+    --ivory-dim-rgb: 244 241 237; /* ivory-dim  #F4F1ED */
+    --ivory-deep-rgb: 232 229 225; /* ivory-deep #E8E5E1 */
 
-    --clay-rgb: 154 59 31; /* reserved for error and the registration seal */
-    --stone-rgb: 107 100 90;
-    --stone-faint-rgb: 140 133 120;
+    /* Charcoal family — the structure family */
+    --charcoal-rgb: 23 23 23; /* ink       #171717 */
+    --charcoal-soft-rgb: 35 35 35; /* ink-soft  #232323 */
+    --charcoal-lift-rgb: 51 51 51; /* ink-lift  #333333 */
 
-    --hair-rgb: 20 18 15;
-    --hair-inv-rgb: 246 243 236;
+    /* Primary Red family — four weights, because one red cannot serve
+       two grounds.
+       -ramp   the brand red: FILLS, buttons, active states, rules, dots
+       -deep   red hover, selected emphasis, and TEXT on light  8.63:1
+       -lift   the lighter end of a red gradient
+       -tint   small TEXT on black or on red                    13.16:1 / 4.60:1 */
+    --brand-rgb: 187 30 45; /* brand      #BB1E2D */
+    --brand-deep-rgb: 143 23 37; /* brand-deep #8F1725 */
+    --brand-lift-rgb: 206 44 54; /* brand-lift #CE2C36 */
+    --brand-tint-rgb: 247 212 214; /* brand-tint #F7D4D6 */
+
+    /* Destructive — a deeper red, so a destructive action is visibly
+       heavier than the brand action beside it. */
+    --danger-rgb: 143 23 37; /* danger     #8F1725 */
+    --danger-lift-rgb: 247 212 214; /* danger-lift #F7D4D6, text on black */
+
+    /* Neutrals for secondary text */
+    --muted-rgb: 111 111 111; /* stone        #6F6F6F */
+    --muted-faint-rgb: 154 154 154; /* stone-faint #9A9A9A, decorative only */
+
+    /* Status. This palette has no green, so "healthy" is expressed in
+       black — the absence of red is the signal — and anything needing
+       attention takes red. */
+    --success-rgb: 23 23 23; /* #171717, on light surfaces */
+    --success-light-rgb: 250 248 245; /* #FAF8F5, on black */
+
+    /* Rules */
+    --border-rgb: 232 229 225; /* #E8E5E1 dividers (decorative) */
+    --control-border-rgb: 140 138 138; /* #8C8A8A form-control edges, 3.2:1 */
+
+    /* Hairline primitives */
+    --hair-rgb: 52 52 52; /* foreground, for shadows/rules on light  */
+    --hair-inv-rgb: 250 248 245; /* ivory, for rules on dark           */
+
+    /* Legacy token aliases.
+       The semantic names above are the source of truth. These keep the
+       existing utility vocabulary — bg-bone, text-ink, bg-brand —
+       pointing at the palette so no component can drift onto an
+       old colour. They resolve to the same channels; they are not a
+       second system. */
+    --bone-rgb: var(--ivory-rgb);
+    --bone-dim-rgb: var(--ivory-dim-rgb);
+    --bone-deep-rgb: var(--ivory-deep-rgb);
+    --ink-rgb: var(--charcoal-rgb);
+    --ink-soft-rgb: var(--charcoal-soft-rgb);
+    --ink-lift-rgb: var(--charcoal-lift-rgb);
+    --stone-rgb: var(--muted-rgb);
+    --stone-faint-rgb: var(--muted-faint-rgb);
+
+    /* Type — two voices only. */
+    --tracking-label: 0.15em;
+    --tracking-display: -0.022em;
 
     color-scheme: light;
   }
@@ -44,20 +155,62 @@
   }
 
   body {
-    @apply bg-bone text-ink font-sans antialiased;
+    /* Body copy is Body Text (#343434); headings and dark fields take the
+       heavier Black (#171717) through `text-ink`. The two-step is what keeps
+       a wall of prose from reading as heavy as a wall of headlines. */
+    @apply bg-bone text-foreground font-sans antialiased;
     font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.65; /* comfortable body leading */
     /* Avoid horizontal scroll from any oversized child. */
     overflow-x: clip;
   }
+
+  /* --- TYPE HIERARCHY -------------------------------------------------
+     Two faces, five levels. The serif is reserved for levels 1–3; every
+     level 4–5 and every control is the sans. Headings gain weight as they
+     gain size rather than all shouting at the same volume. */
 
   h1,
   h2,
   h3,
   h4,
   h5 {
-    @apply font-display font-normal text-ink;
+    @apply font-display text-ink;
     text-wrap: balance;
+  }
+
+  /* H1 — large, elegant, strong. */
+  h1 {
+    font-size: clamp(2.35rem, 1.35rem + 4.1vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+    font-weight: 600;
+  }
+
+  /* H2 — distinct but controlled: clearly below the H1, never competing. */
+  h2 {
+    font-size: clamp(1.8rem, 1.28rem + 2.1vw, 3.15rem);
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    font-weight: 600;
+  }
+
+  /* H3 — compact: the working heading for cards and subsections. */
+  h3 {
+    font-size: clamp(1.22rem, 1.08rem + 0.6vw, 1.6rem);
+    line-height: 1.24;
+    letter-spacing: -0.014em;
+    font-weight: 600;
+  }
+
+  /* H4 and below belong to the interface, not the editorial voice. */
+  h4,
+  h5,
+  h6 {
+    @apply font-sans text-ink;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.008em;
   }
 
   p {
@@ -65,23 +218,25 @@
   }
 
   ::selection {
-    background-color: rgb(var(--moss-rgb) / 0.9);
-    color: rgb(var(--bone-rgb));
+    background-color: rgb(var(--brand-rgb) / 0.92);
+    color: rgb(var(--ivory-rgb));
   }
 
-  /* One consistent, high-contrast focus treatment across the whole site. */
+  /* One consistent, high-contrast focus treatment across the whole site.
+     Primary Red reads as focus on ivory; on black or red fields it
+     disappears, so the .on-dark scope lifts it to the red tint. */
   :focus-visible {
-    outline: 2px solid rgb(var(--moss-rgb));
+    outline: 2px solid rgb(var(--brand-rgb));
     outline-offset: 3px;
     border-radius: 2px;
   }
 
   .on-dark :focus-visible,
   .on-dark :focus-visible * {
-    outline-color: rgb(var(--ochre-rgb));
+    outline-color: rgb(var(--brand-tint-rgb));
   }
 
-  /* Form controls should inherit the type system. */
+  /* Form controls inherit the type system. */
   input,
   textarea,
   select,
@@ -121,13 +276,13 @@
     padding-block: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
   }
 
-  /* --- The bead --------------------------------------------------------- */
-  /* A hairline drawn as a thread of beads rather than as a solid stroke. This
-     is the indicator the header navigation uses in place of an underline: the
-     same geometry as the registration seal, shrunk to a rule and repeated.
-     Beads are sized in device pixels so the strand stays crisp at any zoom,
-     and every one of them is the current text colour, so the strand inherits
-     whatever surface it lands on. */
+  /* --- The bead ---------------------------------------------------------
+     The one piece of ornament this brand is allowed. A hairline drawn as a
+     thread of beads rather than a solid stroke: the same geometry as the
+     registration seal, shrunk to a rule and repeated. Beads are sized in
+     device pixels so the strand stays crisp at any zoom, and every one of
+     them is the current text colour, so the strand inherits whatever
+     surface it lands on. */
   .bead-rule {
     background-image: radial-gradient(circle at 50% 50%, currentColor 0 1px, transparent 1.15px);
     background-size: 6px 100%;
@@ -135,8 +290,9 @@
     background-position: 0 50%;
   }
 
-  /* The same strand, finer, used as a stitched seam: the bottom edge of the
-     header and the top edge of a menu panel, so the two read as one object. */
+  /* The same strand, finer, as a stitched seam: the bottom edge of the
+     header and the top edge of a menu panel, so the two read as one
+     object. */
   .bead-thread {
     background-image: radial-gradient(circle at 50% 50%, currentColor 0 0.5px, transparent 0.65px);
     background-size: 6px 100%;
@@ -144,13 +300,36 @@
     background-position: 0 50%;
   }
 
-  /* --- Type utilities -------------------------------------------------- */
-  .eyebrow {
-    @apply font-mono text-label uppercase text-moss;
+  /* --- Cultural detail -------------------------------------------------
+     Kenyan-derived geometry, used as structure and never as decoration
+     laid on top of a section: the woven reed grid of a kitenge border,
+     reduced to two hairline weaves. Restrained enough to read as paper
+     texture at 100% and as pattern when someone looks for it. */
+  .texture-weave {
+    background-image:
+      repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 9px),
+      repeating-linear-gradient(0deg, currentColor 0 1px, transparent 1px 9px);
+    background-size: 9px 9px;
+    opacity: 0.05;
   }
 
-  .eyebrow-inv {
-    @apply font-mono text-label uppercase text-ochre;
+  /* A single red rule — the smallest possible brand mark. Used to
+     open a section, underline a figure, or close a caption. */
+  .rule-brand {
+    background-color: rgb(var(--brand-rgb));
+  }
+
+  /* --- Type utilities --------------------------------------------------
+     Small labels: uppercase, tracked, in the interface voice. Not every
+     heading is uppercased — only these. */
+  .eyebrow {
+    @apply font-mono text-label uppercase text-brand;
+  }
+
+  /* On black and red fields the brand red is only 2.9:1 / 3.9:1, so labels
+     there take the lifted red tint and drop to full strength. */
+.eyebrow-inv {
+    @apply font-mono text-label uppercase text-brand-tint;
   }
 
   .lede {
@@ -162,11 +341,11 @@
   }
 
   .link-quiet {
-    @apply text-ink underline decoration-1 underline-offset-4 decoration-stone-faint/60 transition-colors hover:text-moss hover:decoration-moss;
+    @apply text-ink underline decoration-1 underline-offset-4 decoration-stone-faint/60 transition-colors hover:text-brand hover:decoration-brand;
   }
 
   /* --- Surfaces -------------------------------------------------------- */
-  /* A whisper-thin paper grain. Used on large dark fields only, where it
+  /* A whisper-thin paper grain, used on large dark fields only, where it
      stops flat colour from reading as a solid digital block. */
   .grain::after {
     content: "";
@@ -194,55 +373,70 @@
     transform: scale(1.045);
   }
 
+/* A photographic darkening for type over an image. Tuned to the
+      charcoal token rather than pure black, so a photograph under it stays
+      neutral instead of going blue-black. */
   .scrim {
     background: linear-gradient(
       to top,
-      rgb(12 10 8 / 0.86) 0%,
-      rgb(12 10 8 / 0.52) 34%,
-      rgb(12 10 8 / 0.12) 66%,
-      rgb(12 10 8 / 0) 100%
+      rgb(var(--charcoal-rgb) / 0.88) 0%,
+      rgb(var(--charcoal-rgb) / 0.55) 34%,
+      rgb(var(--charcoal-rgb) / 0.14) 66%,
+      rgb(var(--charcoal-rgb) / 0) 100%
     );
   }
 
   .scrim-flat {
-    background: linear-gradient(to top, rgb(12 10 8 / 0.8) 0%, rgb(12 10 8 / 0.28) 70%, rgb(12 10 8 / 0) 100%);
+    background: linear-gradient(
+      to top,
+      rgb(var(--charcoal-rgb) / 0.82) 0%,
+      rgb(var(--charcoal-rgb) / 0.3) 70%,
+      rgb(var(--charcoal-rgb) / 0) 100%
+    );
   }
 
-  /* The pool of lamplight a bracelet stands in.
-     The hero object is a transparent render on a flat dark field, so the light
-     that would once have come from a photograph is painted instead: one warm
-     ochre pool behind the object and a cooler moss counter-glow on the type
-     side, both soft enough that the object reads as lit by them rather than
-     pasted on top of them. Size and place it with arbitrary insets, e.g.
-     `inset-x-[8%] bottom-0 top-[14%]`, and pick `.light-pool-right` for an
-     object that sits off to the right on wide screens. */
+  /* The brand's photographic tint: primary red laid over an image at low
+     strength. This is what ties every photograph on the site to the same
+     palette without touching the image itself. */
+  .tint-brand {
+    background-color: rgb(var(--brand-rgb) / 0.42);
+  }
+
+  .tint-brand-strong {
+    background-color: rgb(var(--brand-rgb) / 0.72);
+  }
+
+  /* The pool of lamplight a bracelet stands in. The hero object is a
+     transparent render on a flat dark field, so the light that would once
+     have come from a photograph is painted instead. Size and place with
+     arbitrary insets, and pick .light-pool-right for an object that sits
+     off to the right on wide screens. */
   .light-pool {
     position: absolute;
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(46% 42% at 50% 48%, rgb(201 154 59 / 0.22), transparent 72%),
-      radial-gradient(58% 50% at 78% 18%, rgb(201 154 59 / 0.12), transparent 76%),
-      radial-gradient(50% 46% at 6% 74%, rgb(122 143 106 / 0.14), transparent 74%);
+      radial-gradient(46% 42% at 50% 48%, rgb(var(--brand-tint-rgb) / 0.13), transparent 72%),
+      radial-gradient(58% 50% at 78% 18%, rgb(var(--brand-rgb) / 0.16), transparent 76%),
+      radial-gradient(50% 46% at 6% 74%, rgb(var(--brand-deep-rgb) / 0.3), transparent 74%);
   }
 
-  /* The same pool, for an object that sits high and right on wide screens. */
   .light-pool-right {
     background:
-      radial-gradient(42% 40% at 76% 50%, rgb(201 154 59 / 0.24), transparent 72%),
-      radial-gradient(54% 46% at 100% 8%, rgb(201 154 59 / 0.1), transparent 78%),
-      radial-gradient(46% 44% at 22% 84%, rgb(122 143 106 / 0.13), transparent 74%);
+      radial-gradient(42% 40% at 76% 50%, rgb(var(--brand-tint-rgb) / 0.13), transparent 72%),
+      radial-gradient(54% 46% at 100% 8%, rgb(var(--brand-rgb) / 0.14), transparent 78%),
+      radial-gradient(46% 44% at 22% 84%, rgb(var(--brand-deep-rgb) / 0.28), transparent 74%);
   }
 
-  /* A hairline vignette, so the dark field falls off at the edges and the
+  /* A hairline vignette, so a dark field falls off at the edges and the
      object sits in a room rather than on a slab of colour. */
   .room-vignette {
-    background: radial-gradient(120% 96% at 50% 42%, transparent 46%, rgb(6 5 4 / 0.62) 100%);
+    background: radial-gradient(120% 96% at 50% 42%, transparent 46%, rgb(var(--charcoal-rgb) / 0.62) 100%);
   }
 
   /* A sheet of paper lifted off the page. One shadow for every floating
-     surface in the header, so the nav, its menus and the notification panel
-     share the same elevation and read as the same material. */
+     surface, so nav, menus and panels share an elevation and read as one
+     material. Neutral rather than warm grey. */
   .panel-lift {
     box-shadow:
       0 1px 0 rgb(var(--hair-rgb) / 0.05),
@@ -260,7 +454,12 @@
   }
 
   .skeleton {
-    background: linear-gradient(90deg, rgb(var(--bone-dim-rgb)) 25%, rgb(var(--bone-rgb)) 37%, rgb(var(--bone-dim-rgb)) 63%);
+    background: linear-gradient(
+      90deg,
+      rgb(var(--ivory-dim-rgb)) 25%,
+      rgb(var(--ivory-rgb)) 37%,
+      rgb(var(--ivory-dim-rgb)) 63%
+    );
     background-size: 400% 100%;
     animation: skeleton 1.4s ease infinite;
   }
@@ -275,9 +474,54 @@
 
   /* --- Reading the tag -------------------------------------------------
      A phone comes down onto the plate, holds while it reads, then lifts
-     away. The layer is placed on the plate by projecting the plate's world
-     position, so only the drop itself is animated: one transform on one
-     element, and every keyframe below touches transform and opacity alone. */
+     away. Only transform and opacity are animated. */
+  .artifact-bracelet-stage {
+    max-width: 680px;
+  }
+  .artifact-bracelet-canvas {
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .artifact-bracelet-canvas:active {
+    cursor: grabbing;
+  }
+  /* The scan affordance is the one place the brand red is allowed to
+     fill a shape on a dark ground, because it carries white type on top
+     and never stands next to another saturated colour. */
+  .artifact-bracelet-tap {
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    background: rgb(var(--brand-rgb));
+    color: rgb(var(--ivory-rgb));
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .artifact-bracelet-weave {
+    min-height: 44px;
+    padding: 8px 4px;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--brand-tint-rgb));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .artifact-bracelet-tools {
+    gap: 10px 16px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+    color: rgb(var(--brand-tint-rgb));
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .artifact-bracelet-tools [aria-live] {
+    transition: opacity 0.4s;
+  }
+
   .scanphone-layer {
     position: absolute;
     left: 0;
@@ -299,11 +543,14 @@
     display: block;
     width: var(--phone-w, 116px);
     height: auto;
-    transform: translate(-50%, -84%) scale(1);
-    filter: drop-shadow(0 26px 32px rgb(0 0 0 / 0.55));
+    /* The handset's camera / NFC antenna end is the end that meets the tag. */
+    transform: translate(-50%, -100%) rotate(180deg);
+    filter: drop-shadow(0 26px 32px rgb(var(--charcoal-rgb) / 0.55));
   }
+  /* The handset's own screen: near-black glass, a token rather than a
+     literal so it can never drift from the charcoal ramp. */
   .scanphone-screen {
-    fill: #241a14;
+    fill: rgb(var(--charcoal-soft-rgb));
     transition: fill 0.45s ease;
   }
   .scanphone-ui {
@@ -319,19 +566,19 @@
   }
   @keyframes scanphone {
     0% {
-      transform: translate3d(0, 76px, 0) rotate(-7deg) scale(0.92);
+      transform: translate3d(0, -92px, 0) rotate(7deg) scale(0.92);
       opacity: 0;
     }
     22% {
-      transform: translate3d(0, 0, 0) rotate(-2deg) scale(1);
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
       opacity: 1;
     }
     64% {
-      transform: translate3d(0, 0, 0) rotate(-2deg) scale(1);
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
       opacity: 1;
     }
     100% {
-      transform: translate3d(0, -58px, 0) rotate(4deg) scale(0.97);
+      transform: translate3d(0, -72px, 0) rotate(-5deg) scale(0.97);
       opacity: 0;
     }
   }
@@ -352,9 +599,7 @@
     }
   }
 
-  /* A bead dropping down its thread, forever, behind the hero's scroll cue.
-     Keyed by name so the markup can ask for it with an arbitrary animation
-     value and nothing else has to change. */
+  /* A bead dropping down its thread, behind the hero's scroll cue. */
   @keyframes hero-scroll {
     0% {
       transform: translate3d(0, 0, 0);
@@ -420,5 +665,358 @@
   }
   body {
     background: #fff;
+  }
+}
+
+/* ======================================================================
+   ADMIN STUDIO
+   ----------------------------------------------------------------------
+   The professional control centre: a charcoal rail against warm ivory
+   paper. Same tokens, no private palette — every value below is a
+   channel from the :root set above, so the admin cannot drift into a
+   second brand.
+   ====================================================================== */
+.admin-workspace {
+  --admin-canvas: rgb(var(--ivory-dim-rgb));
+  --admin-paper: rgb(var(--ivory-rgb));
+  --admin-paper-raised: rgb(var(--surface-rgb, 255 255 255));
+  --admin-ink: rgb(var(--foreground-rgb, var(--hair-rgb)));
+  --admin-muted: rgb(var(--muted-rgb));
+  --admin-border: rgb(var(--border-rgb) / 0.85);
+  --admin-red: rgb(var(--brand-rgb));
+  --admin-red-deep: rgb(var(--brand-deep-rgb));
+  --admin-red-tint: rgb(var(--brand-tint-rgb));
+  --admin-radius: 8px;
+  background-color: var(--admin-canvas);
+  background-image: radial-gradient(ellipse at 82% 4%, rgb(255 255 255 / 0.55), transparent 38%);
+}
+
+/* --- The console's own vocabulary --------------------------------------
+   Repeated shapes in the admin, named once here instead of re-typed as a
+   dozen arbitrary-value utilities on every page. This is what stops the
+   studio from growing a private hex palette. */
+.admin-card {
+  background: rgb(var(--surface-rgb));
+  border: 1px solid rgb(var(--border-rgb));
+  border-radius: 10px;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.admin-card-lift:hover {
+  transform: translateY(-3px);
+  border-color: rgb(var(--brand-rgb) / 0.32);
+  box-shadow: 0 18px 40px -32px rgb(var(--charcoal-rgb) / 0.6);
+}
+
+/* Primary action: primary red, white type, one step darker on hover. The
+   same button as the storefront's, so an operator never sees a second
+   red. */
+.admin-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 1.25rem;
+  border-radius: 6px;
+  background: rgb(var(--brand-rgb));
+  color: rgb(var(--surface-rgb));
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgb(var(--charcoal-rgb) / 0.12);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.admin-btn:hover {
+  background: rgb(var(--brand-deep-rgb));
+  transform: translateY(-1px);
+}
+
+/* Secondary action: the same shape, unfilled, on a hairline. */
+.admin-btn-ghost {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+  border: 1px solid rgb(var(--hair-rgb) / 0.16);
+  border-radius: 6px;
+  color: rgb(var(--foreground-rgb));
+  font-size: 0.875rem;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.admin-btn-ghost:hover {
+  border-color: rgb(var(--foreground-rgb));
+  background: rgb(var(--foreground-rgb) / 0.04);
+}
+
+/* The same two actions for a panel that is already red. A red button on a
+   red field would simply vanish, so on dark the hierarchy inverts: ivory
+   fill with black type, and a ghost in bone. Declared
+   here rather than overridden per-component with utilities, because these
+   component classes are emitted after the utility layer and would win a
+   specificity tie. */
+.admin-btn-inv {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 1.25rem;
+  border-radius: 6px;
+  background: rgb(var(--ivory-rgb));
+  color: rgb(var(--charcoal-rgb));
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.admin-btn-inv:hover {
+  background: rgb(var(--ivory-deep-rgb));
+  transform: translateY(-1px);
+}
+.admin-btn-inv-ghost {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+  border: 1px solid rgb(var(--ivory-rgb) / 0.35);
+  border-radius: 6px;
+  color: rgb(var(--ivory-rgb));
+  font-size: 0.875rem;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.admin-btn-inv-ghost:hover {
+  border-color: rgb(var(--ivory-rgb));
+  background: rgb(var(--ivory-rgb) / 0.1);
+}
+
+/* A photograph's absence, rendered as a plate of warm paper rather than a
+   grey box. Used wherever a record has no image of its own. */
+.plate-empty {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 55% 45%, rgb(var(--ivory-deep-rgb)), rgb(var(--stone-faint-rgb)) 78%);
+}
+
+/* A hairline warm wash laid over a photograph so ivory type sits on it
+   safely. Green-tinted rather than black, to match every other scrim. */
+.admin-scrim {
+  background: linear-gradient(
+    to top,
+    rgb(var(--charcoal-rgb) / 0.82) 0%,
+    rgb(var(--charcoal-rgb) / 0.34) 55%,
+    rgb(var(--charcoal-rgb) / 0.12) 100%
+  );
+}
+
+/* --- The rail: near-black charcoal, ivory type ------------------------- */
+.admin-rail {
+  background: rgb(var(--charcoal-rgb));
+  border-color: rgb(var(--ivory-rgb) / 0.09);
+  color: rgb(var(--ivory-rgb));
+  box-shadow: 12px 0 34px -32px rgb(var(--charcoal-rgb));
+}
+.admin-rail > div:first-child {
+  border-color: rgb(var(--ivory-rgb) / 0.09);
+}
+.admin-rail nav > ul > li {
+  margin-bottom: 0.38rem;
+}
+/* Group headings: the lifted red tint, uppercase, tracked. The only
+   coloured type in the rail, and it is a label, never a link. */
+.admin-rail nav > ul > li > p {
+  padding: 1.05rem 0.75rem 0.45rem;
+  color: rgb(var(--brand-tint-rgb));
+  font-size: 0.58rem;
+  letter-spacing: 0.19em;
+}
+.admin-rail nav > ul > li:first-child {
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid rgb(var(--ivory-rgb) / 0.08);
+}
+.admin-rail nav > ul > li:first-child > a {
+  color: rgb(var(--brand-tint-rgb));
+}
+.admin-nav-link {
+  color: rgb(var(--ivory-rgb) / 0.78);
+}
+.admin-nav-link:hover {
+  background: rgb(var(--ivory-rgb) / 0.06);
+  color: rgb(var(--ivory-rgb));
+}
+/* Active: primary red field, ivory type, an ivory spine on the leading
+   edge. The red is the brand's accent acting as a selected state. */
+.admin-nav-link[aria-current="page"] {
+  position: relative;
+  color: rgb(var(--ivory-rgb));
+  background: rgb(var(--brand-rgb));
+  box-shadow: inset 0 0 0 1px rgb(var(--brand-tint-rgb) / 0.3);
+}
+.admin-nav-link[aria-current="page"]::before {
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 2px;
+  border-radius: 3px;
+  background: rgb(var(--brand-tint-rgb));
+  content: "";
+}
+.admin-nav-link[aria-current="page"] span {
+  color: rgb(var(--brand-tint-rgb));
+}
+.admin-rail nav > ul > li > ul {
+  padding-inline: 0.15rem;
+}
+.admin-rail nav > ul > li > ul .admin-nav-link:not([aria-current="page"]) span {
+  color: rgb(var(--ivory-rgb) / 0.58);
+}
+.admin-rail nav > ul > li > span {
+  color: rgb(var(--ivory-rgb) / 0.6);
+}
+.admin-rail nav > ul > li > span span:first-child {
+  background: rgb(var(--ivory-rgb) / 0.08);
+}
+.admin-rail > div:last-of-type {
+  border-color: rgb(var(--ivory-rgb) / 0.09);
+}
+.admin-rail > div:last-of-type a:hover {
+  background: rgb(var(--ivory-rgb) / 0.06);
+}
+.admin-rail .bead-thread {
+  opacity: 0.7;
+  color: rgb(var(--brand-rgb));
+}
+
+/* --- The workspace ------------------------------------------------------ */
+.admin-workspace header {
+  border-color: var(--admin-border);
+  background: rgb(var(--ivory-rgb) / 0.9);
+}
+.admin-workspace main {
+  min-height: calc(100dvh - 3.5rem);
+  animation: admin-enter 0.32s cubic-bezier(0.2, 0.65, 0.3, 1) both;
+}
+.admin-workspace main h1 {
+  letter-spacing: -0.025em;
+}
+.admin-workspace main table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.admin-workspace main thead th {
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: rgb(var(--muted-rgb));
+}
+.admin-workspace main tbody tr {
+  transition: background-color 0.16s ease;
+}
+.admin-workspace main tbody tr:hover {
+  background-color: rgb(var(--brand-rgb) / 0.045);
+}
+.admin-workspace input,
+.admin-workspace select,
+.admin-workspace textarea {
+  border-radius: 5px;
+}
+.admin-workspace button,
+.admin-workspace a {
+  -webkit-tap-highlight-color: transparent;
+}
+.admin-workspace main > div:not(.admin-dashboard) > div:first-child h1 {
+  font-size: clamp(1.75rem, 1.4rem + 1.1vw, 2.35rem);
+  line-height: 1.08;
+}
+.admin-workspace main table thead {
+  color: rgb(var(--muted-rgb));
+}
+.admin-workspace main td {
+  vertical-align: middle;
+}
+.admin-workspace main form input:focus,
+.admin-workspace main form select:focus,
+.admin-workspace main form textarea:focus {
+  box-shadow: 0 0 0 3px rgb(var(--brand-rgb) / 0.13);
+}
+
+/* --- Metric cards: neutral paper, one small indicator ------------------
+   Every card is the same white. Only the indicator dot changes, so a
+   screen of metrics reads as one system rather than a swatch chart. */
+.admin-welcome {
+  min-height: 300px;
+  border-radius: 12px;
+  box-shadow: 0 22px 42px -35px rgb(var(--charcoal-rgb) / 0.9);
+}
+.admin-metric {
+  background: rgb(var(--surface-rgb, 255 255 255) / 0.92);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.75) inset,
+    0 1px 2px -1px rgb(var(--hair-rgb) / 0.06);
+}
+.admin-dashboard section[aria-label="Recent orders"] {
+  background: rgb(var(--surface-rgb, 255 255 255) / 0.92);
+}
+
+/* Placeholder art for designs and pieces that have no photograph yet.
+   Red-first, with a black alternate every third card so the set has
+   rhythm without becoming a colour wheel. */
+.admin-design-art,
+.admin-piece-art {
+  background:
+    radial-gradient(ellipse at 78% 48%, rgb(var(--brand-tint-rgb) / 0.2), transparent 34%),
+    linear-gradient(118deg, rgb(var(--brand-deep-rgb)), rgb(var(--brand-rgb)) 60%, rgb(var(--brand-lift-rgb)));
+}
+.admin-piece-art {
+  background:
+    radial-gradient(ellipse at 50% 52%, rgb(var(--brand-tint-rgb) / 0.18), transparent 35%),
+    linear-gradient(145deg, rgb(var(--brand-deep-rgb)), rgb(var(--brand-rgb)) 64%, rgb(var(--brand-lift-rgb)));
+}
+.admin-design-card:nth-child(3n + 2) .admin-design-art,
+.admin-piece-card:nth-child(3n + 2) .admin-piece-art {
+  background:
+    radial-gradient(ellipse at 50% 52%, rgb(var(--brand-rgb) / 0.2), transparent 36%),
+    linear-gradient(118deg, rgb(var(--charcoal-rgb)), rgb(var(--charcoal-lift-rgb)) 62%, rgb(var(--ink-mid-rgb)));
+}
+.admin-order-chart {
+  box-shadow: 0 18px 38px -34px rgb(var(--charcoal-rgb) / 0.9);
+}
+
+@keyframes admin-enter {
+  from {
+    opacity: 0.6;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1279px) {
+  .admin-rail {
+    box-shadow: 14px 0 50px -24px rgb(var(--charcoal-rgb) / 0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-workspace main {
+    animation: none;
   }
 }

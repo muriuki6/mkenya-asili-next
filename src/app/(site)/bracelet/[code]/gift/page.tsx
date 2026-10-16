@@ -41,11 +41,11 @@ export default async function GiftStoryPage({ params }: { params: { code: string
         <article className="relative isolate grain overflow-hidden bg-ink px-7 py-12 text-bone on-dark sm:px-12 sm:py-16">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-ochre-deep/12 blur-3xl"
+            className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-brand-deep/12 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-moss/25 blur-3xl"
+            className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-brand/25 blur-3xl"
           />
 
           <div className="relative flex justify-center">
@@ -74,7 +74,7 @@ export default async function GiftStoryPage({ params }: { params: { code: string
 
           <dl className="relative grid gap-7 sm:grid-cols-2">
             <div>
-              <dt className="font-mono text-label uppercase tracking-wider text-ochre/85">
+              <dt className="font-mono text-label uppercase tracking-wider text-brand-tint/85">
                 Made by
               </dt>
               <dd className="mt-2 font-display text-[1.3rem] leading-tight text-bone">
@@ -83,7 +83,7 @@ export default async function GiftStoryPage({ params }: { params: { code: string
               <dd className="mt-1 text-[0.875rem] text-bone/55">{bracelet.artisan.specialization}</dd>
             </div>
             <div>
-              <dt className="font-mono text-label uppercase tracking-wider text-ochre/85">
+              <dt className="font-mono text-label uppercase tracking-wider text-brand/85">
                 Your bracelet
               </dt>
               <dd className="mt-2 font-display text-[1.3rem] leading-tight text-bone">
@@ -118,7 +118,7 @@ export default async function GiftStoryPage({ params }: { params: { code: string
             ))}
           </nav>
 
-          <p className="relative mt-8 text-center font-mono text-label uppercase tracking-wider text-bone/40">
+          <p className="relative mt-8 text-center font-mono text-label uppercase tracking-wider text-bone/60">
             Rooted in Kenya &middot; connected to the world
           </p>
         </article>

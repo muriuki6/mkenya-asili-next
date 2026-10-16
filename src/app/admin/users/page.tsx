@@ -10,7 +10,7 @@ import { requirePermission, actorCan } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Admin · Users" };
 
-const ROLE_TONE = { ADMIN: "clay", ARTISAN: "moss", CUSTOMER: "neutral" } as const;
+const ROLE_TONE = { ADMIN: "danger", ARTISAN: "brand", CUSTOMER: "neutral" } as const;
 
 /**
  * How a lifecycle state is shown.
@@ -21,9 +21,9 @@ const ROLE_TONE = { ADMIN: "clay", ARTISAN: "moss", CUSTOMER: "neutral" } as con
  * predates the field; it does not mean suspended.
  */
 const STATUS_TONE = {
-  ACTIVE: "moss",
-  SUSPENDED: "ochre",
-  DEACTIVATED: "clay"
+  ACTIVE: "brand",
+  SUSPENDED: "ink",
+  DEACTIVATED: "danger"
 } as const;
 
 function statusLabel(status: string | null) {
@@ -97,14 +97,14 @@ export default async function AdminUsersPage({
 
               <div className="flex flex-wrap items-center gap-3">
                 {u.disabledAt ? (
-                  <Chip tone="clay">admin disabled</Chip>
+                  <Chip tone="danger">admin disabled</Chip>
                 ) : (
                   <Chip tone={STATUS_TONE[(u.status ?? "ACTIVE") as keyof typeof STATUS_TONE] ?? "neutral"}>
                     {statusLabel(u.status)}
                   </Chip>
                 )}
-                {u.isVerified ? <Chip tone="moss">verified</Chip> : null}
-                <span className="font-mono text-label uppercase tracking-wider text-stone-faint">
+                {u.isVerified ? <Chip tone="brand">verified</Chip> : null}
+                <span className="font-mono text-label uppercase tracking-wider text-stone">
                   Joined {formatDate(u.createdAt)}
                 </span>
                 <Chip tone={ROLE_TONE[u.role as keyof typeof ROLE_TONE] ?? "neutral"}>{u.role}</Chip>
@@ -124,7 +124,7 @@ export default async function AdminUsersPage({
       <p className="mt-12 max-w-prose border-t border-ink/15 pt-6 text-meta leading-relaxed text-stone">
         Passwords are bcrypt-hashed and are never selected by any query on this screen. Changing
         someone&apos;s password happens through the{" "}
-        <Link href="/forgot-password" className="text-moss underline underline-offset-4">
+        <Link href="/forgot-password" className="text-brand underline underline-offset-4">
           reset flow
         </Link>
         , not from this console. {canSeeLifecycle ? "" : "Your role cannot change an account's state."}

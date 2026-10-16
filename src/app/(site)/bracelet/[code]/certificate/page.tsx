@@ -45,11 +45,11 @@ export default async function CertificatePage({ params }: { params: { code: stri
                 <p className="mt-1.5 font-display text-[1.55rem] leading-none tracking-tight">
                   Mkenya Asili
                 </p>
-                <p className="mt-2 font-mono text-label uppercase tracking-wider text-moss">
+                <p className="mt-2 font-mono text-label uppercase tracking-wider text-brand">
                   Certificate of authenticity
                 </p>
               </div>
-              <span className="hidden w-24 flex-none text-moss sm:block">
+              <span className="hidden w-24 flex-none text-brand sm:block">
                 <CertificateSeal className="w-full" />
               </span>
             </div>
@@ -84,7 +84,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
                   {bracelet.artisan.specialization}
                 </p>
                 <div className="mt-6 border-t border-ink/30 pt-2">
-                  <p className="font-mono text-label uppercase tracking-wider text-stone-faint">
+                  <p className="font-mono text-label uppercase tracking-wider text-stone">
                     Artisan
                   </p>
                 </div>
@@ -95,14 +95,14 @@ export default async function CertificatePage({ params }: { params: { code: stri
                   Digital passport record
                 </p>
                 <div className="mt-6 border-t border-ink/30 pt-2 sm:pl-6">
-                  <p className="font-mono text-label uppercase tracking-wider text-stone-faint">
+                  <p className="font-mono text-label uppercase tracking-wider text-stone">
                     Authorised seal
                   </p>
                 </div>
               </div>
             </div>
 
-            <p className="relative mt-8 font-mono text-label uppercase tracking-wider text-stone-faint">
+            <p className="relative mt-8 font-mono text-label uppercase tracking-wider text-stone">
               Verify at /bracelet/{bracelet.code}
             </p>
           </article>
@@ -152,7 +152,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
 function Row({ k, v, mono = false }: { k: string; v: string; mono?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-6 border-b border-ink/12 py-2.5">
-      <dt className="font-mono text-label uppercase tracking-wider text-stone-faint">{k}</dt>
+      <dt className="font-mono text-label uppercase tracking-wider text-stone">{k}</dt>
       <dd className={mono ? "text-right font-mono text-[0.8125rem] tracking-wide text-ink" : "text-right text-[0.9375rem] text-ink"}>
         {v}
       </dd>

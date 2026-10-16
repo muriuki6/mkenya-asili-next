@@ -136,7 +136,17 @@ export async function recordChange(args: {
   actor: { id: string; name: string };
   resource: string;
   resourceId: string;
-  action?: "create" | "update" | "delete";
+  /**
+   * The verb half of the dotted action, defaulting to `update`.
+   *
+   * Free text rather than a union of create/update/delete, because the composed
+   * action is `resource.verb` and not every write is a lifecycle transition on
+   * the resource itself: setting an entry's cover is `content.cover.set`, and
+   * reading the log should say so rather than flatten four different media
+   * writes into one indistinguishable "update". The caller supplies the verb
+   * half; the resource half is always this function's.
+   */
+  action?: string;
   before?: unknown;
   after?: unknown;
 }): Promise<void> {

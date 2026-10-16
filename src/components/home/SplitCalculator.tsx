@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import clsx from "clsx";
-import { LEDGER_SPLIT, formatUSD, formatKES } from "@/lib/money";
+import { LEDGER_SPLIT, formatUSD, formatKes, usdToKes } from "@/lib/money";
 
 /**
  * The slider range comes from the real in-stock price range in the database,
@@ -12,31 +12,27 @@ import { LEDGER_SPLIT, formatUSD, formatKES } from "@/lib/money";
 export default function SplitCalculator({
   minUSD,
   maxUSD,
-  minKES,
-  maxKES
 }: {
   minUSD: number;
   maxUSD: number;
-  minKES: number;
-  maxKES: number;
 }) {
   const [currency, setCurrency] = useState<"USD" | "KES">("USD");
-  const min = currency === "USD" ? minUSD : minKES;
-  const max = currency === "USD" ? maxUSD : maxKES;
+  const min = currency === "USD" ? minUSD : usdToKes(minUSD);
+  const max = currency === "USD" ? maxUSD : usdToKes(maxUSD);
   const step = currency === "USD" ? 1 : 50;
   const [price, setPrice] = useState<number>(Math.round((minUSD + maxUSD) / 2));
 
   function switchTo(next: "USD" | "KES") {
     if (next === currency) return;
     const ratio = (price - min) / Math.max(1, max - min);
-    const nmin = next === "USD" ? minUSD : minKES;
-    const nmax = next === "USD" ? maxUSD : maxKES;
+    const nmin = next === "USD" ? minUSD : usdToKes(minUSD);
+    const nmax = next === "USD" ? maxUSD : usdToKes(maxUSD);
     const nstep = next === "USD" ? 1 : 50;
     setPrice(Math.round((nmin + ratio * (nmax - nmin)) / nstep) * nstep);
     setCurrency(next);
   }
 
-  const fmt = (n: number) => (currency === "USD" ? formatUSD(n) : formatKES(n));
+  const fmt = (n: number) => (currency === "USD" ? formatUSD(n) : formatKes(n));
   const artisan = Math.round(price * LEDGER_SPLIT.ARTISAN * 100) / 100;
   const platform = Math.round(price * LEDGER_SPLIT.PLATFORM * 100) / 100;
   const community = Math.round((price - artisan - platform) * 100) / 100;
@@ -53,7 +49,7 @@ export default function SplitCalculator({
               onClick={() => switchTo(k)}
               className={clsx(
                 "min-h-[38px] px-5 font-mono text-label uppercase tracking-wider transition-colors duration-200",
-                currency === k ? "bg-ochre text-ink" : "text-bone/70 hover:text-bone"
+                currency === k ? "bg-brand text-ink" : "text-bone/70 hover:text-bone"
               )}
             >
               {k}
@@ -79,9 +75,9 @@ export default function SplitCalculator({
           step={step}
           value={Math.min(max, Math.max(min, price))}
           onChange={(e) => setPrice(Number(e.target.value))}
-          className="mt-7 h-6 w-full cursor-pointer accent-ochre"
+          className="mt-7 h-6 w-full cursor-pointer accent-brand"
         />
-        <div className="mt-2 flex justify-between font-mono text-label tabular-nums text-bone/45">
+        <div className="mt-2 flex justify-between font-mono text-label tabular-nums text-bone/60">
           <span>{fmt(min)}</span>
           <span>{fmt(max)}</span>
         </div>
@@ -97,7 +93,7 @@ export default function SplitCalculator({
       <div>
         <div className="flex h-2.5 gap-0.5" aria-hidden="true">
           <i
-            className="block h-full bg-ochre transition-[width] duration-300 ease-editorial"
+            className="block h-full bg-brand transition-[width] duration-300 ease-editorial"
             style={{ width: `${LEDGER_SPLIT.ARTISAN * 100}%` }}
           />
           <i
@@ -112,7 +108,7 @@ export default function SplitCalculator({
 
         <ul className="mt-8">
           <Row
-            swatch="bg-ochre"
+            swatch="bg-brand"
             label="Artisan"
             amount={fmt(artisan)}
             note="Fair remuneration for the maker who created the piece."

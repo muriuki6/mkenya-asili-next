@@ -118,15 +118,15 @@ export { webglSupported } from "@/lib/bracelet/support";
 function beadSurface(name: string): { roughness: number; clearcoat: number; metalness: number } {
   switch (name) {
     case "white":
-      return { roughness: 0.36, clearcoat: 0.45, metalness: 0 };
+      return { roughness: 0.23, clearcoat: 0.85, metalness: 0 };
     case "black":
-      return { roughness: 0.17, clearcoat: 0.9, metalness: 0 };
+      return { roughness: 0.13, clearcoat: 0.96, metalness: 0 };
     case "gold":
-      return { roughness: 0.21, clearcoat: 0.75, metalness: 0.12 };
+      return { roughness: 0.17, clearcoat: 0.88, metalness: 0.12 };
     case "brown":
       return { roughness: 0.3, clearcoat: 0.6, metalness: 0.05 };
     default:
-      return { roughness: 0.22, clearcoat: 0.68, metalness: 0 };
+      return { roughness: 0.17, clearcoat: 0.92, metalness: 0 };
   }
 }
 
@@ -179,7 +179,7 @@ function studioEnvironment(renderer: WebGLRenderer): Texture | null {
   return target.texture;
 }
 
-/** The NFC mark, drawn once and engraved into the plate. */
+/** The NFC mark, drawn once in warm gold for the inset bezel. */
 function nfcGlyph(): CanvasTexture {
   const s = 256;
   const c = document.createElement("canvas");
@@ -188,8 +188,8 @@ function nfcGlyph(): CanvasTexture {
   const x = c.getContext("2d");
   if (x) {
     x.translate(s / 2, s / 2);
-    x.strokeStyle = "rgba(18,12,6,0.92)";
-    x.fillStyle = "rgba(18,12,6,0.92)";
+    x.strokeStyle = "#F5D58F";
+    x.fillStyle = "#F5D58F";
     x.lineWidth = s * 0.062;
     x.lineCap = "round";
     x.beginPath();
@@ -250,7 +250,7 @@ function bendToBand(geo: PlaneGeometry | ExtrudeGeometry, bandR: number, offset:
 }
 
 /** A rounded rectangle, extruded with a bevel, then bent around the band. */
-function plateGeometry(width: number, height: number, radius: number, depth: number, bandR: number) {
+function plateGeometry(width: number, height: number, radius: number, depth: number, bandR: number, offset = 0) {
   const w = width / 2;
   const h = height / 2;
   const r = Math.min(radius, h * 0.42, w * 0.42);
@@ -274,7 +274,7 @@ function plateGeometry(width: number, height: number, radius: number, depth: num
     curveSegments: 6
   });
 
-  return bendToBand(geo, bandR, 0);
+  return bendToBand(geo, bandR, offset);
 }
 
 type Plate = {
@@ -291,25 +291,40 @@ type Plate = {
 
 function buildPlate(plateCols: number, rows: number, colPitch: number, rowPitch: number, bandR: number): Plate {
   const group = new Group();
-  const width = plateCols * colPitch * 0.99;
-  const height = (rows - 2) * rowPitch * 0.96;
+  const width = plateCols * colPitch * 0.96;
+  const height = (rows - 2) * rowPitch * 0.86;
   const depth = colPitch * 0.3;
   // Sit the plate so its face finishes flush with the beads it replaces.
   const sitR = bandR + rowPitch * 0.08 - depth * 1.42;
 
-  const metal = new MeshPhysicalMaterial({
-    color: new Color(0.72, 0.53, 0.16).convertSRGBToLinear(),
-    metalness: 0.94,
-    roughness: 0.29,
-    envMapIntensity: 1.15,
-    emissive: new Color(0.9, 0.68, 0.3),
-    emissiveIntensity: 0
+  const edge = new MeshPhysicalMaterial({
+    color: new Color(0.52, 0.37, 0.16).convertSRGBToLinear(),
+    metalness: 0.76,
+    roughness: 0.34,
+    envMapIntensity: 0.9
   });
 
-  const plate = new Mesh(plateGeometry(width, height, height * 0.22, depth, sitR), metal);
+  const plate = new Mesh(plateGeometry(width, height, height * 0.22, depth, sitR), edge);
   plate.castShadow = true;
   plate.receiveShadow = true;
   group.add(plate);
+
+  // Dark, slightly raised inset with a warm metal bevel left visible around it.
+  const metal = new MeshPhysicalMaterial({
+    color: new Color(0.075, 0.067, 0.052).convertSRGBToLinear(),
+    metalness: 0.28,
+    roughness: 0.64,
+    envMapIntensity: 0.55,
+    emissive: new Color(0.08, 0.055, 0.018).convertSRGBToLinear(),
+    emissiveIntensity: 0.08
+  });
+  const insetDepth = depth * 0.18;
+  const inset = new Mesh(
+    plateGeometry(width * 0.84, height * 0.78, height * 0.17, insetDepth, sitR, depth * 0.9),
+    metal
+  );
+  inset.castShadow = true;
+  group.add(inset);
 
   // The mark sits a hair in front of the plate face and rides the same curve.
   const glyph = new MeshBasicMaterial({
@@ -317,11 +332,12 @@ function buildPlate(plateCols: number, rows: number, colPitch: number, rowPitch:
     transparent: true,
     opacity: 0.92,
     depthWrite: false,
-    color: new Color(0.1, 0.08, 0.05).convertSRGBToLinear()
+    color: new Color(1, 0.82, 0.48).convertSRGBToLinear(),
+    toneMapped: false
   });
-  const markSize = height * 0.62;
+  const markSize = Math.min(width * 0.64, height * 0.74);
   const mark = new Mesh(
-    bendToBand(new PlaneGeometry(markSize, markSize), sitR, depth + depth * 0.5 + 0.006),
+    bendToBand(new PlaneGeometry(markSize, markSize), sitR, depth * 1.1 + 0.006),
     glyph
   );
   mark.renderOrder = 2;
@@ -332,7 +348,7 @@ function buildPlate(plateCols: number, rows: number, colPitch: number, rowPitch:
   const ripples: Mesh[] = [];
   for (let i = 0; i < 3; i++) {
     const ring = new Mesh(
-      bendToBand(new PlaneGeometry(1, 1), sitR, depth + depth * 0.5),
+      bendToBand(new PlaneGeometry(1, 1), sitR, depth * 1.1),
       new MeshBasicMaterial({
         map: ringTexture(),
         color: new Color(0.86, 0.68, 0.35).convertSRGBToLinear(),
@@ -434,12 +450,13 @@ export class BraceletEngine {
       seed: opts.seed,
       cols: tuning.cols,
       rows: tuning.rows,
-      plateCols: 5
+      plateCols: 3
     });
 
     this.colPitch = (TAU * BAND_R) / tuning.cols;
-    this.beadR = this.colPitch * 0.5;
-    this.rowPitch = this.beadR * 2 * 0.97;
+    // A small overlap makes the strand read as hand-packed beads instead of a grid.
+    this.beadR = this.colPitch * 0.525;
+    this.rowPitch = this.beadR * 2 * 0.965;
     this.bandR = BAND_R;
 
     try {
@@ -485,7 +502,7 @@ export class BraceletEngine {
     if (env) this.scene.environment = env;
 
     const key = new DirectionalLight(0xfff0d8, 2.4);
-    key.position.set(2.6, 3.4, 2.9);
+    key.position.set(-2.6, 3.4, 2.9);
     key.castShadow = true;
     const shadowSize = TUNING[this.quality].shadow;
     key.shadow.mapSize.set(shadowSize, shadowSize);
@@ -501,7 +518,7 @@ export class BraceletEngine {
     this.scene.add(key, key.target);
     this.keyLight = key;
 
-    const fill = new DirectionalLight(0xcfe0ff, 0.55);
+    const fill = new DirectionalLight(0xcfe0ff, 0.32);
     fill.position.set(-3.4, 0.6, 1.8);
     this.scene.add(fill);
 
@@ -509,7 +526,7 @@ export class BraceletEngine {
     rim.position.set(-1.6, 2.1, -3.2);
     this.scene.add(rim);
 
-    this.scene.add(new HemisphereLight(0xdfe6ee, 0x241d18, 0.35));
+    this.scene.add(new HemisphereLight(0xdfe6ee, 0x171411, 0.2));
 
     // The strand the beads are strung on. Barely visible, but the band would
     // read as a ring of floating balls without it.
@@ -529,6 +546,23 @@ export class BraceletEngine {
       this.band.add(edge);
     }
 
+    // Fine warm-metal glints define the upper and lower rims of the bead rows.
+    for (const sign of [-1, 1]) {
+      const rim = new Mesh(
+        new TorusGeometry(BAND_R + this.beadR * 0.95, this.beadR * 0.12, 5, 112),
+        new MeshStandardMaterial({
+          color: new Color(0.9, 0.78, 0.52).convertSRGBToLinear(),
+          emissive: new Color(0.22, 0.16, 0.075).convertSRGBToLinear(),
+          roughness: 0.3,
+          metalness: 0.28
+        })
+      );
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = sign * (this.rowPitch * ((TUNING[this.quality].rows - 1) / 2) + this.beadR * 0.9);
+      rim.castShadow = false;
+      this.band.add(rim);
+    }
+
     this.buildBeads();
     this.scene.add(this.band);
 
@@ -537,10 +571,10 @@ export class BraceletEngine {
     // image behind the object, so the page shows through on every side.
     const catcher = new Mesh(
       new PlaneGeometry(9, 9),
-      new ShadowMaterial({ opacity: 0.5, transparent: true, depthWrite: false })
+      new ShadowMaterial({ opacity: 0.58, transparent: true, depthWrite: false })
     );
     catcher.rotation.x = -Math.PI / 2;
-    catcher.position.y = -(BAND_R + 0.34);
+    catcher.position.y = -(this.rowPitch * ((TUNING[this.quality].rows - 1) / 2) + this.beadR * 1.18);
     catcher.receiveShadow = true;
     this.scene.add(catcher);
   }
@@ -596,6 +630,7 @@ export class BraceletEngine {
         SRGBColorSpace
       );
       const tint = new Color();
+      const shadowTint = new Color().setRGB(0.018, 0.021, 0.028, SRGBColorSpace);
       const positions: Vector3[] = [];
       const quaternions: Quaternion[] = [];
       const scales: number[] = [];
@@ -630,8 +665,12 @@ export class BraceletEngine {
         // Beads appear in stringing order, so the band is seen being made.
         delays.push((col / cols) * 0.62 + (row / rows) * 0.12 + n * 0.0015);
 
-        const tone = 0.9 + s1 * 0.19;
-        tint.copy(base).multiplyScalar(tone);
+        const tone = 0.97 + s1 * 0.12;
+        const front = clamp((Math.cos(a) + 0.2) / 1.2, 0, 1);
+        const edge = Math.abs((row - (rows - 1) / 2) / ((rows - 1) / 2));
+        const verticalLight = 1.04 - 0.14 * Math.pow(edge, 1.5);
+        tint.copy(base).lerp(shadowTint, (1 - front) * 0.28);
+        tint.multiplyScalar((0.72 + front * 0.35) * verticalLight * tone);
         mesh.setColorAt(n, tint);
       });
 
@@ -1010,7 +1049,7 @@ export class BraceletEngine {
     this.camera.lookAt(0, 0, 0);
 
     if (this.keyLight) {
-      this.keyLight.position.x = 2.6 + easeX * 2.2;
+      this.keyLight.position.x = -2.6 + easeX * 2.2;
       this.keyLight.position.y = 3.4 - easeY * 1.6;
     }
 

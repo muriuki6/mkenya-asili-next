@@ -34,7 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     .where(gte(adminAuditLog.createdAt, new Date(Date.now() - RECENT_WINDOW_MS)));
 
   return (
-    <AdminShell roles={actor.roles} notificationCount={Number(recent.n)}>
+    <AdminShell roles={actor.roles} adminName={actor.user.name} notificationCount={Number(recent.n)}>
       {children}
     </AdminShell>
   );

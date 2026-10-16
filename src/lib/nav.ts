@@ -53,6 +53,11 @@ export const PRIMARY_NAV: NavLink[] = [
     accent: "circle"
   },
   {
+    href: "/journal",
+    label: "Journal",
+    blurb: "Stories, culture, heritage and the people behind the work."
+  },
+  {
     href: "/passports",
     label: "Passports",
     blurb: "Look up a bracelet and read its story.",
@@ -68,7 +73,9 @@ export const FOOTER_NAV: { heading: string; links: NavLink[] }[] = [
       { href: "/communities", label: "Communities", blurb: "" },
       { href: "/impact", label: "Impact ledger", blurb: "" },
       { href: "/circle", label: "Asili Circle", blurb: "" },
-      { href: "/passports", label: "Find a passport", blurb: "" }
+      { href: "/journal", label: "Journal", blurb: "" },
+      { href: "/passports", label: "Find a passport", blurb: "" },
+      { href: "/become-artisan", label: "Become an Artisan", blurb: "" }
     ]
   },
   {

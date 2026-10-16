@@ -1,9 +1,10 @@
 # Mkenya Asili — build in progress
 
-**Update:** the homepage (`/`) is now finished — see "Homepage" below. Admin
-console pages are partially built (communities/artisans/designs/bracelets
-CRUD works; orders/impact/users CRUD is what's left) and paused mid-way at
-your request.
+**Update:** the admin console is now substantially complete. Fifteen screens
+are live — dashboard, designs, pieces, stock, orders, stories, featured
+content, communities, members, artisans, impact, users, staff, roles,
+profile and audit log. Queue (Phase 5), analytics (Phase 6) and settings
+(Phase 7) remain. The public homepage (`/`) is finished.
 
 
 This is a snapshot of a real, working Next.js application, handed over
@@ -36,10 +37,14 @@ is backed by the SQLite database, and has been exercised end-to-end
 
 ## Working now (built, wired to the DB, and tested)
 
-- Full data model (16 tables: users, sessions, communities, artisans,
-  designs, bracelets, story unlocks, journey events, orders, order items,
-  ledger entries, impact initiatives, circle memberships, reward events,
-  notifications, password resets) — `src/db/schema.ts`.
+- Full data model (32 tables — commerce, provenance, community, content
+  and admin/permissions: users, sessions, password resets, communities,
+  artisan profiles, designs, bracelets, inventory movements, story unlocks,
+  journey events, orders, order items, ledger entries, impact initiatives,
+  circle memberships, reward events, notifications, admin roles, admin user
+  roles, admin audit log, content entries/media/categories/tags, featured
+  slots, community members, community requests, reports, moderation actions,
+  announcements) — `src/db/schema.ts`.
 - Seed data matching the real prototype recording (MB001 "Warrior's Pride",
   Naisula Sankei, Kajiado, etc.), plus enough additional bracelets,
   artisans, communities and orders to exercise search/filter/sort and the
@@ -75,9 +80,74 @@ is backed by the SQLite database, and has been exercised end-to-end
   (`/account`, `/checkout`, `/artisan`, `/admin`) with a second,
   authoritative DB check in every protected Server Component.
 
-`npx next build` succeeds with no type errors, 22 routes compiled. The
+`npx next build` succeeds with no type errors, 64 routes compiled. The
 full login → add-to-cart → checkout → real-DB-order flow has been driven
 through an actual Chromium browser (Playwright), not simulated.
+
+## Admin Phase 4 — featured content and members
+
+Both features are live and both change what the public site shows, rather
+than only changing a table.
+
+**Featured content** (`/admin/featured`) — five curation slots (story,
+piece, artisan, community, collection), six promotions each. A promotion is
+a pointer at something with a life of its own, so the rule is applied at two
+moments on purpose:
+
+- *When the slot is set* — the target has to be promotable now: a published
+  and live story, a piece still in stock, an active community (and an
+  artisan whose community is active).
+- *Afterwards* — the public read re-checks the same thing every request, so
+  a promotion stops on its own when the piece sells, the story is archived,
+  or the community goes back to being future.
+
+The console never hides a stale promotion. A slot whose target has gone is
+shown with the reason, not dropped, because a curation that silently loses
+an entry is indistinguishable from a curation that was never made. Same for
+the seeded SCHEDULED story: the promotion is correct and the site is not
+showing it yet, and the screen says so.
+
+- `src/lib/admin/featured.ts` — domain rules, resolution, ordering.
+- `src/lib/queries/featured.ts` — the public read.
+- Stories appear at the top of `/journal` and on the homepage.
+
+**Members** (`/admin/members`) — the people a community works with, which
+is a real-world relationship and not an account. Most have never
+registered, so `userId` is optional.
+
+Consent is the organising fact of the screen, not a column. A member record
+says a community works with a named person; only some of them have agreed
+to be named on the site. `createMember` cannot set it — consent starts
+`false` and is only ever written by `setMemberConsent`, in both directions,
+as its own audited action. The public community page filters on that
+condition inside the query (`src/lib/queries/community.ts`), so there is no
+version of that query that returns an unconsented name. Both numbers are
+always on screen: the community's size and its publishable size are
+different facts, and each is shown where it can't be mistaken for the
+other.
+
+A member cannot be moved between communities on edit — that would leave the
+old community holding a record of someone no longer in it — and duplicate
+email within one community is refused, because it is nearly always the same
+person recorded twice.
+
+- `src/lib/admin/members.ts` — domain rules.
+- Public member list on `/communities/[slug]`, explained in place: "Only
+  people who have agreed to be named publicly are listed on this page. The
+  community works with many more."
+
+**Not included:** the `community_requests` join-request queue. Approving a
+request creates a community, and `communities.lat`/`lon` are both NOT NULL
+with no default, so there is nothing to create. It needs a real decision
+about what a join request supplies (a place with no coordinates yet) rather
+than a placeholder.
+
+Verified: `tsc --noEmit` clean, 217 tests pass, lint clean, `next build`
+succeeds. The Phase 4 domain rules were additionally exercised against a
+disposable database — 24 checks covering the consent default and both
+directions of withdrawal, duplicate email, cross-community refusal, count
+semantics, promotability refusals, slot capacity, ordering and renumbering,
+and the dangling-reference case.
 
 ## Homepage (`/`) — finished
 
@@ -105,12 +175,11 @@ through an actual Chromium browser (Playwright), not simulated.
 
 ## Not yet built
 
-- `/impact` page (the query helpers in `src/lib/queries/impact.ts` are
-  already written and correct; the page itself isn't wired up yet).
 - `/artisan/dashboard` (artisan-role view of their own bracelets/earnings).
-- `/admin/*` — communities/artisans/designs/bracelets/orders/impact/users
-  CRUD console (this is the largest remaining piece).
-- The creative home page (`/` is currently a placeholder).
+- `/admin/moderation/queue` (Phase 5 — reported content awaiting review).
+- `/admin/analytics` (Phase 6 — reporting across sales, makers and
+  communities).
+- `/admin/settings` (Phase 7 — platform-wide configuration).
 - `README.md` with full setup/deployment instructions (this file is a
   stand-in for now).
 

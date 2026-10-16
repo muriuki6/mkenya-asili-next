@@ -6,6 +6,7 @@ import { Swatch } from "@/components/ui/Swatch";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { formatUSD, formatDate } from "@/lib/money";
+import { PassportCard } from "@/components/account/PassportCard";
 
 export const metadata: Metadata = { title: "Your account" };
 
@@ -21,8 +22,7 @@ export default async function AccountOverviewPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold">Hello, {user.name.split(" ")[0]}</h1>
-      <p className="text-stone mt-1">{user.email}</p>
+      <PassportCard user={user} ownedCount={bracelets.length} />
 
       <div className="mt-8 grid sm:grid-cols-3 gap-4">
         <div className="rounded-[3px] border border-ink/15 bg-bone p-5">
@@ -38,7 +38,7 @@ export default async function AccountOverviewPage() {
           <p className="text-xs uppercase tracking-wide text-stone">Membership</p>
           <p className="mt-1 text-lg font-semibold">{rewards.isMember ? "Member" : "Not joined"}</p>
           {!rewards.isMember && (
-            <Link href="/circle" className="text-xs text-moss font-semibold">Join the Circle &rarr;</Link>
+            <Link href="/circle" className="text-xs text-brand font-semibold">Join the Circle &rarr;</Link>
           )}
         </div>
       </div>
@@ -58,7 +58,7 @@ export default async function AccountOverviewPage() {
                   <p className="text-sm font-semibold truncate">{b.designName}</p>
                   <p className="text-xs text-stone">{b.code}</p>
                 </div>
-                <Badge tone={b.status === "ACTIVATED" ? "green" : "gold"}>
+                <Badge tone={b.status === "ACTIVATED" ? "brand" : "ink"}>
                   {b.status === "ACTIVATED" ? "Activated" : "Not yet activated"}
                 </Badge>
               </Link>
@@ -70,7 +70,7 @@ export default async function AccountOverviewPage() {
       <section className="mt-10">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl">Recent orders</h2>
-          <Link href="/account/orders" className="text-sm text-moss font-semibold">View all</Link>
+          <Link href="/account/orders" className="text-sm text-brand font-semibold">View all</Link>
         </div>
         {orders.length === 0 ? (
           <p className="mt-3 text-sm text-stone">
@@ -81,14 +81,14 @@ export default async function AccountOverviewPage() {
             {orders.map((o) => (
               <li key={o.id} className="py-3 flex items-center justify-between">
                 <div>
-                  <Link href={`/account/orders/${o.id}`} className="font-semibold hover:text-moss">
+                  <Link href={`/account/orders/${o.id}`} className="font-semibold hover:text-brand">
                     Order #{o.id.slice(0, 8)}
                   </Link>
                   <p className="text-xs text-stone">{formatDate(o.createdAt)}</p>
                 </div>
                 <div className="text-right">
                   <p className="font-semibold">{formatUSD(o.totalAmount)}</p>
-                  <Badge tone="green">{o.status}</Badge>
+                  <Badge tone="brand">{o.status}</Badge>
                 </div>
               </li>
             ))}

@@ -26,7 +26,7 @@ export function PanelHeading({
         className
       )}
     >
-      <span aria-hidden="true" className="inline-block h-1.5 w-1.5 flex-none rounded-full bg-ochre-deep" />
+      <span aria-hidden="true" className="inline-block h-1.5 w-1.5 flex-none rounded-full bg-brand-deep" />
       {children}
     </h2>
   );
@@ -59,7 +59,7 @@ export function PanelLink({
     >
       <span
         aria-hidden="true"
-        className="h-1 w-1 flex-none translate-y-[-2px] scale-0 rounded-full bg-moss transition-transform duration-300 ease-editorial group-hover:scale-100"
+        className="h-1 w-1 flex-none translate-y-[-2px] scale-0 rounded-full bg-brand transition-transform duration-300 ease-editorial group-hover:scale-100"
       />
       <span className={emphasis ? "font-medium" : ""}>{children}</span>
     </Link>

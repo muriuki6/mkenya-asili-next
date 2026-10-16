@@ -84,13 +84,12 @@ export function buildPalette(colorway: string[]): Palette {
   return { rgb, index, names };
 }
 
-type Motif = "chevron" | "diamond" | "bars" | "triangle" | "checker" | "step" | "cross" | "plain";
+type Motif = "chevron" | "diamond" | "bars" | "triangle" | "checker" | "step" | "cross";
 
 /**
- * The panel vocabulary. `plain` is a rest panel - a run of solid colour that
- * gives the eye somewhere to land between the busy ones.
+ * Keep every panel patterned so the band never turns into a long solid block.
  */
-const MOTIFS: Motif[] = ["chevron", "diamond", "bars", "triangle", "checker", "step", "cross", "plain"];
+const MOTIFS: Motif[] = ["chevron", "diamond", "bars", "triangle", "checker", "step", "cross"];
 
 /** Colour of one cell inside a motif panel, in panel-local coordinates. */
 function motifColor(
@@ -113,8 +112,8 @@ function motifColor(
 
   switch (motif) {
     case "chevron":
-      // A V running the length of the band, mirrored top and bottom.
-      return (u + step * 2) % 4 === 0 ? figure : ground;
+      // A clear zig-zag spine, mirrored above and below the middle row.
+      return (u + Math.round(step)) % 3 === 0 ? figure : ground;
     case "diamond": {
       // A lozenge with a ring of divider colour around it.
       const d = dCol + dRow;
@@ -127,8 +126,7 @@ function motifColor(
       return v % 2 === 0 ? figure : accent;
     case "triangle": {
       // A pyramid growing out from the middle row.
-      const reach = (dRow + 1) * half;
-      return dCol * half <= reach ? figure : ground;
+      return dCol * 0.72 + dRow * 0.72 < 0.95 ? figure : ground;
     }
     case "step": {
       // A staircase: each column steps one row further from the centre.
@@ -143,7 +141,6 @@ function motifColor(
     }
     case "checker":
       return (Math.floor(u / 2) + Math.floor(v / 2)) % 2 === 0 ? figure : ground;
-    case "plain":
     default:
       return ground;
   }
@@ -202,13 +199,10 @@ export function buildPattern({
     .map((c) => c.trim().toLowerCase())
     .filter((c) => isBeadColor(c) && c !== GROUND_COLOR);
 
-  // The design's own colours are the figures. Black is the ground when the
-  // design names it - strung beadwork is almost always read as light figures
-  // on a dark ground - otherwise the first colour is the ground and the rest
-  // are figures.
-  const wantsBlack = design.includes(GROUND_COLOR) || design.length === 0;
-  const figures = (wantsBlack ? design : design.slice(1)).filter((c) => c !== GROUND_COLOR);
-  const groundName = wantsBlack ? GROUND_COLOR : design[0] ?? "red";
+  // Use the listed colours as figures and reserve black for short negative
+  // spaces, so no first-listed colour becomes a solid background band.
+  const figures = design.filter((c) => c !== GROUND_COLOR);
+  const groundName = GROUND_COLOR;
   const ground = palette.index[groundName];
   const figuresIdx = figures.map((c) => palette.index[c]);
   if (figuresIdx.length === 0) figuresIdx.push(palette.index["gold"]);
@@ -240,9 +234,9 @@ export function buildPattern({
   // is a cream column, a panel body, then a divider column. `free` is every
   // column the plate does not take, so the run closes cleanly behind it.
   const free = cols - (2 * half + 1);
-  const panelCount = Math.max(3, Math.min(12, Math.round(free / 7.5)));
+  const panelCount = Math.max(3, Math.min(10, Math.round(free / 8.5)));
   const budget = free - 2 * panelCount;
-  const perPanel = Math.max(2, Math.min(7, Math.floor(budget / panelCount)));
+  const perPanel = Math.max(6, Math.min(7, Math.floor(budget / panelCount)));
   const remainder = budget - perPanel * panelCount;
   const widths = Array.from({ length: panelCount }, (_, i) => perPanel + (i < remainder ? 1 : 0));
 

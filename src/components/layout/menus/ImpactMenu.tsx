@@ -40,8 +40,8 @@ export function ImpactMenu({
       key: "Artisan",
       usd: impact.artisanUSD,
       share: pct(impact.artisanUSD),
-      bead: "rgb(var(--ochre-deep-rgb))",
-      tint: "rgb(var(--ochre-rgb) / 0.16)"
+      bead: "rgb(var(--brand-deep-rgb))",
+      tint: "rgb(var(--brand-rgb) / 0.16)"
     },
     {
       key: "Platform",
@@ -54,8 +54,8 @@ export function ImpactMenu({
       key: "Community",
       usd: impact.communityUSD,
       share: pct(impact.communityUSD),
-      bead: "rgb(var(--moss-rgb))",
-      tint: "rgb(var(--moss-rgb) / 0.16)"
+      bead: "rgb(var(--brand-rgb))",
+      tint: "rgb(var(--brand-rgb) / 0.16)"
     }
   ].filter((r) => r.share > 0);
 
@@ -81,7 +81,7 @@ export function ImpactMenu({
                 <span aria-hidden="true" className="hidden h-px flex-1 bg-ink/15 sm:block">
                   <span
                     className={clsx(
-                      "block h-px w-full origin-left bg-moss",
+                      "block h-px w-full origin-left bg-brand",
                       "transition-transform duration-700 ease-editorial",
                       open ? "scale-x-100" : "scale-x-0"
                     )}
@@ -143,7 +143,7 @@ export function ImpactMenu({
                   </dt>
                   <dd className="flex items-baseline gap-3 font-mono text-meta tabular-nums">
                     <span className="text-ink">{formatUSD(r.usd)}</span>
-                    <span className="w-9 text-right text-stone-faint">
+                    <span className="w-9 text-right text-stone">
                       {r.share.toFixed(0)}%
                     </span>
                   </dd>
@@ -161,7 +161,7 @@ export function ImpactMenu({
         <Link
           href="/impact"
           onClick={onNavigate}
-          className="mt-6 inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-ink transition-colors duration-200 hover:text-moss"
+          className="mt-6 inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-ink transition-colors duration-200 hover:text-brand"
         >
           Open the live ledger
           <ArrowHead />

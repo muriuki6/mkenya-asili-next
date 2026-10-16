@@ -104,13 +104,47 @@ export const users = sqliteTable(
     disabledBy: text("disabled_by"),
 
     createdAt: createdAt(),
+    // Profile fields
+    avatarUrl: text("avatar_url"),
+    coverImageUrl: text("cover_image_url"),
+    displayName: text("display_name"),
+    handle: text("handle"),
+    bio: text("bio"),
+    phone: text("phone"),
+    location: text("location"),
+    country: text("country"),
+    county: text("county"),
+    dateOfBirth: integer("date_of_birth", { mode: "timestamp" }),
+    gender: text("gender"),
+    pronouns: text("pronouns"),
+    preferredLanguage: text("preferred_language").default("en").$type<"en" | "sw">(),
+    preferredCurrency: text("preferred_currency").default("USD").$type<"USD" | "KES">(),
+    socialInstagram: text("social_instagram"),
+    socialX: text("social_x"),
+    socialTikTok: text("social_tiktok"),
+    socialWebsite: text("social_website"),
+    favouriteCommunityId: text("favourite_community_id").references(() => communities.id, { onDelete: "set null" }),
+    // Notification preferences
+    notifyEmail: integer("notify_email", { mode: "boolean" }).notNull().default(true),
+    notifySms: integer("notify_sms", { mode: "boolean" }).notNull().default(false),
+    notifyOrderUpdates: integer("notify_order_updates", { mode: "boolean" }).notNull().default(true),
+    notifyStories: integer("notify_stories", { mode: "boolean" }).notNull().default(true),
+    notifyCircle: integer("notify_circle", { mode: "boolean" }).notNull().default(true),
+    // Privacy
+    showPublicPassport: integer("show_public_passport", { mode: "boolean" }).notNull().default(false),
+    showBracelets: integer("show_bracelets", { mode: "boolean" }).notNull().default(true),
+    showLocation: integer("show_location", { mode: "boolean" }).notNull().default(true),
+    // Admin extras
+    jobTitle: text("job_title"),
+    staffBio: text("staff_bio"),
     updatedAt: integer("updated_at", { mode: "timestamp" })
       .notNull()
       .$defaultFn(() => new Date())
   },
   (t) => ({
     emailIdx: uniqueIndex("users_email_idx").on(t.email),
-    statusIdx: index("users_status_idx").on(t.status)
+    statusIdx: index("users_status_idx").on(t.status),
+    handleIdx: uniqueIndex("users_handle_idx").on(t.handle)
   })
 );
 
@@ -256,7 +290,6 @@ export const bracelets = sqliteTable(
     editionNumber: integer("edition_number").notNull(),
     editionSize: integer("edition_size").notNull().default(100),
     priceUSD: real("price_usd").notNull(),
-    priceKES: real("price_kes").notNull(),
     status: text("status").notNull().default("IN_STOCK").$type<"IN_STOCK" | "SOLD" | "ACTIVATED">(),
     ownerId: text("owner_id").references((): AnySQLiteColumn => users.id),
     createdAt: createdAt(),
@@ -657,7 +690,19 @@ export type ContentKind =
   | "COMMUNITY_STORY";
 
 /** Draft → Published → Archived. Archived is still readable; it is just not new. */
-export type ContentStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+/**
+ * The publication lifecycle.
+ *
+ * `IN_REVIEW` and `SCHEDULED` sit between drafting and publication so that
+ * `content.publish` is a decision somebody makes rather than something that
+ * happens the moment a draft is saved. A scheduled entry carries its date in
+ * `publishedAt`; the public queries compare that against the clock, so nothing
+ * needs to run on a timer to make it appear on time.
+ *
+ * Stored as plain text with no CHECK constraint, so widening this union is a
+ * type-level change and needs no migration.
+ */
+export type ContentStatus = "DRAFT" | "IN_REVIEW" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
 
 export const contentEntries = sqliteTable(
   "content_entries",
@@ -1022,3 +1067,381 @@ export const announcements = sqliteTable(
     sentIdx: index("announcements_sent_idx").on(t.sentAt)
   })
 );
+
+// ---------------------------------------------------------------------------
+// Artisan Applications
+// ---------------------------------------------------------------------------
+
+export const artisanApplications = sqliteTable(
+  "artisan_applications",
+  {
+    id: id(),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    location: text("location").notNull(),
+    craftSpecialty: text("craft_specialty").notNull(),
+    biography: text("biography").notNull(),
+    productDescription: text("product_description").notNull(),
+    communityAffiliation: text("community_affiliation"),
+    profilePhoto: text("profile_photo"),
+    workExamples: text("work_examples"), // JSON array
+    supportingPhotos: text("supporting_photos"), // JSON array
+    website: text("website"),
+    socialLinks: text("social_links"), // JSON array
+    status: text("status")
+      .notNull()
+      .default("DRAFT")
+      .$type<
+        | "DRAFT"
+        | "SUBMITTED"
+        | "UNDER_REVIEW"
+        | "CHANGES_REQUESTED"
+        | "APPROVED"
+        | "REJECTED"
+        | "WITHDRAWN"
+      >(),
+    reviewNotes: text("review_notes"),
+    reviewerId: text("reviewer_id").references(() => users.id, { onDelete: "set null" }),
+    reviewerName: text("reviewer_name"),
+    submittedAt: integer("submitted_at", { mode: "timestamp" }),
+    reviewedAt: integer("reviewed_at", { mode: "timestamp" }),
+    changesRequestedAt: integer("changes_requested_at", { mode: "timestamp" }),
+    changesRequestedBy: text("changes_requested_by"),
+    changesRequestedByName: text("changes_requested_by_name"),
+    changesRequestedReason: text("changes_requested_reason"),
+    rejectionReason: text("rejection_reason"),
+    withdrawnAt: integer("withdrawn_at", { mode: "timestamp" }),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (t) => ({
+    userIdx: index("artisan_applications_user_idx").on(t.userId),
+    statusIdx: index("artisan_applications_status_idx").on(t.status),
+    emailIdx: index("artisan_applications_email_idx").on(t.email),
+    createdIdx: index("artisan_applications_created_idx").on(t.createdAt)
+  })
+);
+
+
+// ---------------------------------------------------------------------------
+// Wishlists
+// ---------------------------------------------------------------------------
+
+export const wishlists = sqliteTable(
+  "wishlists",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    designId: text("design_id")
+      .notNull()
+      .references(() => designs.id, { onDelete: "cascade" }),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    userDesignIdx: uniqueIndex("wishlists_user_design_idx").on(t.userId, t.designId),
+    userIdx: index("wishlists_user_idx").on(t.userId),
+    designIdx: index("wishlists_design_idx").on(t.designId)
+  })
+);
+
+
+// ---------------------------------------------------------------------------
+// Reviews
+// ---------------------------------------------------------------------------
+
+export const productReviews = sqliteTable(
+  "product_reviews",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    designId: text("design_id")
+      .notNull()
+      .references(() => designs.id, { onDelete: "cascade" }),
+    orderId: text("order_id").references(() => orders.id, { onDelete: "set null" }),
+    rating: integer("rating").notNull(),
+    title: text("title"),
+    review: text("review").notNull(),
+    isVerifiedPurchase: integer("is_verified_purchase", { mode: "boolean" }).notNull().default(false),
+    isApproved: integer("is_approved", { mode: "boolean" }).notNull().default(true),
+    isHidden: integer("is_hidden", { mode: "boolean" }).notNull().default(false),
+    moderationReason: text("moderation_reason"),
+    moderatedBy: text("moderated_by").references(() => users.id, { onDelete: "set null" }),
+    moderatedAt: integer("moderated_at", { mode: "timestamp" }),
+    reportedAt: integer("reported_at", { mode: "timestamp" }),
+    reportedBy: text("reported_by").references(() => users.id, { onDelete: "set null" }),
+    reportReason: text("report_reason"),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (t) => ({
+    userDesignIdx: uniqueIndex("reviews_user_design_idx").on(t.userId, t.designId),
+    designIdx: index("reviews_design_idx").on(t.designId),
+    userIdx: index("reviews_user_idx").on(t.userId),
+    approvedIdx: index("reviews_approved_idx").on(t.isApproved, t.isHidden)
+  })
+);
+
+
+// ---------------------------------------------------------------------------
+// Recently Viewed
+// ---------------------------------------------------------------------------
+
+export const recentlyViewed = sqliteTable(
+  "recently_viewed",
+  {
+    id: id(),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    sessionId: text("session_id"),
+    designId: text("design_id")
+      .notNull()
+      .references(() => designs.id, { onDelete: "cascade" }),
+    viewedAt: integer("viewed_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (t) => ({
+    userDesignIdx: uniqueIndex("recently_viewed_user_design_idx").on(t.userId, t.designId),
+    sessionDesignIdx: uniqueIndex("recently_viewed_session_design_idx").on(t.sessionId, t.designId),
+    userIdx: index("recently_viewed_user_idx").on(t.userId),
+    sessionIdx: index("recently_viewed_session_idx").on(t.sessionId),
+    viewedAtIdx: index("recently_viewed_viewed_at_idx").on(t.viewedAt)
+  })
+);
+
+
+// ---------------------------------------------------------------------------
+// Order Tracking
+// ---------------------------------------------------------------------------
+
+export const orderTracking = sqliteTable(
+  "order_tracking",
+  {
+    id: id(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    status: text("status")
+      .notNull()
+      .$type<
+        | "PENDING"
+        | "CONFIRMED"
+        | "PROCESSING"
+        | "SHIPPED"
+        | "DELIVERED"
+        | "CANCELLED"
+        | "RETURNED"
+      >(),
+    notes: text("notes"),
+    trackingNumber: text("tracking_number"),
+    carrier: text("carrier"),
+    location: text("location"),
+    estimatedDelivery: integer("estimated_delivery", { mode: "timestamp" }),
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdByName: text("created_by_name"),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    orderIdx: index("order_tracking_order_idx").on(t.orderId),
+    createdIdx: index("order_tracking_created_idx").on(t.createdAt)
+  })
+);
+
+
+// ---------------------------------------------------------------------------
+// Product Availability Alerts
+// ---------------------------------------------------------------------------
+
+export const productAvailabilityAlerts = sqliteTable(
+  "product_availability_alerts",
+  {
+    id: id(),
+    designId: text("design_id")
+      .notNull()
+      .references(() => designs.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    email: text("email"),
+    isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+    notifiedAt: integer("notified_at", { mode: "timestamp" }),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    designUserIdx: uniqueIndex("alerts_design_user_idx").on(t.designId, t.userId),
+    designIdx: index("alerts_design_idx").on(t.designId),
+    activeIdx: index("alerts_active_idx").on(t.isActive)
+  })
+);
+
+
+// ---------------------------------------------------------------------------
+// Reviews Report/Moderation Enhanced
+// ---------------------------------------------------------------------------
+
+export const reviewReports = sqliteTable(
+  "review_reports",
+  {
+    id: id(),
+    reviewId: text("review_id")
+      .notNull()
+      .references(() => productReviews.id, { onDelete: "cascade" }),
+    reportedBy: text("reported_by").references(() => users.id, { onDelete: "set null" }),
+    reason: text("reason").notNull(),
+    details: text("details"),
+    status: text("status")
+      .notNull()
+      .default("OPEN")
+      .$type<"OPEN" | "REVIEWING" | "RESOLVED" | "DISMISSED">(),
+    moderatorId: text("moderator_id").references(() => users.id, { onDelete: "set null" }),
+    moderatorName: text("moderator_name"),
+    moderatorNote: text("moderator_note"),
+    resolvedAt: integer("resolved_at", { mode: "timestamp" }),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    reviewIdx: index("review_reports_review_idx").on(t.reviewId),
+    statusIdx: index("review_reports_status_idx").on(t.status),
+    createdIdx: index("review_reports_created_idx").on(t.createdAt)
+  })
+);
+
+
+// ---------------------------------------------------------------------------
+// Gift Cards
+// ---------------------------------------------------------------------------
+
+export const giftCards = sqliteTable(
+  "gift_cards",
+  {
+    id: id(),
+    code: text("code").notNull(),
+    amountUSD: real("amount_usd").notNull(),
+    balanceUSD: real("balance_usd").notNull(),
+    purchaserId: text("purchaser_id").references(() => users.id, { onDelete: "set null" }),
+    recipientEmail: text("recipient_email"),
+    recipientName: text("recipient_name"),
+    message: text("message"),
+    isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+    isRedeemed: integer("is_redeemed", { mode: "boolean" }).notNull().default(false),
+    expiresAt: integer("expires_at", { mode: "timestamp" }),
+    redeemedAt: integer("redeemed_at", { mode: "timestamp" }),
+    redeemedBy: text("redeemed_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    codeIdx: uniqueIndex("gift_cards_code_idx").on(t.code),
+    activeIdx: index("gift_cards_active_idx").on(t.isActive),
+    purchaserIdx: index("gift_cards_purchaser_idx").on(t.purchaserId)
+  })
+);
+
+export const giftCardTransactions = sqliteTable(
+  "gift_card_transactions",
+  {
+    id: id(),
+    giftCardId: text("gift_card_id")
+      .notNull()
+      .references(() => giftCards.id, { onDelete: "cascade" }),
+    orderId: text("order_id").references(() => orders.id, { onDelete: "set null" }),
+    amountUSD: real("amount_usd").notNull(),
+    type: text("type")
+      .notNull()
+      .$type<"PURCHASE" | "REDEMPTION" | "REFUND" | "ADJUSTMENT">(),
+    note: text("note"),
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    giftCardIdx: index("gift_card_transactions_card_idx").on(t.giftCardId),
+    orderIdx: index("gift_card_transactions_order_idx").on(t.orderId)
+  })
+);
+
+
+// ---------------------------------------------------------------------------
+// Product Bundles
+// ---------------------------------------------------------------------------
+
+export const productBundles = sqliteTable(
+  "product_bundles",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    slug: text("slug").notNull(),
+    description: text("description").notNull(),
+    coverImage: text("cover_image"),
+    bundlePriceUSD: real("bundle_price_usd"),
+    isPublished: integer("is_published", { mode: "boolean" }).notNull().default(false),
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+    updatedBy: text("updated_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (t) => ({
+    slugIdx: uniqueIndex("product_bundles_slug_idx").on(t.slug),
+    publishedIdx: index("product_bundles_published_idx").on(t.isPublished)
+  })
+);
+
+export const productBundleItems = sqliteTable(
+  "product_bundle_items",
+  {
+    id: id(),
+    bundleId: text("bundle_id")
+      .notNull()
+      .references(() => productBundles.id, { onDelete: "cascade" }),
+    designId: text("design_id")
+      .notNull()
+      .references(() => designs.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull().default(1),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    bundleDesignIdx: uniqueIndex("bundle_items_bundle_design_idx").on(t.bundleId, t.designId),
+    bundleIdx: index("bundle_items_bundle_idx").on(t.bundleId),
+    designIdx: index("bundle_items_design_idx").on(t.designId)
+  })
+);
+
+
+// ---------------------------------------------------------------------------
+// User Profiles & Addresses
+// ---------------------------------------------------------------------------
+
+export const userAddresses = sqliteTable(
+  "user_addresses",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    label: text("label").notNull().default("Home"),
+    isDefault: integer("is_default", { mode: "boolean" }).notNull().default(false),
+    fullName: text("full_name").notNull(),
+    phone: text("phone"),
+    line1: text("line1").notNull(),
+    line2: text("line2"),
+    city: text("city").notNull(),
+    county: text("county"),
+    postalCode: text("postal_code"),
+    country: text("country").notNull().default("Kenya"),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (t) => ({
+    userIdx: index("user_addresses_user_idx").on(t.userId)
+  })
+);
+

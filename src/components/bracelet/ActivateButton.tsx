@@ -24,7 +24,7 @@ export default function ActivateButton({ braceletId }: { braceletId: string }) {
             }
           })
         }
-        className="min-h-[52px] px-7 rounded-full bg-ochre text-moss-deep font-semibold inline-flex items-center gap-2"
+        className="min-h-[52px] px-7 rounded-full bg-brand text-brand-deep font-semibold inline-flex items-center gap-2"
       >
         {isPending ? (
           "Activating..."
@@ -38,7 +38,7 @@ export default function ActivateButton({ braceletId }: { braceletId: string }) {
           </>
         )}
       </button>
-      {error && <p className="mt-2 text-sm text-clay">{error}</p>}
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
     </div>
   );
 }

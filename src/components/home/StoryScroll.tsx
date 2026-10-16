@@ -4,14 +4,10 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   motion,
-  useInView,
-  useMotionValueEvent,
   useScroll,
   useTransform,
-  type MotionValue
 } from "framer-motion";
 import { Container, Section } from "@/components/ui/Container";
-import { DataRow } from "@/components/ui/Stat";
 import { formatUSD } from "@/lib/money";
 import { beadHex, isBeadColor } from "@/lib/bead-colors";
 
@@ -32,6 +28,7 @@ type Beat = {
   body: string;
   note?: string;
   rows: { k: string; v: React.ReactNode; mono?: boolean }[];
+  stats?: { label: string; value: React.ReactNode }[];
   link?: { href: string; label: string };
   swatches?: string[];
 };
@@ -98,83 +95,59 @@ function Swatches({ colors }: { colors: string[] }) {
   );
 }
 
-/** One photograph in the stack, faded by how far the scroll has travelled. */
-function BeatImage({
-  photo,
-  index,
-  count,
-  progress,
-  className
-}: {
-  photo: BeatPhoto;
-  index: number;
-  count: number;
-  progress: MotionValue<number>;
-  className?: string;
-}) {
-  const from = index / count;
-  const to = (index + 1) / count;
-  // Hold at full strength for this beat's slice of the scroll, then hand over.
-  const opacity = useTransform(progress, [from - 0.06, from, to, to + 0.06], [0, 1, 1, 0]);
-  const scale = useTransform(progress, [from, to], [1.06, 1.015]);
-
-  return (
-    <motion.figure style={{ opacity, scale }} className={className}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={photo.src}
-        alt={photo.alt}
-        width={photo.width}
-        height={photo.height}
-        loading={index === 0 ? "eager" : "lazy"}
-        decoding="async"
-        className="h-full w-full object-cover"
-      />
-      <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 text-[0.6875rem] leading-snug text-bone/70">
-        <span className="max-w-[22ch]">{photo.place}</span>
-        <span className="shrink-0 text-bone/45">
-          {photo.author} · {photo.license}
-        </span>
-      </figcaption>
-    </motion.figure>
-  );
-}
-
 /** A beat, revealed as it comes into the reading position. */
-function BeatBlock({ beat, n }: { beat: Beat; n: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.35, margin: "0px 0px -12% 0px" });
-
+function BeatBlock({ beat, n, onActive }: { beat: Beat; n: number; onActive: () => void }) {
   return (
-    <div
-      ref={ref}
-      className="flex min-h-[78vh] items-center py-10 lg:min-h-[86vh] lg:py-16"
-      id={`story-${beat.key}`}
-    >
+    <div className="scroll-mt-28 border-t border-ink/12 py-10 sm:py-12" id={`story-${beat.key}`}>
       <motion.div
         initial={{ opacity: 0, y: 26 }}
-        animate={inView ? { opacity: 1, y: 0 } : { opacity: 0.24, y: 26 }}
-        transition={{ duration: 0.7, ease: EASE }}
-        className="w-full"
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        onViewportEnter={onActive}
+        transition={{ duration: 0.6, ease: EASE }}
+        className="relative pl-14 sm:pl-[4.5rem]"
       >
-        <p className="font-mono text-label uppercase tracking-wider text-stone-faint">
-          {String(n).padStart(2, "0")} — {beat.label}
-        </p>
-        <h3 className="mt-4 max-w-xl text-title-sm text-balance text-ink">{beat.title}</h3>
-        <p className="mt-5 max-w-xl text-lead text-stone">{beat.body}</p>
+        <span className="absolute left-0 top-0 grid h-9 w-9 place-items-center rounded-full border border-brand-deep/40 bg-bone font-mono text-label tabular-nums text-brand-deep">
+          {String(n).padStart(2, "0")}
+        </span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="font-mono text-label uppercase tracking-[0.16em] text-brand">{beat.label}</p>
+          <span aria-hidden="true" className="h-px w-8 bg-brand/60" />
+          <p className="font-mono text-label uppercase tracking-wider text-stone">The bracelet record</p>
+        </div>
+        <h3 className="mt-3 max-w-2xl font-display text-[clamp(1.65rem,1.35rem+1vw,2.35rem)] leading-[1.08] text-balance text-ink">
+          {beat.title}
+        </h3>
+        <p className="mt-4 max-w-2xl text-[1rem] leading-relaxed text-stone sm:text-[1.05rem]">{beat.body}</p>
 
         {beat.swatches ? <Swatches colors={beat.swatches} /> : null}
 
         {beat.note ? (
-          <p className="mt-7 max-w-xl border-l-2 border-ochre/60 pl-5 font-display text-title-sm text-ink">
+          <blockquote className="mt-6 max-w-2xl border-l-2 border-brand-deep/60 bg-bone-dim/60 px-5 py-4 font-display text-[1.12rem] leading-relaxed text-ink sm:px-6 sm:py-5 sm:text-[1.25rem]">
             {beat.note}
-          </p>
+          </blockquote>
         ) : null}
 
+        {beat.stats && (
+          <dl className={`mt-6 grid max-w-2xl grid-cols-2 gap-x-5 gap-y-5 border-y border-ink/10 py-5 ${beat.stats.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+            {beat.stats.map((stat) => (
+              <div key={stat.label}>
+                <dt className="font-mono text-label uppercase tracking-wider text-stone">{stat.label}</dt>
+                <dd className="mt-1.5 font-display text-[1.55rem] leading-tight tabular-nums text-ink">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
         {beat.rows.length > 0 && (
-          <dl className="mt-9 max-w-xl">
-            {beat.rows.map((r) => (
-              <DataRow key={r.k} k={r.k} v={r.v} mono={r.mono} />
+          <dl className="mt-6 grid max-w-2xl gap-x-6 sm:grid-cols-2">
+            {beat.rows.map((row) => (
+              <div key={row.k} className="border-t border-ink/10 py-3">
+                <dt className="font-mono text-label uppercase tracking-wider text-stone">{row.k}</dt>
+                <dd className={`mt-1.5 text-[0.9375rem] leading-relaxed text-ink ${row.mono === false ? "" : "font-mono tabular-nums"}`}>
+                  {row.v}
+                </dd>
+              </div>
             ))}
           </dl>
         )}
@@ -182,10 +155,10 @@ function BeatBlock({ beat, n }: { beat: Beat; n: number }) {
         {beat.link && (
           <Link
             href={beat.link.href}
-            className="mt-8 inline-flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-moss transition-colors hover:text-ink"
+            className="mt-6 inline-flex min-h-11 items-center gap-3 border-b border-brand/30 pr-1 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:border-brand hover:text-ink"
           >
-            <span aria-hidden="true" className="h-px w-8 bg-moss/50" />
             {beat.link.label}
+            <span aria-hidden="true">↗</span>
           </Link>
         )}
       </motion.div>
@@ -233,11 +206,6 @@ export default function StoryScroll(props: StoryScrollProps) {
   });
   const [active, setActive] = useState(0);
 
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const next = Math.min(photos.length - 1, Math.floor(v * photos.length + 0.0001));
-    setActive((prev) => (prev === next ? prev : next));
-  });
-
   const railFill = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
   const beats: Beat[] = [
@@ -252,12 +220,16 @@ export default function StoryScroll(props: StoryScrollProps) {
       rows: artisan
         ? [
             { k: "Specialisation", v: artisan.specialization, mono: false },
-            { k: "From", v: artisan.origin, mono: false },
-            { k: "Years active", v: artisan.yearsActive },
-            { k: "Pieces made", v: artisan.piecesMade },
-            { k: "Countries reached", v: artisan.countriesReached }
-          ]
+            { k: "From", v: artisan.origin, mono: false }
+        ]
         : [],
+      stats: artisan
+        ? [
+            { label: "Years active", value: artisan.yearsActive },
+            { label: "Pieces made", value: artisan.piecesMade },
+            { label: "Countries reached", value: artisan.countriesReached }
+          ]
+        : undefined,
       link: artisan ? { href: "/artisan", label: "Every artisan we document" } : undefined
     },
     {
@@ -302,10 +274,11 @@ export default function StoryScroll(props: StoryScrollProps) {
           ? `It has also been logged in ${journeyCount} place${journeyCount === 1 ? "" : "s"}, so the route it has travelled is on the record.`
           : "It has not been logged in transit yet."
       }`,
-      rows: [
-        { k: "Stories captured", v: storyCount },
-        { k: "Places recorded", v: journeyCount }
+      stats: [
+        { label: "Stories captured", value: storyCount },
+        { label: "Places recorded", value: journeyCount }
       ],
+      rows: [],
       link: { href: `/bracelet/${code}`, label: "Open the passport" }
     },
     {
@@ -316,16 +289,25 @@ export default function StoryScroll(props: StoryScrollProps) {
         ledger.length > 0
           ? "When a piece sells, the split is written to its ledger line by line. This is what this one recorded."
           : "This piece has not sold yet, so there is no ledger for it. The site's whole ledger is published anyway.",
-      rows:
+      stats:
         ledger.length > 0
           ? BUCKET_ORDER.filter((b) => ledger.some((l) => l.bucket === b)).map((b) => ({
-              k: BUCKET_LABEL[b] ?? b,
-              v: formatUSD(ledger.find((l) => l.bucket === b)?.totalUSD ?? 0)
+              label: BUCKET_LABEL[b] ?? b,
+              value: formatUSD(ledger.find((l) => l.bucket === b)?.totalUSD ?? 0)
             }))
-          : [{ k: "Ledger entries", v: 0, mono: true }],
+          : [{ label: "Ledger entries", value: 0 }],
+      rows: [],
       link: { href: "/impact", label: "See the whole ledger" }
     }
   ];
+  const renderBeat = (index: number) => (
+    <BeatBlock
+      key={beats[index].key}
+      beat={beats[index]}
+      n={index + 1}
+      onActive={() => setActive(index)}
+    />
+  );
 
   return (
     <Section id="story" labelledBy="story-title" className="overflow-hidden">
@@ -333,7 +315,7 @@ export default function StoryScroll(props: StoryScrollProps) {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24">
           <div className="lg:col-span-2">
             <p className="eyebrow flex items-center gap-3">
-              <span aria-hidden="true" className="h-px w-8 bg-moss/40" />
+              <span aria-hidden="true" className="h-px w-8 bg-brand/40" />
               One piece, end to end
             </p>
             <h2 id="story-title" className="mt-6 max-w-2xl text-title text-balance">
@@ -346,85 +328,66 @@ export default function StoryScroll(props: StoryScrollProps) {
           </div>
         </div>
 
-        <div ref={ref} className="mt-10 grid gap-10 lg:mt-0 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24">
-          {/* The sticky rail: one photograph per beat, and a strand that fills
-              as the story is read. */}
-          <div className="hidden lg:block">
-            <div className="sticky top-28">
-              <div className="relative aspect-[4/5] overflow-hidden bg-bone-deep">
-                {photos.map((p, i) => (
-                  <BeatImage
-                    key={`${p.src}-${i}`}
-                    photo={p}
-                    index={i}
-                    count={photos.length}
-                    progress={scrollYProgress}
-                    className="absolute inset-0"
-                  />
-                ))}
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-ink/10" />
-              </div>
-
-              <div className="mt-6 flex items-center gap-4">
+        <div ref={ref} className="mt-10 lg:mt-0">
+          <div className="grid items-center gap-8 border-b border-ink/12 pb-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:pb-12 xl:gap-20">
+            {photos[0] && (
+              <figure className="relative aspect-[16/11] overflow-hidden bg-bone-deep lg:aspect-[4/5]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photos[0].src}
+                  alt={photos[0].alt}
+                  width={photos[0].width}
+                  height={photos[0].height}
+                  loading="eager"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-ink/75 to-transparent p-4 pt-12 text-[0.6875rem] leading-snug text-bone/80">
+                  <span>{photos[0].place}</span>
+                  {photos[0].author && <span className="text-right text-bone/60">{photos[0].author}</span>}
+                </figcaption>
+              </figure>
+            )}
+            <div>
+              {renderBeat(0)}
+              <div className="mt-5 flex items-center gap-4 px-14 sm:px-[4.5rem]">
                 <div aria-hidden="true" className="relative h-px flex-1 bg-ink/12">
-                  <motion.div style={{ width: railFill }} className="absolute inset-y-0 left-0 bg-ochre" />
+                  <motion.div style={{ width: railFill }} className="absolute inset-y-0 left-0 bg-brand" />
                 </div>
-                <p className="shrink-0 font-mono text-label uppercase tracking-wider text-moss">
-                  {String(active + 1).padStart(2, "0")} / {String(photos.length).padStart(2, "0")}
+                <p className="shrink-0 font-mono text-label uppercase tracking-wider text-brand">
+                  {String(active + 1).padStart(2, "0")} / {String(beats.length).padStart(2, "0")}
                   <span className="sr-only"> — {beats[active]?.label}</span>
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Narrow screens: one plate, no cross-fade, the beats read straight
-              down the page. */}
-          <div className="lg:hidden">
-            <div className="relative aspect-[16/11] overflow-hidden bg-bone-deep">
-              {photos[0] ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={photos[0].src}
-                    alt={photos[0].alt}
-                    width={photos[0].width}
-                    height={photos[0].height}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
-                  <p className="absolute inset-x-0 bottom-0 p-4 text-[0.6875rem] text-bone/70">
-                    {photos[0].place} · {photos[0].author}
-                  </p>
-                </>
-              ) : null}
-            </div>
+          <div className="grid gap-x-12 lg:grid-cols-2 xl:gap-x-20">
+            {renderBeat(1)}
+            {renderBeat(2)}
+          </div>
+          <div className="grid gap-x-12 lg:grid-cols-2 xl:gap-x-20">
+            {renderBeat(3)}
+            {renderBeat(4)}
           </div>
 
-          <div>
-            {beats.map((b, i) => (
-              <BeatBlock key={b.key} beat={b} n={i + 1} />
-            ))}
-
-            <div className="border-t border-ink/12 py-14">
-              <p className="max-w-lg text-lead text-ink">
-                Every piece in the collection is documented the same way, and every one of them
-                shows the same six answers.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-5">
-                <Link
-                  href="/shop"
-                  className="inline-flex min-h-[48px] items-center gap-3 rounded-[3px] bg-ink px-6 text-[0.9375rem] font-medium text-bone transition-colors hover:bg-ink-soft"
-                >
-                  Browse the collection
-                  <svg width="16" height="9" viewBox="0 0 18 10" fill="none" aria-hidden="true">
-                    <path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" strokeWidth="1.4" />
-                  </svg>
-                </Link>
-                <Link href="/impact" className="link-quiet text-[0.9375rem]">
-                  Read the impact ledger
-                </Link>
-              </div>
+          <div className="border-t border-ink/12 py-12 sm:py-14">
+            <p className="max-w-lg text-lead text-ink">
+              The maker, pattern, place, passport and ledger stay connected to every piece.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-5">
+              <Link
+                href="/shop"
+                className="inline-flex min-h-[48px] items-center gap-3 rounded-[3px] bg-ink px-6 text-[0.9375rem] font-medium text-bone transition-colors hover:bg-ink-soft"
+              >
+                Browse the collection
+                <svg width="16" height="9" viewBox="0 0 18 10" fill="none" aria-hidden="true">
+                  <path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" strokeWidth="1.4" />
+                </svg>
+              </Link>
+              <Link href="/impact" className="link-quiet text-[0.9375rem]">
+                Read the impact ledger
+              </Link>
             </div>
           </div>
         </div>

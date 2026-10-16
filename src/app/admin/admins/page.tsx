@@ -65,10 +65,10 @@ export default async function AdminStaffPage() {
                 <p className="mt-0.5 text-[0.8125rem] text-stone">{a.email}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {a.roles.length === 0 ? (
-                    <Chip tone="ochre">no roles &mdash; cannot sign in to admin</Chip>
+                    <Chip tone="ink">no roles &mdash; cannot sign in to admin</Chip>
                   ) : (
                     a.roles.map((r) => (
-                      <Chip key={r.key} tone={r.key === "SUPER_ADMIN" ? "clay" : "neutral"}>
+                      <Chip key={r.key} tone={r.key === "SUPER_ADMIN" ? "danger" : "neutral"}>
                         {r.label}
                       </Chip>
                     ))
@@ -77,8 +77,8 @@ export default async function AdminStaffPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                {a.disabledAt ? <Chip tone="clay">disabled</Chip> : null}
-                <span className="font-mono text-label uppercase tracking-wider text-stone-faint">
+                {a.disabledAt ? <Chip tone="danger">disabled</Chip> : null}
+                <span className="font-mono text-label uppercase tracking-wider text-stone">
                   Since {formatDate(a.createdAt)}
                 </span>
               </div>

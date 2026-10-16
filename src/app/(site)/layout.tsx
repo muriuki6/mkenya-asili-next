@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-  themeColor: "#F6F3EC",
+  themeColor: "#F7F3EA", // Warm Ivory — the token, verbatim
   colorScheme: "light"
 };
 

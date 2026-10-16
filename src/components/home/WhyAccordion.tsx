@@ -33,7 +33,7 @@ export default function WhyAccordion({ items }: { items: Q[] }) {
                     aria-hidden="true"
                     className={clsx(
                       "mt-1 font-mono text-[0.6875rem] tabular-nums transition-colors duration-200",
-                      isOpen ? "text-moss" : "text-stone-faint"
+                      isOpen ? "text-brand" : "text-stone"
                     )}
                   >
                     {String(i + 1).padStart(2, "0")}
@@ -41,7 +41,7 @@ export default function WhyAccordion({ items }: { items: Q[] }) {
                   <span
                     className={clsx(
                       "font-display text-[clamp(1.2rem,1.05rem+0.7vw,1.65rem)] leading-tight transition-colors duration-200",
-                      isOpen ? "text-moss" : "text-ink group-hover:text-moss"
+                      isOpen ? "text-brand" : "text-ink group-hover:text-brand"
                     )}
                   >
                     {it.q}
@@ -77,7 +77,7 @@ export default function WhyAccordion({ items }: { items: Q[] }) {
                   <p className="max-w-xl text-[1.05rem] leading-relaxed text-ink">{it.a}</p>
                   <p className="mt-3 text-meta text-stone">
                     Answered by the passport&rsquo;s{" "}
-                    <span className="text-moss">{it.from}</span> section.
+                    <span className="text-brand">{it.from}</span> section.
                   </p>
                 </div>
               </div>

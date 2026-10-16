@@ -30,7 +30,7 @@ export default function ResetPasswordPage({
         <Field label="New password" htmlFor="password" hint="At least 8 characters.">
           <TextInput id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
         </Field>
-        <button type="submit" className="w-full min-h-[48px] rounded-full bg-moss text-bone font-semibold">
+        <button type="submit" className="w-full min-h-[48px] rounded-full bg-brand text-bone font-semibold">
           Update password
         </button>
       </form>

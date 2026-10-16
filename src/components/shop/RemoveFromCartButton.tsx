@@ -18,7 +18,7 @@ export default function RemoveFromCartButton({ braceletId }: { braceletId: strin
           router.refresh();
         })
       }
-      className="text-xs font-semibold text-clay hover:underline disabled:opacity-50"
+      className="text-xs font-semibold text-danger hover:underline disabled:opacity-50"
     >
       {isPending ? "Removing..." : "Remove"}
     </button>

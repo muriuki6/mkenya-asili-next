@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { formatUSD } from "@/lib/money";
+import { formatUSD, formatKes, usdToKes } from "@/lib/money";
 import RemoveFromCartButton from "@/components/shop/RemoveFromCartButton";
 
 export const metadata: Metadata = { title: "Your cart" };
@@ -43,22 +43,20 @@ export default async function CartPage() {
                     key={item.id}
                     className="flex flex-wrap items-start gap-x-7 gap-y-4 border-b border-ink/15 py-8 sm:flex-nowrap"
                   >
-                    <div className="flex-none border border-ink/12 bg-bone-dim p-2">
-                      <Swatch
-                        colors={item.designColors}
-                        size={72}
-                        label={`${item.designName}, a bracelet of ${item.designColors.replace(/,/g, ", ")} beads`}
-                      />
+                    <div className="relative h-[88px] w-[112px] flex-none overflow-hidden bg-bone-dim">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/img/NFC%20bracelet.jpg" alt="Hand-strung beaded NFC bracelet from the collection" loading="lazy" className="h-full w-full object-cover" />
+                      <span className="absolute bottom-1 right-1 grid h-10 w-10 place-items-center rounded-full border border-bone/70 bg-bone shadow"><Swatch colors={item.designColors} size={34} beads={14} /></span>
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="font-mono text-label uppercase tracking-wider text-moss">
+                      <p className="font-mono text-label uppercase tracking-wider text-brand">
                         {item.code} &middot; Edition {item.editionNumber}/{item.editionSize}
                       </p>
                       <h2 className="mt-2 font-display text-[1.3rem] leading-tight">
                         <Link
                           href={`/shop/${item.code}`}
-                          className="text-ink transition-colors duration-200 hover:text-moss"
+                          className="text-ink transition-colors duration-200 hover:text-brand"
                         >
                           {item.designName}
                         </Link>
@@ -69,7 +67,7 @@ export default async function CartPage() {
                       <p className="mt-4">
                         <Link
                           href={`/shop/${item.code}`}
-                          className="font-mono text-label uppercase tracking-wider text-moss transition-colors hover:text-ink"
+                          className="font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
                         >
                           Read what this pattern means &nearr;
                         </Link>
@@ -80,6 +78,7 @@ export default async function CartPage() {
                       <span className="font-display text-[1.3rem] tabular-nums text-ink">
                         {formatUSD(item.priceUSD)}
                       </span>
+                      <span className="font-mono text-xs text-stone">{formatKes(usdToKes(item.priceUSD))}</span>
                       <RemoveFromCartButton braceletId={item.id} />
                     </div>
                   </li>
@@ -108,6 +107,7 @@ export default async function CartPage() {
                     <dt className="text-[0.9375rem] text-stone">Subtotal</dt>
                     <dd className="font-display text-[1.15rem] tabular-nums text-ink">
                       {formatUSD(total)}
+                      <span className="block font-mono text-xs text-stone">{formatKes(usdToKes(total))} indicative</span>
                     </dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-4">
@@ -118,6 +118,7 @@ export default async function CartPage() {
                     <dt className="font-display text-[1.1rem] text-ink">Total</dt>
                     <dd className="font-display text-[1.6rem] tabular-nums text-ink">
                       {formatUSD(total)}
+                      <span className="block font-mono text-xs text-stone">{formatKes(usdToKes(total))} indicative</span>
                     </dd>
                   </div>
                 </dl>
@@ -147,7 +148,7 @@ export default async function CartPage() {
                       <span className="tabular-nums text-ink">10%</span>
                     </li>
                   </ul>
-                  <p className="mt-4 text-[0.8125rem] leading-relaxed text-stone-faint">
+                  <p className="mt-4 text-[0.8125rem] leading-relaxed text-stone">
                     Duties and shipping are quoted to you before payment, so the total above is the
                     total you pay.
                   </p>

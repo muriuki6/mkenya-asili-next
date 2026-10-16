@@ -10,12 +10,12 @@
  */
 
 export const BEAD_HEX: Record<string, string> = {
-  red: "#B3261E",
-  white: "#F1EADC",
-  green: "#1F6B4A",
-  gold: "#C9962F",
-  blue: "#23467F",
-  black: "#17130F",
+  red: "#F02B3C",
+  white: "#FFF9EB",
+  green: "#00A85A",
+  gold: "#F4BD27",
+  blue: "#2868F4",
+  black: "#090A0D",
   brown: "#6B4A2F",
   orange: "#C25A1E",
   purple: "#5B3A73"

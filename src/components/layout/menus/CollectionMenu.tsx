@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Swatch } from "@/components/ui/Swatch";
-import { formatKES } from "@/lib/money";
-import { Photo } from "@/components/media/Photo";
+import { formatKes, usdToKes } from "@/lib/money";
 import { ArrowHead, PanelHeading, PanelLink } from "./parts";
 import type { HeaderPiece } from "@/lib/header-data";
 
@@ -15,12 +13,8 @@ import type { HeaderPiece } from "@/lib/header-data";
  * the section is about.
  *
  * Every destination here is a URL the shop route already accepts. The sort
- * orders are the four in `VALID_SORTS`; the collections are the distinct values
- * in the database, so the panel cannot offer a collection that has no pieces.
- * The three strands are real designs drawn from their own documented colourways
- * — the platform has no consented photography of the makers' work, so a diagram
- * of the actual bracelet stands in for a product shot, and the shop page
- * already makes the same argument.
+ * orders and collection values come from the live catalogue, while the newest
+ * pieces retain their own recorded colourway swatches.
  */
 export function CollectionMenu({
   collections,
@@ -81,31 +75,35 @@ export function CollectionMenu({
             pieces come off the bench.
           </p>
         ) : (
-          <ul className="mt-5 grid grid-cols-3 gap-x-6">
+          <ul className="mt-5 grid grid-cols-3 gap-x-5">
             {pieces.map((p) => (
               <li key={p.code}>
                 <Link href={`/shop/${p.code}`} onClick={onNavigate} className="group flex h-full flex-col">
-                  <div className="relative flex aspect-square items-center justify-center bg-bone-dim/60">
-                    <Swatch
-                      colors={p.designColors}
-                      size={92}
-                      beads={22}
-                      className="transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.07]"
+                  <div className="relative aspect-square overflow-hidden bg-bone-dim">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/img/NFC%20bracelet.jpg"
+                      alt={`Beaded NFC bracelet from the ${p.designName} collection`}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
                     />
-                    <span className="absolute left-2.5 top-2.5 font-mono text-label tabular-nums text-stone-faint">
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 to-transparent px-2 pb-2 pt-8 font-mono text-[0.55rem] uppercase tracking-wider text-bone">
+                      Collection photograph
+                    </span>
+                    <span className="absolute left-2.5 top-2.5 font-mono text-label tabular-nums text-stone">
                       {String(p.editionNumber).padStart(2, "0")}
                       <span>/{p.editionSize}</span>
                     </span>
                   </div>
 
-                  <p className="mt-3.5 font-mono text-label uppercase tracking-wider text-moss">
+                  <p className="mt-3.5 font-mono text-label uppercase tracking-wider text-brand">
                     {p.communityName}
                   </p>
-                  <h3 className="mt-1.5 font-display text-[1.0625rem] leading-tight text-ink transition-colors duration-200 group-hover:text-moss">
+                  <h3 className="mt-1.5 font-display text-[1.0625rem] leading-tight text-ink transition-colors duration-200 group-hover:text-brand">
                     {p.designName}
                   </h3>
                   <p className="mt-auto pt-2.5 font-mono text-meta tabular-nums text-stone">
-                    {formatKES(p.priceKES)}
+                    {formatKes(usdToKes(p.priceUSD))}
                   </p>
                 </Link>
               </li>
@@ -116,7 +114,7 @@ export function CollectionMenu({
         <Link
           href="/shop"
           onClick={onNavigate}
-          className="mt-7 inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-ink transition-colors duration-200 hover:text-moss"
+          className="mt-7 inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-ink transition-colors duration-200 hover:text-brand"
         >
           Open the collection
           <ArrowHead />
@@ -125,20 +123,20 @@ export function CollectionMenu({
 
       {/* 3 — one photograph, saying what the section is about */}
       <div className="col-span-12 lg:col-span-4">
-        <Link href="/communities" onClick={onNavigate} className="group block">
-          <Photo
-            name="craft-bracelets"
-            ratio="wide"
-            sizes="(min-width: 1024px) 26vw, 92vw"
-            className="transition-opacity duration-500 group-hover:opacity-90"
+        <Link href="/shop" onClick={onNavigate} className="group block">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/img/NFC%20bracelet.jpg"
+            alt="Hand-strung beaded NFC bracelet from the collection"
+            loading="lazy"
+            className="aspect-[4/3] w-full object-cover"
           />
           <div className="mt-4 border-t border-ink/12 pt-3.5">
-            <p className="font-mono text-label uppercase tracking-wider text-ochre-deep">
-              Still made by hand
+            <p className="font-mono text-label uppercase tracking-wider text-brand-deep">
+              Finished by hand
             </p>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-stone">
-              Every piece names the person who strung it and the community it came
-              from.
+              Each one-off piece carries its maker, community, and digital passport with it.
             </p>
           </div>
         </Link>

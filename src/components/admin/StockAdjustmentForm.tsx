@@ -36,7 +36,7 @@ export default function StockAdjustmentForm({ design }: { design: DesignStock })
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Chip tone={design.status === "OUT_OF_STOCK" ? "clay" : design.status === "LOW" ? "ochre" : "moss"}>
+          <Chip tone={design.status === "OUT_OF_STOCK" ? "danger" : design.status === "LOW" ? "ink" : "brand"}>
             {design.inStock} unsold
           </Chip>
           <Chip tone="neutral">{design.soldPieces} sold</Chip>
@@ -71,7 +71,7 @@ export default function StockAdjustmentForm({ design }: { design: DesignStock })
           <button
             type="submit"
             disabled={!canRelease}
-            className="inline-flex min-h-[42px] items-center rounded-[3px] bg-moss px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-moss-deep disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-[42px] items-center rounded-[3px] bg-brand px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-40"
           >
             Return to stock
           </button>
@@ -107,7 +107,7 @@ export default function StockAdjustmentForm({ design }: { design: DesignStock })
           <button
             type="submit"
             disabled={!canWithdraw}
-            className="inline-flex min-h-[42px] items-center rounded-[3px] border border-clay/40 px-5 text-[0.875rem] font-medium text-clay transition-colors hover:bg-clay/5 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-[42px] items-center rounded-[3px] border border-danger/40 px-5 text-[0.875rem] font-medium text-danger transition-colors hover:bg-danger/5 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Withdraw from sale
           </button>

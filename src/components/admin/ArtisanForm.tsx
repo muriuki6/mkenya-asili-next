@@ -65,7 +65,7 @@ export default function ArtisanForm({
           <TextInput id="countriesReached" name="countriesReached" type="number" min={0} required defaultValue={artisan?.countriesReached} />
         </Field>
       </div>
-      <button type="submit" className="min-h-[46px] px-6 rounded-full bg-moss text-bone text-sm font-semibold">
+      <button type="submit" className="min-h-[46px] px-6 rounded-full bg-brand text-bone text-sm font-semibold">
         {artisan?.id ? "Save changes" : "Create artisan"}
       </button>
     </form>

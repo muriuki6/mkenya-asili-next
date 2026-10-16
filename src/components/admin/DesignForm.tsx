@@ -70,7 +70,7 @@ export default function DesignForm({
       <Field label="Living tradition" htmlFor="livingTradition">
         <TextArea id="livingTradition" name="livingTradition" required defaultValue={design?.livingTradition} />
       </Field>
-      <button type="submit" className="min-h-[46px] px-6 rounded-full bg-moss text-bone text-sm font-semibold">
+      <button type="submit" className="min-h-[46px] px-6 rounded-full bg-brand text-bone text-sm font-semibold">
         {design?.id ? "Save changes" : "Create design"}
       </button>
     </form>

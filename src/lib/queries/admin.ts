@@ -1,8 +1,10 @@
+import { usdToKes } from "@/lib/money";
 import "server-only";
-import { eq, like, or, desc, sql } from "drizzle-orm";
+import { and, eq, like, or, desc, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   communities,
+  communityMembers,
   artisanProfiles,
   designs,
   bracelets,
@@ -10,7 +12,8 @@ import {
   orderItems,
   impactInitiatives,
   users,
-  ledgerEntries
+  ledgerEntries,
+  adminAuditLog
 } from "@/db/schema";
 
 const PAGE_SIZE = 12;
@@ -24,11 +27,12 @@ function paginate(page: number, totalCount: number) {
 // ---------------------------------------------------------------------
 
 export async function getAdminDashboardStats() {
-  const [[{ userCount }], [{ orderCount }], [{ revenue }], [{ inStock }], [{ artisanCount }], [{ communityCount }]] =
+  const [[{ userCount }], [{ orderCount }], [{ revenueUSD }], [{ inStock }], [{ artisanCount }], [{ communityCount }]] =
     await Promise.all([
       db.select({ userCount: sql<number>`count(*)` }).from(users),
       db.select({ orderCount: sql<number>`count(*)` }).from(orders),
-      db.select({ revenue: sql<number>`coalesce(sum(${orders.totalAmount}), 0)` }).from(orders),
+      db.select({ revenueUSD: sql<number>`coalesce(sum(${orders.totalAmount}), 0)` }).from(orders).where(and(eq(orders.currency, "USD"), inArray(orders.status, ["PAID", "FULFILLED"]))),
+
       db
         .select({ inStock: sql<number>`count(*)` })
         .from(bracelets)
@@ -37,10 +41,33 @@ export async function getAdminDashboardStats() {
       db.select({ communityCount: sql<number>`count(*)` }).from(communities)
     ]);
 
+  // Real catalogue composition for the studio dashboard. A bead colourway is
+  // the faithful visual for a design because individual product photography is
+  // not stored on the design/bracelet records.
+  const catalogue = await db
+    .select({
+      id: designs.id,
+      name: designs.name,
+      category: designs.category,
+      colors: designs.colors,
+      threshold: designs.lowStockThreshold,
+      communityName: communities.name,
+      artisanName: artisanProfiles.name,
+      stock: sql<number>`sum(case when ${bracelets.status} = 'IN_STOCK' then 1 else 0 end)`,
+      priceUSD: sql<number | null>`min(${bracelets.priceUSD})`
+    })
+    .from(designs)
+    .innerJoin(communities, eq(designs.communityId, communities.id))
+    .innerJoin(artisanProfiles, eq(designs.artisanId, artisanProfiles.id))
+    .leftJoin(bracelets, eq(bracelets.designId, designs.id))
+    .groupBy(designs.id)
+    .orderBy(desc(sql`sum(case when ${bracelets.status} = 'IN_STOCK' then 1 else 0 end)`), designs.name);
+
   const recentOrders = await db
     .select({
       id: orders.id,
       totalAmount: orders.totalAmount,
+      currency: orders.currency,
       status: orders.status,
       createdAt: orders.createdAt,
       customerName: users.name
@@ -50,14 +77,43 @@ export async function getAdminDashboardStats() {
     .orderBy(desc(orders.createdAt))
     .limit(6);
 
+  const recentOrderItems = recentOrders.length ? await db
+    .select({ orderId: orderItems.orderId, designName: designs.name, colors: designs.colors })
+    .from(orderItems)
+    .innerJoin(bracelets, eq(orderItems.braceletId, bracelets.id))
+    .innerJoin(designs, eq(bracelets.designId, designs.id))
+    .where(inArray(orderItems.orderId, recentOrders.map((order) => order.id)))
+    .orderBy(desc(orderItems.createdAt)) : [];
+  const orderVisuals = new Map<string, { designName: string; colors: string }>();
+  for (const item of recentOrderItems) if (!orderVisuals.has(item.orderId)) orderVisuals.set(item.orderId, item);
+
+  const now = new Date();
+  const rangeStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
+  const acceptedOrderDates = await db.select({ createdAt: orders.createdAt }).from(orders)
+    .where(and(gte(orders.createdAt, rangeStart), inArray(orders.status, ["PAID", "FULFILLED"])));
+  const monthCounts = new Map<string, number>();
+  for (const order of acceptedOrderDates) {
+    const key = `${order.createdAt.getUTCFullYear()}-${String(order.createdAt.getUTCMonth() + 1).padStart(2, "0")}`;
+    monthCounts.set(key, (monthCounts.get(key) ?? 0) + 1);
+  }
+  const orderActivity = Array.from({ length: 6 }, (_, index) => {
+    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5 + index, 1));
+    const key = `${month.getUTCFullYear()}-${String(month.getUTCMonth() + 1).padStart(2, "0")}`;
+    return { key, label: month.toLocaleDateString("en-KE", { month: "short", timeZone: "UTC" }), count: monthCounts.get(key) ?? 0 };
+  });
+
   return {
     userCount: Number(userCount),
     orderCount: Number(orderCount),
-    revenue: Number(revenue),
+    revenueUSD: Number(revenueUSD),
+    revenueKES: Number(usdToKes(revenueUSD)),
     inStock: Number(inStock),
     artisanCount: Number(artisanCount),
     communityCount: Number(communityCount),
-    recentOrders
+    lowStockDesignCount: catalogue.filter((d) => Number(d.stock) > 0 && Number(d.stock) <= d.threshold).length,
+    featuredDesigns: catalogue.slice(0, 4).map((d) => ({ ...d, stock: Number(d.stock) })),
+    orderActivity,
+    recentOrders: recentOrders.map((order) => ({ ...order, productVisual: orderVisuals.get(order.id) ?? null }))
   };
 }
 
@@ -68,9 +124,23 @@ export async function getAdminDashboardStats() {
 export async function listCommunities(search: string | undefined, page: number) {
   const where = search ? like(communities.name, `%${search}%`) : undefined;
   const rows = await db
-    .select()
+    .select({
+      id: communities.id,
+      slug: communities.slug,
+      name: communities.name,
+      county: communities.county,
+      status: communities.status,
+      summary: communities.summary,
+      description: communities.description,
+      lat: communities.lat,
+      lon: communities.lon,
+      createdAt: communities.createdAt,
+      memberCount: sql<number>`count(${communityMembers.id})`
+    })
     .from(communities)
+    .leftJoin(communityMembers, eq(communityMembers.communityId, communities.id))
     .where(where)
+    .groupBy(communities.id)
     .orderBy(communities.name)
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
@@ -97,7 +167,10 @@ export async function listArtisans(search: string | undefined, page: number) {
       id: artisanProfiles.id,
       name: artisanProfiles.name,
       specialization: artisanProfiles.specialization,
-      communityName: communities.name
+      origin: artisanProfiles.origin,
+      piecesMade: artisanProfiles.piecesMade,
+      communityName: communities.name,
+      communitySlug: communities.slug
     })
     .from(artisanProfiles)
     .innerJoin(communities, eq(artisanProfiles.communityId, communities.id))
@@ -128,13 +201,19 @@ export async function listDesigns(search: string | undefined, page: number) {
       id: designs.id,
       name: designs.name,
       category: designs.category,
+      colors: designs.colors,
+      lowStockThreshold: designs.lowStockThreshold,
       communityName: communities.name,
-      artisanName: artisanProfiles.name
+      artisanName: artisanProfiles.name,
+      stock: sql<number>`sum(case when ${bracelets.status} = 'IN_STOCK' then 1 else 0 end)`,
+      priceUSD: sql<number | null>`min(${bracelets.priceUSD})`
     })
     .from(designs)
     .innerJoin(communities, eq(designs.communityId, communities.id))
     .innerJoin(artisanProfiles, eq(designs.artisanId, artisanProfiles.id))
+    .leftJoin(bracelets, eq(bracelets.designId, designs.id))
     .where(where)
+    .groupBy(designs.id)
     .orderBy(designs.name)
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
@@ -195,6 +274,28 @@ export async function isCodeTaken(code: string, excludeId?: string) {
   return rows.some((r) => r.id !== excludeId);
 }
 
+/**
+ * Is this web address already answering for another record?
+ *
+ * `designs.slug` and `communities.slug` both carry a unique index, which means
+ * a collision is a hard database error rather than something the caller can
+ * recover from. Checking first turns a 500 into a sentence on the form, which
+ * is the difference between an administrator fixing a typo and an administrator
+ * filing a bug.
+ *
+ * The table name is a union rather than `any` so that adding a slugged resource
+ * later is a deliberate change here rather than an accident of string typing.
+ */
+export async function isSlugTaken(
+  table: "designs" | "communities",
+  slug: string,
+  excludeId?: string
+): Promise<boolean> {
+  const t = table === "designs" ? designs : communities;
+  const rows = await db.select({ id: t.id }).from(t).where(eq(t.slug, slug));
+  return rows.some((r) => r.id !== excludeId);
+}
+
 // ---------------------------------------------------------------------
 // Orders
 // ---------------------------------------------------------------------
@@ -205,6 +306,7 @@ export async function listOrders(page: number) {
       id: orders.id,
       status: orders.status,
       totalAmount: orders.totalAmount,
+      currency: orders.currency,
       createdAt: orders.createdAt,
       customerName: users.name,
       customerEmail: users.email
@@ -214,8 +316,17 @@ export async function listOrders(page: number) {
     .orderBy(desc(orders.createdAt))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
+  const visualRows = rows.length ? await db
+    .select({ orderId: orderItems.orderId, designName: designs.name, colors: designs.colors })
+    .from(orderItems)
+    .innerJoin(bracelets, eq(orderItems.braceletId, bracelets.id))
+    .innerJoin(designs, eq(bracelets.designId, designs.id))
+    .where(inArray(orderItems.orderId, rows.map((order) => order.id)))
+    .orderBy(desc(orderItems.createdAt)) : [];
+  const visualByOrder = new Map<string, { designName: string; colors: string }>();
+  for (const item of visualRows) if (!visualByOrder.has(item.orderId)) visualByOrder.set(item.orderId, item);
   const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(orders);
-  return { rows, ...paginate(page, Number(count)) };
+  return { rows: rows.map((order) => ({ ...order, productVisual: visualByOrder.get(order.id) ?? null })), ...paginate(page, Number(count)) };
 }
 
 export async function getAdminOrderDetail(orderId: string) {
@@ -243,6 +354,7 @@ export async function getAdminOrderDetail(orderId: string) {
     .select({
       id: orderItems.id,
       unitPrice: orderItems.unitPrice,
+      colors: designs.colors,
       braceletCode: bracelets.code,
       designName: designs.name
     })
@@ -349,6 +461,34 @@ export async function getUserDetail(id: string) {
     .limit(1);
 
   return row ?? null;
+}
+
+// ---------------------------------------------------------------------
+// Administrator's own profile
+// ---------------------------------------------------------------------
+
+/**
+ * What this administrator has actually done, most recent first.
+ *
+ * Scoped to their own actor id, which is what makes the profile page able to
+ * show a personal trail without needing `audit.view` — the whole audit log
+ * stays behind that permission, but an administrator can always see the entries
+ * they themselves wrote. Their own actions are their own business; nobody
+ * else's are.
+ */
+export async function getActorActivity(actorId: string, limit = 12) {
+  return db
+    .select({
+      id: adminAuditLog.id,
+      action: adminAuditLog.action,
+      resource: adminAuditLog.resource,
+      resourceId: adminAuditLog.resourceId,
+      createdAt: adminAuditLog.createdAt
+    })
+    .from(adminAuditLog)
+    .where(eq(adminAuditLog.actorId, actorId))
+    .orderBy(desc(adminAuditLog.createdAt))
+    .limit(limit);
 }
 
 // ---------------------------------------------------------------------

@@ -42,8 +42,11 @@ export function SectionHeader({
     >
       <div className={clsx("max-w-2xl", align === "center" && "mx-auto")}>
         {eyebrow && (
-          <p className={clsx("eyebrow mb-4 flex items-center gap-3", align === "center" && "justify-center")}>
-            <span aria-hidden="true" className={clsx("h-px w-8", dark ? "bg-ochre/60" : "bg-moss/40")} />
+          /* The eyebrow is a label, so on a dark ground it must take the
+             lifted ochre like every other label — the moss weight of
+             `.eyebrow` is invisible against ink. */
+          <p className={clsx(dark ? "eyebrow-inv" : "eyebrow", "mb-4 flex items-center gap-3", align === "center" && "justify-center")}>
+            <span aria-hidden="true" className={clsx("h-px w-8", dark ? "bg-brand/60" : "bg-brand/40")} />
             {eyebrow}
           </p>
         )}
@@ -67,7 +70,10 @@ export function SectionHeader({
           href={action.href}
           className={clsx(
             "group/link inline-flex flex-none items-center gap-2.5 font-mono text-label uppercase tracking-wider",
-            dark ? "text-ochre hover:text-ochre-light" : "text-moss hover:text-ochre-deep",
+            /* On a dark or green field the label takes the lifted ochre (5.10:1 on deep
+               green); the brand ochre may fill but must not set a word there.
+               Hover goes brighter still, never darker. */
+            dark ? "text-brand-tint hover:text-bone" : "text-brand hover:text-brand-deep",
             align === "center" && "justify-center"
           )}
         >
@@ -119,14 +125,14 @@ export function Chip({
   className
 }: {
   children: React.ReactNode;
-  tone?: "neutral" | "moss" | "ochre" | "clay" | "inv";
+  tone?: "neutral" | "brand" | "ink" | "danger" | "inv";
   className?: string;
 }) {
   const tones = {
     neutral: "text-stone border-hair/20",
-    moss: "text-moss border-moss/30 bg-moss/5",
-    ochre: "text-ochre-deep border-ochre-deep/25 bg-ochre-deep/5",
-    clay: "text-clay border-clay/30 bg-clay/5",
+    brand: "text-brand border-brand/30 bg-brand/5",
+    ink: "text-brand-deep border-brand-deep/25 bg-brand-deep/5",
+    danger: "text-danger border-danger/30 bg-danger/5",
     inv: "text-bone/75 border-bone/25 bg-bone/5"
   } as const;
   return (
@@ -159,7 +165,7 @@ export function Figure({
       {caption && (
         <figcaption
           className={clsx(
-            "mt-2.5 font-mono text-label uppercase tracking-wider text-stone-faint"
+            "mt-2.5 font-mono text-label uppercase tracking-wider text-stone"
           )}
         >
           {caption}
@@ -182,7 +188,7 @@ export function PhotoBand({
       {children}
       {caption && (
         <Container className="pb-4 pt-3">
-          <p className="font-mono text-label uppercase tracking-wider text-bone/45">{caption}</p>
+          <p className="font-mono text-label uppercase tracking-wider text-bone/60">{caption}</p>
         </Container>
       )}
     </section>

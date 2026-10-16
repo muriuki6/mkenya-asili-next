@@ -31,7 +31,7 @@ export function Seal({
       viewBox="0 0 48 48"
       fill="none"
       aria-hidden="true"
-      className={clsx("flex-none", tone === "dark" ? "text-ochre" : "text-moss", className)}
+      className={clsx("flex-none", tone === "dark" ? "text-brand-tint" : "text-brand", className)}
     >
       <circle cx="24" cy="24" r="22.2" stroke="currentColor" strokeWidth="1" opacity="0.5" />
       <g className={ringClassName}>
@@ -82,7 +82,7 @@ export function Wordmark({
         <span
           className={clsx(
             "mt-1 font-mono text-[0.5625rem] uppercase leading-none tracking-[0.19em]",
-            tone === "dark" ? "text-ochre/85" : "text-moss/80"
+            tone === "dark" ? "text-brand-tint/85" : "text-brand/80"
           )}
         >
           {descriptor}

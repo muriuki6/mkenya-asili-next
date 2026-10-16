@@ -4,65 +4,38 @@ import { listDesigns } from "@/lib/queries/admin";
 import { deleteDesignAction } from "@/lib/admin-actions/designs";
 import { Pagination } from "@/components/ui/Pagination";
 import { Alert } from "@/components/ui/Alert";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Swatch } from "@/components/ui/Swatch";
 import AdminSearchForm from "@/components/admin/AdminSearchForm";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { requirePermission } from "@/lib/admin/actor";
+import { formatUSD, formatKes, usdToKes } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Admin · Designs" };
 
-export default async function AdminDesignsPage({
-  searchParams
-}: {
-  searchParams: { q?: string; page?: string; error?: string };
-}) {
+export default async function AdminDesignsPage({ searchParams }: { searchParams: { q?: string; page?: string; error?: string } }) {
   await requirePermission("products.view", "/admin/designs");
   const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
   const { rows, totalPages } = await listDesigns(searchParams.q, page);
 
-  return (
-    <div>
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-2xl font-bold">Designs</h1>
-        <Link href="/admin/designs/new" className="min-h-[42px] px-4 inline-flex items-center rounded-full bg-moss text-bone text-sm font-semibold">
-          New design
+  return <div className="admin-catalogue mx-auto max-w-[1440px]">
+    <header className="flex flex-wrap items-end justify-between gap-5 border-b border-ink/15 pb-6">
+      <div><p className="eyebrow">Shop · Catalogue</p><h1 className="mt-2 font-display text-4xl sm:text-5xl">Designs</h1><p className="mt-2 max-w-prose text-sm text-stone">The colourways, craft traditions and maker communities behind the pieces.</p></div>
+      <Link href="/admin/designs/new" className="admin-btn">＋ New design</Link>
+    </header>
+    <div className="my-5 flex flex-wrap items-center justify-between gap-3"><AdminSearchForm action="/admin/designs" placeholder="Search designs..." defaultValue={searchParams.q} /><span className="font-mono text-[.62rem] uppercase tracking-[.14em] text-stone">{rows.length} shown · page {page}</span></div>
+    {searchParams.error && <div className="mb-5"><Alert tone="error">{searchParams.error}</Alert></div>}
+    {rows.length === 0 ? <EmptyState title={searchParams.q ? "No designs match that search" : "No designs yet"} body={searchParams.q ? "Try a different design or community name." : "Create the first design to begin a catalogue of documented colourways."} /> :
+      <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">{rows.map((d, index) => <article key={d.id} className="admin-design-card group admin-card admin-card-lift overflow-hidden">
+        <Link href={`/admin/designs/${d.id}/edit`} className="admin-design-art relative flex min-h-52 items-center justify-between overflow-hidden px-7 py-6 sm:min-h-60" aria-label={`Edit ${d.name}`}>
+          <span className="absolute -right-6 -top-16 select-none font-display text-[16rem] leading-none text-bone/[.055]" aria-hidden="true">{index % 2 ? "◌" : "◎"}</span>
+          <span className="relative z-10 max-w-[48%]"><span className="block font-mono text-[.6rem] uppercase tracking-[.2em] text-brand-tint/75">{d.category}</span><span className="mt-3 block font-display text-2xl leading-tight text-bone">{d.name}</span><span className="mt-2 block text-xs text-bone/65">{d.communityName}</span></span>
+          <Swatch colors={d.colors} size={136} beads={34} label={`${d.name} colourway`} className="relative z-10 drop-shadow-[0_10px_12px_rgb(0_0_0/0.25)] transition-transform duration-500 group-hover:rotate-6 group-hover:scale-105" />
         </Link>
-      </div>
-      <div className="mt-4"><AdminSearchForm action="/admin/designs" placeholder="Search designs..." defaultValue={searchParams.q} /></div>
-      {searchParams.error && <div className="mt-4"><Alert tone="error">{searchParams.error}</Alert></div>}
-      <div className="mt-5 overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
-          <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-stone border-b border-ink/15">
-              <th className="py-2 pr-4">Name</th>
-              <th className="py-2 pr-4">Community</th>
-              <th className="py-2 pr-4">Artisan</th>
-              <th className="py-2 pr-4">Category</th>
-              <th className="py-2 pr-4"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((d) => (
-              <tr key={d.id} className="border-b border-ink/15">
-                <td className="py-3 pr-4 font-medium">{d.name}</td>
-                <td className="py-3 pr-4 text-stone">{d.communityName}</td>
-                <td className="py-3 pr-4 text-stone">{d.artisanName}</td>
-                <td className="py-3 pr-4 text-stone">{d.category}</td>
-                <td className="py-3 pr-4">
-                  <div className="flex items-center gap-3 justify-end">
-                    <Link href={`/admin/designs/${d.id}/edit`} className="text-xs font-semibold text-moss">Edit</Link>
-                    <form action={deleteDesignAction}>
-                      <input type="hidden" name="id" value={d.id} />
-                      <ConfirmSubmitButton confirmText={`Delete ${d.name}? This can't be undone.`}>Delete</ConfirmSubmitButton>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {rows.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-stone">No designs found.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-      <Pagination page={page} totalPages={totalPages} basePath="/admin/designs" searchParams={{ q: searchParams.q }} />
-    </div>
-  );
+        <div className="p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-display text-lg">{d.artisanName}</p><p className="mt-1 text-xs text-stone">Maker · {d.communityName}</p></div><span className={`mt-1 inline-flex items-center gap-1.5 text-[.68rem] ${d.stock <= d.lowStockThreshold ? "text-brand-deep" : "text-success"}`}><i className={`h-1.5 w-1.5 rounded-full not-italic ${d.stock <= d.lowStockThreshold ? "bg-brand-deep" : "bg-success"}`} />{d.stock} in stock</span></div>
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-3"><span className="font-mono text-xs text-stone">{d.priceUSD === null ? "No pieces available" : `From ${formatUSD(d.priceUSD)} · ${formatKes(usdToKes(d.priceUSD))}`}</span><div className="flex items-center gap-3"><Link href={`/admin/designs/${d.id}/edit`} className="text-xs font-medium text-brand underline underline-offset-4">Edit</Link><form action={deleteDesignAction}><input type="hidden" name="id" value={d.id}/><ConfirmSubmitButton confirmText={`Delete ${d.name}? This can't be undone.`}>Delete</ConfirmSubmitButton></form></div></div>
+        </div>
+      </article>)}</div>}
+    <Pagination page={page} totalPages={totalPages} basePath="/admin/designs" searchParams={{ q: searchParams.q }} />
+  </div>;
 }

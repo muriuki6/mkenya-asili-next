@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { markNotificationRead } from "@/lib/notifications-actions";
 import { Badge } from "@/components/ui/Badge";
 
-const TYPE_TONE: Record<string, "green" | "gold" | "blue" | "muted"> = {
-  ORDER: "blue",
-  REWARD: "gold",
-  IMPACT: "green",
-  SYSTEM: "muted"
+const TYPE_TONE: Record<string, "brand" | "ink" | "quiet"> = {
+  ORDER: "ink",
+  REWARD: "brand",
+  IMPACT: "brand",
+  SYSTEM: "quiet"
 };
 
 export default function NotificationRow({
@@ -32,7 +32,7 @@ export default function NotificationRow({
 
   return (
     <li className={`py-4 flex items-start gap-3 ${isRead ? "" : "bg-bone-dim/60 -mx-4 px-4 rounded-lg"}`}>
-      <Badge tone={TYPE_TONE[type] ?? "muted"}>{type}</Badge>
+      <Badge tone={TYPE_TONE[type] ?? "quiet"}>{type}</Badge>
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-sm">{title}</p>
         <p className="text-sm text-stone mt-0.5">{body}</p>
@@ -48,7 +48,7 @@ export default function NotificationRow({
               router.refresh();
             })
           }
-          className="text-xs font-semibold text-moss whitespace-nowrap disabled:opacity-50"
+          className="text-xs font-semibold text-brand whitespace-nowrap disabled:opacity-50"
         >
           Mark read
         </button>

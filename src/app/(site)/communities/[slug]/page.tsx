@@ -20,7 +20,7 @@ export default async function CommunityDetailPage({ params }: { params: { slug: 
   const data = await getCommunityBySlug(params.slug);
   if (!data) notFound();
 
-  const { community, artisans, designs, inStockCount, initiatives } = data;
+  const { community, artisans, designs, inStockCount, initiatives, members } = data;
   const isActive = community.status === "ACTIVE";
   const photoKey = COMMUNITY_PHOTOS[community.slug];
 
@@ -47,10 +47,10 @@ export default async function CommunityDetailPage({ params }: { params: { slug: 
                   Communities
                 </Link>
               </li>
-              <li aria-hidden="true" className="text-bone/40">
+              <li aria-hidden="true" className="text-bone/60">
                 /
               </li>
-              <li aria-current="page" className="text-ochre">
+              <li aria-current="page" className="text-brand-tint">
                 {community.name}
               </li>
             </ol>
@@ -61,7 +61,7 @@ export default async function CommunityDetailPage({ params }: { params: { slug: 
             <Chip tone="inv">{isActive ? "Active partner" : "Future partner"}</Chip>
           </div>
 
-          <p className="mt-4 font-mono text-label uppercase tracking-wider text-ochre/90">
+          <p className="mt-4 font-mono text-label uppercase tracking-wider text-brand-tint">
             {community.county}, Kenya
           </p>
           <p className="mt-7 max-w-prose text-[1.05rem] leading-relaxed text-bone/75">
@@ -92,12 +92,12 @@ export default async function CommunityDetailPage({ params }: { params: { slug: 
               {artisans.map((a) => (
                 <li key={a.id} className="border-t border-ink/15 pt-7">
                   <h3 className="font-display text-title-sm text-ink">{a.name}</h3>
-                  <p className="mt-2 font-mono text-label uppercase tracking-wider text-moss">
+                  <p className="mt-2 font-mono text-label uppercase tracking-wider text-brand">
                     {a.specialization}
                   </p>
                   <p className="mt-5 max-w-prose text-[1.05rem] leading-relaxed text-stone">{a.bio}</p>
 
-                  <blockquote className="mt-6 border-l-2 border-ochre-deep pl-5">
+                  <blockquote className="mt-6 border-l-2 border-brand-deep pl-5">
                     <p className="font-display text-[1.15rem] leading-snug text-ink">
                       &ldquo;{a.quote}&rdquo;
                     </p>
@@ -113,7 +113,7 @@ export default async function CommunityDetailPage({ params }: { params: { slug: 
                       { k: "Countries reached", v: a.countriesReached }
                     ].map((s) => (
                       <div key={s.k}>
-                        <dt className="font-mono text-label uppercase tracking-wider text-stone-faint">
+                        <dt className="font-mono text-label uppercase tracking-wider text-stone">
                           {s.k}
                         </dt>
                         <dd className="mt-1 font-display text-[1.35rem] tabular-nums text-ink">{s.v}</dd>
@@ -131,6 +131,41 @@ export default async function CommunityDetailPage({ params }: { params: { slug: 
           )}
         </Container>
       </Section>
+
+      {/* ── People ──
+          Only the members who have agreed to be named are in `members` — the
+          query filters on consent, so there is nothing on this page to switch
+          off. A community works with many people and publishes the few who said
+          yes; that is the honest version, and the count here is the count of
+          people who chose to appear, not the size of the community. */}
+      {members.length > 0 && (
+        <Section>
+          <Container>
+            <SectionHeader
+              eyebrow="The people"
+              title={`${members.length} ${members.length === 1 ? "person who has" : "people who have"} asked to be named here`}
+              lede="Only people who have agreed to be named publicly are listed on this page. The community works with many more."
+            />
+            <ul className="mt-14 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              {members.map((m) => (
+                <li key={m.name} className="border-t border-ink/15 pt-6">
+                  <h3 className="font-display text-title-sm text-ink">{m.name}</h3>
+                  {m.role !== "MEMBER" && (
+                    <p className="mt-1.5 font-mono text-label uppercase tracking-wider text-brand">
+                      {m.role.toLowerCase()}
+                    </p>
+                  )}
+                  {m.bio && (
+                    <p className="mt-3 max-w-prose text-[0.9375rem] leading-relaxed text-stone">
+                      {m.bio}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </Section>
+      )}
 
       {/* ── Designs ── */}
       {designs.length > 0 && (
@@ -173,12 +208,12 @@ export default async function CommunityDetailPage({ params }: { params: { slug: 
                     <p className="mt-2 max-w-prose text-[0.9375rem] leading-relaxed text-stone">
                       {i.description}
                     </p>
-                    <p className="mt-3 font-mono text-label uppercase tracking-wider text-stone-faint">
+                    <p className="mt-3 font-mono text-label uppercase tracking-wider text-stone">
                       Partner &middot; {i.partner}
                     </p>
                   </div>
                   <div className="sm:text-right">
-                    <Chip tone={i.status === "ACTIVE" ? "moss" : "ochre"}>{i.status}</Chip>
+                    <Chip tone={i.status === "ACTIVE" ? "brand" : "ink"}>{i.status}</Chip>
                     <p className="mt-2.5 font-display text-[1.5rem] tabular-nums text-ink">
                       {formatUSD(i.amountUSD)}
                     </p>

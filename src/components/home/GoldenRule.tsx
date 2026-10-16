@@ -65,7 +65,7 @@ export default function GoldenRule() {
               {t}
               <span
                 aria-hidden="true"
-                className="absolute left-0 right-0 top-1/2 h-px origin-left bg-clay transition-transform duration-700 ease-editorial"
+                className="absolute left-0 right-0 top-1/2 h-px origin-left bg-danger transition-transform duration-700 ease-editorial"
                 style={{ transform: seen ? "scaleX(1)" : "scaleX(0)", transitionDelay: `${250 + i * 180}ms` }}
               />
             </li>
@@ -74,7 +74,7 @@ export default function GoldenRule() {
       </div>
 
       <div>
-        <h3 className="border-b border-ochre/40 pb-3 font-mono text-label uppercase tracking-wider text-ochre">
+        <h3 className="border-b border-brand/40 pb-3 font-mono text-label uppercase tracking-wider text-brand">
           What we do instead
         </h3>
         <ul className="mt-5 space-y-2.5">

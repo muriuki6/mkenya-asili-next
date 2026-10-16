@@ -56,9 +56,9 @@ export default async function PassportsPage({
       <div className="border-y border-ink/12 bg-bone-dim">
         <Container className="py-6">
           <p className="max-w-prose text-meta leading-relaxed text-stone">
-            <span className="font-mono uppercase tracking-wider text-moss">What this is</span> — a
+            <span className="font-mono uppercase tracking-wider text-brand">What this is</span> — a
             public record of pieces and their makers.{" "}
-            <span className="font-mono uppercase tracking-wider text-moss">What it is not</span> —{" "}
+            <span className="font-mono uppercase tracking-wider text-brand">What it is not</span> —{" "}
             buyers are never named here, and neither are orders, addresses or journeys. The register
             queries no owner data at all, so there is nothing on this page to leak.
           </p>
@@ -81,7 +81,7 @@ export default async function PassportsPage({
                 name="search"
                 defaultValue={searchParams.search ?? ""}
                 placeholder="Code, design, maker, community or county"
-                className="mt-2 min-h-[46px] w-full border border-hair/40 bg-bone px-4 text-[0.9375rem] text-ink placeholder:text-stone-faint focus:border-ink focus:outline-none"
+                className="mt-2 min-h-[46px] w-full border border-hair/40 bg-bone px-4 text-[0.9375rem] text-ink placeholder:text-stone focus:border-ink focus:outline-none"
               />
             </div>
 
@@ -109,7 +109,7 @@ export default async function PassportsPage({
 
             <button
               type="submit"
-              className="min-h-[46px] bg-ink px-6 text-[0.875rem] font-medium text-bone transition-colors duration-200 hover:bg-moss"
+              className="min-h-[46px] bg-ink px-6 text-[0.875rem] font-medium text-bone transition-colors duration-200 hover:bg-brand"
             >
               Search
             </button>
@@ -149,10 +149,10 @@ export default async function PassportsPage({
                     >
                       <div className="flex items-start justify-between gap-5">
                         <div>
-                          <p className="font-mono text-label uppercase tracking-wider text-moss">
+                          <p className="font-mono text-label uppercase tracking-wider text-brand">
                             {p.code}
                           </p>
-                          <h2 className="mt-2.5 font-display text-[1.3rem] leading-tight text-ink transition-colors duration-200 group-hover:text-moss">
+                          <h2 className="mt-2.5 font-display text-[1.3rem] leading-tight text-ink transition-colors duration-200 group-hover:text-brand">
                             {p.design.name}
                           </h2>
                           <p className="mt-1.5 text-[0.875rem] text-stone">
@@ -171,7 +171,7 @@ export default async function PassportsPage({
                         {p.design.story}
                       </p>
 
-                      <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-1.5 font-mono text-label uppercase tracking-wider text-stone-faint">
+                      <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-1.5 font-mono text-label uppercase tracking-wider text-stone">
                         <div className="flex gap-1.5">
                           <dt className="sr-only">Edition</dt>
                           <dd>

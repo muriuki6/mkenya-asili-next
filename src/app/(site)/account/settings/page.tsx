@@ -36,7 +36,7 @@ export default async function SettingsPage({
           <Field label="Email" htmlFor="email-display" hint="Contact us to change the email on your account.">
             <TextInput id="email-display" defaultValue={user.email} disabled />
           </Field>
-          <button type="submit" className="min-h-[44px] px-5 rounded-full bg-moss text-bone text-sm font-semibold">
+          <button type="submit" className="min-h-[44px] px-5 rounded-full bg-brand text-bone text-sm font-semibold">
             Save profile
           </button>
         </form>
@@ -51,7 +51,7 @@ export default async function SettingsPage({
           <Field label="New password" htmlFor="newPassword" hint="At least 8 characters.">
             <TextInput id="newPassword" name="newPassword" type="password" required minLength={8} autoComplete="new-password" />
           </Field>
-          <button type="submit" className="min-h-[44px] px-5 rounded-full bg-moss text-bone text-sm font-semibold">
+          <button type="submit" className="min-h-[44px] px-5 rounded-full bg-brand text-bone text-sm font-semibold">
             Update password
           </button>
         </form>

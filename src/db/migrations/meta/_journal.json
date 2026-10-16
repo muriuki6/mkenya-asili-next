@@ -29,6 +29,27 @@
       "when": 1790730394157,
       "tag": "0003_admin_content_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1790966400000,
+      "tag": "0004_derive_kes_from_usd",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1791009969567,
+      "tag": "0005_last_iron_lad",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1791013527384,
+      "tag": "0006_same_wolfsbane",
+      "breakpoints": true
     }
   ]
 }

@@ -6,7 +6,6 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { ShopFilterBar } from "@/components/shop/ShopFilterBar";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { CtaLink } from "@/components/ui/Button";
 
@@ -42,19 +41,53 @@ export default async function ShopPage({
 
   return (
     <>
-      <PageHeader
-        eyebrow="The Collection"
-        title="Every piece is made once."
-        lede="A one-off bracelet, registered to an NFC tag, naming the person who made it and the community it came from. When the piece is gone, the passport remains."
-        meta={
-          <>
-            {totalCount} {totalCount === 1 ? "piece" : "pieces"} available
-            {collections.length > 0 && <> · {collections.length} collections</>}
-          </>
-        }
-      />
+      <section className="relative isolate overflow-hidden bg-ink text-bone">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/img/NFC%20bracelet.jpg"
+          alt="A hand-strung beaded bracelet with its NFC passport tag"
+          fetchPriority="high"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/20" />
+        <Container className="grid min-h-[430px] items-end gap-10 pb-12 pt-32 sm:min-h-[500px] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pb-16">
+          <div className="max-w-2xl">
+            <p className="eyebrow-inv flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-8 bg-brand/70" />
+              One of a kind · Made in Kenya
+            </p>
+            <h1 className="mt-6 max-w-2xl font-display text-[clamp(2.6rem,1.8rem+4vw,5rem)] leading-[0.98] text-bone">
+              The Collection
+            </h1>
+            <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-bone/75 sm:text-lg">
+              Each bracelet is made once, carries a digital passport, and names the maker and community behind it.
+              Choose a piece to see its story and price.
+            </p>
+            <a href="#pieces" className="mt-8 inline-flex min-h-12 items-center gap-3 border-b border-brand/70 pb-2 font-mono text-label uppercase tracking-wider text-bone transition-colors hover:text-brand-tint">
+              Shop available pieces <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div className="w-fit border-l border-bone/45 pl-5 lg:mb-1">
+            <p className="font-display text-4xl tabular-nums text-bone">{String(totalCount).padStart(2, "0")}</p>
+            <p className="mt-1 font-mono text-label uppercase tracking-wider text-bone/70">Available now</p>
+            <p className="mt-4 font-mono text-label uppercase tracking-wider text-brand-tint">
+              {collections.length} {collections.length === 1 ? "collection" : "collections"}
+            </p>
+          </div>
+        </Container>
+      </section>
 
-      <Container className="section-y-tight">
+      <section id="pieces" className="scroll-mt-24">
+      <Container className="pb-20 pt-8 sm:pt-12">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">Shop the collection</p>
+            <h2 className="mt-2 font-display text-title-sm text-ink">Find the piece that speaks to you.</h2>
+          </div>
+          <p className="font-mono text-label uppercase tracking-wider text-stone">
+            {totalCount} {totalCount === 1 ? "piece" : "pieces"} · One-off work
+          </p>
+        </div>
         <ShopFilterBar
           communities={communities}
           collections={collections}
@@ -74,7 +107,7 @@ export default async function ShopPage({
               action={<CtaLink href="/shop">Clear all filters</CtaLink>}
             />
           ) : (
-            <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((item) => (
                 <ProductCard key={item.code} item={item} />
               ))}
@@ -94,6 +127,7 @@ export default async function ShopPage({
           }}
         />
       </Container>
+      </section>
     </>
   );
 }

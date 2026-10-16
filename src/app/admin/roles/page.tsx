@@ -31,7 +31,7 @@ export default async function AdminRolesPage() {
         <p className="mt-2 max-w-prose text-[0.9375rem] leading-relaxed text-stone">
           Roles are additive: an administrator holding two roles gets the union of what each permits,
           never the intersection. Every role below is granted on a person&apos;s{" "}
-          <Link href="/admin/admins" className="text-moss underline underline-offset-4">
+          <Link href="/admin/admins" className="text-brand underline underline-offset-4">
             staff page
           </Link>
           .
@@ -46,7 +46,7 @@ export default async function AdminRolesPage() {
             <li key={key} className="border-b border-ink/15 py-8">
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
                 <h2 className="text-[1.0625rem] text-ink">{ROLE_LABELS[key]}</h2>
-                <span className="font-mono text-label uppercase tracking-wider text-stone-faint">
+                <span className="font-mono text-label uppercase tracking-wider text-stone">
                   {counts.get(key) ?? 0} holder{(counts.get(key) ?? 0) === 1 ? "" : "s"}
                 </span>
               </div>
@@ -55,7 +55,7 @@ export default async function AdminRolesPage() {
                 {ROLE_DESCRIPTIONS[key]}
               </p>
 
-              <p className="mt-4 font-mono text-label uppercase tracking-wider text-stone-faint">
+              <p className="mt-4 font-mono text-label uppercase tracking-wider text-stone">
                 {key === "SUPER_ADMIN"
                   ? `Unrestricted — all ${permissions.length} permissions`
                   : `${permissions.length} permission${permissions.length === 1 ? "" : "s"}`}
@@ -75,7 +75,7 @@ export default async function AdminRolesPage() {
 
               <div className="mt-5">
                 {withRole.length === 0 ? (
-                  <p className="text-[0.8125rem] text-stone-faint">Nobody holds this role.</p>
+                  <p className="text-[0.8125rem] text-stone">Nobody holds this role.</p>
                 ) : (
                   <ul className="flex flex-wrap gap-2">
                     {withRole.map((h) => (

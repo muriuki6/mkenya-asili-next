@@ -34,7 +34,7 @@ export default function BraceletTabs({ code }: { code: string }) {
                 <span
                   aria-hidden="true"
                   className={clsx(
-                    "absolute inset-x-4 -bottom-0.5 h-px origin-left bg-ochre transition-transform duration-300 ease-editorial",
+                    "absolute inset-x-4 -bottom-0.5 h-px origin-left bg-brand transition-transform duration-300 ease-editorial",
                     active ? "scale-x-100" : "scale-x-0"
                   )}
                 />

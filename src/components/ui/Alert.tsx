@@ -17,8 +17,8 @@ export function Alert({
   children: React.ReactNode;
 }) {
   const styles = {
-    error: { box: "border-clay/35 bg-clay/5", tag: "text-clay", word: "Problem" },
-    success: { box: "border-moss/35 bg-moss/5", tag: "text-moss", word: "Done" },
+    error: { box: "border-danger/35 bg-danger/5", tag: "text-danger", word: "Problem" },
+    success: { box: "border-brand/35 bg-brand/5", tag: "text-brand", word: "Done" },
     info: { box: "border-ink/20 bg-ink/[0.03]", tag: "text-ink", word: "Note" }
   }[tone];
 

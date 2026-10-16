@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requirePermission, actorCan } from "@/lib/admin/actor";
+import { requirePermission, actorCan, guardActor } from "@/lib/admin/actor";
 import { createAdminAction } from "@/lib/admin-actions/users";
-import { ROLE_LABELS, type AdminRoleKey } from "@/lib/admin/permissions";
+import { grantableRoles } from "@/lib/admin/user-policy";
+import { ROLE_LABELS } from "@/lib/admin/permissions";
 import { Field, TextInput, Select } from "@/components/ui/Field";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 
 export const metadata: Metadata = { title: "Admin · New administrator" };
-
-const ROLE_KEYS = Object.keys(ROLE_LABELS) as AdminRoleKey[];
 
 /**
  * Create an administrator.
@@ -27,16 +26,18 @@ export default async function NewAdminPage({
 }) {
   const actor = await requirePermission("admins.create", "/admin/admins/new");
 
-  const grantable = ROLE_KEYS.filter(
-    (key) => key !== "SUPER_ADMIN" || actor.isSuperAdmin
-  );
+  // A new account holds nothing yet, so the "not already held" half of the
+  // filter is empty by construction. Still asked of `grantableRoles` rather
+  // than open-coded, so this screen cannot drift from the staff detail screen's
+  // copy of the same rule.
+  const grantable = grantableRoles(guardActor(actor), []);
 
   return (
     <div className="max-w-xl">
       <div className="border-b border-ink/15 pb-6">
         <Link
           href="/admin/admins"
-          className="font-mono text-label uppercase tracking-wider text-stone-faint hover:text-ink"
+          className="font-mono text-label uppercase tracking-wider text-stone hover:text-ink"
         >
           &larr; Staff
         </Link>
@@ -48,7 +49,7 @@ export default async function NewAdminPage({
       </div>
 
       {searchParams.error ? (
-        <p className="mt-6 border-l-2 border-clay pl-4 text-[0.9375rem] text-clay">
+        <p className="mt-6 border-l-2 border-danger pl-4 text-[0.9375rem] text-danger">
           {searchParams.error}
         </p>
       ) : null}

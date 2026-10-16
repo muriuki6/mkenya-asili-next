@@ -8,7 +8,7 @@ import { Field, TextInput, Select } from "@/components/ui/Field";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { formatUSD } from "@/lib/money";
+import { formatUSD, formatKes, usdToKes } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Checkout" };
 
@@ -119,15 +119,19 @@ export default async function CheckoutPage({
             <ul className="mt-6 border-t border-ink/12">
               {items.map((item) => (
                 <li key={item.id} className="flex items-center gap-4 border-b border-ink/12 py-4">
-                  <Swatch colors={item.designColors} size={44} beads={18} />
+                  <div className="relative h-12 w-14 flex-none overflow-hidden bg-bone-dim">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/img/NFC%20bracelet.jpg" alt="Hand-strung beaded NFC bracelet from the collection" loading="lazy" className="h-full w-full object-cover" />
+                    <span className="absolute bottom-0.5 right-0.5 grid h-6 w-6 place-items-center rounded-full bg-bone shadow"><Swatch colors={item.designColors} size={21} beads={12} /></span>
+                  </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[0.9375rem] text-ink">{item.designName}</p>
-                    <p className="mt-0.5 font-mono text-label tracking-wider text-stone-faint">
+                    <p className="mt-0.5 font-mono text-label tracking-wider text-stone">
                       {item.code}
                     </p>
                   </div>
                   <span className="flex-none tabular-nums text-[0.9375rem] text-ink">
-                    {formatUSD(item.priceUSD)}
+                    {formatUSD(item.priceUSD)}<small className="ml-2 font-mono text-xs text-stone">{formatKes(usdToKes(item.priceUSD))}</small>
                   </span>
                 </li>
               ))}
@@ -145,7 +149,7 @@ export default async function CheckoutPage({
               <div className="flex items-baseline justify-between gap-4 border-t border-ink/15 pt-3.5">
                 <dt className="font-display text-[1.1rem] text-ink">Total</dt>
                 <dd className="font-display text-[1.5rem] tabular-nums text-ink">
-                  {formatUSD(total)}
+                  {formatUSD(total)}<small className="ml-2 font-mono text-xs text-stone">{formatKes(usdToKes(total))} indicative</small>
                 </dd>
               </div>
             </dl>

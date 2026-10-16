@@ -18,13 +18,13 @@ const base =
   "disabled:pointer-events-none disabled:opacity-45 active:translate-y-px";
 
 const variants: Record<Variant, string> = {
-  solid: "bg-moss text-bone hover:bg-moss-deep",
-  accent: "bg-ochre-deep text-bone hover:bg-ink",
+  solid: "bg-brand text-bone hover:bg-brand-deep",
+  accent: "bg-brand-deep text-bone hover:bg-ink/95",
   outline: "border border-hair/25 text-ink hover:border-ink hover:bg-ink hover:text-bone",
   quiet: "text-ink underline decoration-1 underline-offset-[6px] decoration-stone-faint/70 hover:decoration-ink",
-  onDark: "bg-bone text-ink hover:bg-ochre hover:text-ink",
+  onDark: "bg-bone text-ink hover:bg-brand hover:text-ink",
   onDarkOutline: "border border-bone/35 text-bone hover:border-bone hover:bg-bone/10",
-  danger: "border border-clay/40 text-clay hover:bg-clay hover:text-bone"
+  danger: "border border-danger/40 text-danger hover:bg-danger hover:text-bone"
 };
 
 const sizes: Record<Size, string> = {
@@ -92,7 +92,7 @@ export function CtaLink({
       href={href}
       className={clsx(
         "group/cta inline-flex flex-col gap-2 font-display text-[1.35rem] leading-none transition-colors",
-        tone === "dark" ? "text-bone hover:text-ochre" : "text-ink hover:text-moss",
+        tone === "dark" ? "text-bone hover:text-brand-tint" : "text-ink hover:text-brand",
         className
       )}
     >
@@ -102,7 +102,7 @@ export function CtaLink({
           aria-hidden="true"
           className={clsx(
             "absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-100 transition-transform duration-300 ease-editorial",
-            tone === "dark" ? "bg-ochre" : "bg-moss"
+            tone === "dark" ? "bg-brand" : "bg-brand"
           )}
         />
       </span>

@@ -8,11 +8,16 @@ import localFont from "next/font/local";
  * origin and subset to latin, with a system fallback in the stack.
  */
 
-/** Display / headlines. A warm, high-contrast old-style serif with a little
- *  wonk — editorial rather than corporate. */
+/** EDITORIAL VOICE — display / headlines.
+ *
+ *  Playfair Display: a high-contrast transitional serif with fine, hairline
+ *  serifs and a tall x-height. It is the magazine voice of this brand — the
+ *  only typeface allowed to set a hero, a story title or a section opener.
+ *  Variable across 400–900 so the scale can gain weight as it gains size
+ *  without ever switching to the sans. */
 export const display = localFont({
-  src: "../fonts/Fraunces-Variable.woff2",
-  weight: "300 900",
+  src: "../fonts/PlayfairDisplay-Variable.woff2",
+  weight: "400 900",
   style: "normal",
   display: "swap",
   variable: "--font-display",
@@ -20,7 +25,8 @@ export const display = localFont({
   adjustFontFallback: "Times New Roman"
 });
 
-/** UI, body copy, navigation. Neutral, highly legible at small sizes. */
+/** INTERFACE VOICE — navigation, buttons, forms, tables, body copy, admin.
+ *  Neutral and highly legible at small sizes, which is the whole job. */
 export const sans = localFont({
   src: "../fonts/Inter-Variable.woff2",
   weight: "300 800",

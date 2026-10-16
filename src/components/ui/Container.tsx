@@ -1,6 +1,6 @@
 import clsx from "clsx";
 
-type Tone = "bone" | "ink" | "moss";
+type Tone = "bone" | "ink" | "brand";
 
 type ShellProps = {
   children: React.ReactNode;
@@ -38,7 +38,7 @@ type SectionProps = {
 const TONES: Record<Tone, string> = {
   bone: "bg-bone text-ink",
   ink: "bg-ink text-bone on-dark",
-  moss: "bg-moss text-bone on-dark"
+  brand: "bg-brand text-bone on-dark"
 };
 
 /** A page section. Carries the tone so contrast pairs can't be got wrong. */

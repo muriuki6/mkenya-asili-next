@@ -90,7 +90,7 @@ export function AdminTopbar({
               </svg>
               {notificationCount > 0 && (
                 <span
-                  className="absolute -right-0.5 -top-0.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-ochre px-1 font-mono text-[0.5rem] font-medium leading-none text-ink"
+                  className="absolute -right-0.5 -top-0.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-brand px-1 font-mono text-[0.5rem] font-medium leading-none text-ink"
                 >
                   {notificationCount > 9 ? "9+" : notificationCount}
                 </span>
@@ -146,7 +146,7 @@ export function AdminPageHeader({
 export function ForbiddenNotice({ permission, detail }: { permission?: string; detail?: string }) {
   return (
     <div className="max-w-prose">
-      <p className="font-mono text-label uppercase tracking-wider text-clay">Not permitted</p>
+      <p className="font-mono text-label uppercase tracking-wider text-danger">Not permitted</p>
       <h1 className="mt-3 font-display text-[1.6rem] leading-tight text-ink">
         This section is outside your access
       </h1>
@@ -167,7 +167,7 @@ export function ForbiddenNotice({ permission, detail }: { permission?: string; d
       <div className="mt-7 flex flex-wrap items-center gap-4">
         <Link
           href="/admin"
-          className="inline-flex min-h-[42px] items-center rounded-[3px] bg-moss px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-moss-deep"
+          className="inline-flex min-h-[42px] items-center rounded-[3px] bg-brand px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-brand-deep"
         >
           Back to the dashboard
         </Link>

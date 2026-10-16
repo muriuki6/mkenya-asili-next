@@ -16,29 +16,32 @@ import type { AdminRoleKey } from "@/lib/admin/permissions";
 export function AdminShell({
   roles,
   notificationCount,
+  adminName,
   children
 }: {
   roles: readonly AdminRoleKey[];
   notificationCount: number;
+  adminName: string;
   children: ReactNode;
 }) {
   const [navOpen, setNavOpen] = useState(false);
 
   return (
-    <div className="min-h-dvh bg-bone">
+    <div className="admin-workspace min-h-dvh bg-bone xl:flex">
       <AdminSidebar
         roles={roles}
+        adminName={adminName}
         mobileOpen={navOpen}
         onCloseMobile={() => setNavOpen(false)}
       />
 
-      <div className="min-w-0 xl:pl-[17rem]">
+      <div className="min-w-0 flex-1">
         <AdminTopbar
           roles={roles}
           onOpenNav={() => setNavOpen(true)}
           notificationCount={notificationCount}
         />
-        <main id="main" className="px-4 py-7 sm:px-6 sm:py-9">
+        <main id="main" className="px-4 py-6 sm:px-7 sm:py-8 2xl:px-10">
           {children}
         </main>
       </div>

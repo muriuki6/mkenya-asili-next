@@ -92,7 +92,7 @@ export default function NotificationBell({
         <BellIcon className="transition-transform duration-300 ease-editorial" />
         {unreadCount > 0 && (
           <span
-            className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-ochre px-1 font-mono text-[0.5625rem] font-medium leading-none text-ink"
+            className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-brand px-1 font-mono text-[0.5625rem] font-medium leading-none text-ink"
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
@@ -112,7 +112,7 @@ export default function NotificationBell({
                 type="button"
                 disabled={isPending}
                 onClick={() => startTransition(async () => void (await markAllNotificationsRead()))}
-                className="font-mono text-label uppercase tracking-wider text-moss transition-colors hover:text-ink disabled:opacity-50"
+                className="font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink disabled:opacity-50"
               >
                 Mark all read
               </button>
@@ -136,7 +136,7 @@ export default function NotificationBell({
                   className="block px-4 py-3.5 transition-colors hover:bg-bone-dim"
                 >
                   <div className="flex gap-2.5">
-                    {!n.isRead && <span className="mt-[0.45rem] h-1.5 w-1.5 flex-none rounded-full bg-moss" />}
+                    {!n.isRead && <span className="mt-[0.45rem] h-1.5 w-1.5 flex-none rounded-full bg-brand" />}
                     <div className={n.isRead ? "pl-[1.35rem]" : ""}>
                       <p className="text-[0.9375rem] font-medium leading-snug text-ink">{n.title}</p>
                       <p className="mt-0.5 text-meta leading-snug text-stone">{n.body}</p>
@@ -150,7 +150,7 @@ export default function NotificationBell({
           <Link
             href="/account/notifications"
             onClick={() => setOpen(false)}
-            className="block border-t border-ink/10 py-3 text-center font-mono text-label uppercase tracking-wider text-moss transition-colors hover:bg-bone-dim hover:text-ink"
+            className="block border-t border-ink/10 py-3 text-center font-mono text-label uppercase tracking-wider text-brand transition-colors hover:bg-bone-dim hover:text-ink"
           >
             View all notifications
           </Link>

@@ -16,7 +16,7 @@ export default function RegisterPage({
       <h1 className="text-3xl font-bold">Create an account</h1>
       <p className="mt-1 text-stone text-sm">
         Already have one?{" "}
-        <Link href={`/login${searchParams.next ? `?next=${searchParams.next}` : ""}`} className="text-moss font-semibold">
+        <Link href={`/login${searchParams.next ? `?next=${searchParams.next}` : ""}`} className="text-brand font-semibold">
           Sign in
         </Link>
       </p>
@@ -36,7 +36,7 @@ export default function RegisterPage({
         <Field label="Password" htmlFor="password" hint="At least 8 characters.">
           <TextInput id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
         </Field>
-        <button type="submit" className="w-full min-h-[48px] rounded-full bg-moss text-bone font-semibold">
+        <button type="submit" className="w-full min-h-[48px] rounded-full bg-brand text-bone font-semibold">
           Create account
         </button>
       </form>

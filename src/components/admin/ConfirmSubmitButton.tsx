@@ -15,7 +15,7 @@ export default function ConfirmSubmitButton({
       onClick={(e) => {
         if (!window.confirm(confirmText)) e.preventDefault();
       }}
-      className={className ?? "text-xs font-semibold text-clay hover:underline"}
+      className={className ?? "text-xs font-semibold text-danger hover:underline"}
     >
       {children}
     </button>

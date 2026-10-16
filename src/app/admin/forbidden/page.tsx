@@ -52,8 +52,8 @@ export default async function AdminForbiddenPage({
       </div>
 
       {searchParams.error && (
-        <div className="mt-8 border-l-2 border-ochre-deep/40 bg-ochre-deep/5 px-4 py-3">
-          <p className="font-mono text-label uppercase tracking-wider text-ochre-deep">
+        <div className="mt-8 border-l-2 border-brand-deep/40 bg-brand-deep/5 px-4 py-3">
+          <p className="font-mono text-label uppercase tracking-wider text-brand-deep">
             Refused
           </p>
           <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink">{searchParams.error}</p>
@@ -66,7 +66,7 @@ export default async function AdminForbiddenPage({
           <ul className="mt-4 flex flex-wrap gap-2">
             {known.map((p) => (
               <li key={p}>
-                <Chip tone="ochre">{p}</Chip>
+                <Chip tone="ink">{p}</Chip>
               </li>
             ))}
           </ul>
@@ -96,7 +96,7 @@ export default async function AdminForbiddenPage({
         </LinkButton>
         <Link
           href="/admin/roles"
-          className="font-mono text-label uppercase tracking-wider text-moss transition-colors hover:text-ink"
+          className="font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
         >
           Roles &amp; access
         </Link>
@@ -104,7 +104,7 @@ export default async function AdminForbiddenPage({
 
       <p className="mt-10 text-meta leading-relaxed text-stone">
         This refusal is recorded in the{" "}
-        <Link href="/admin/audit" className="text-moss underline underline-offset-4">
+        <Link href="/admin/audit" className="text-brand underline underline-offset-4">
           audit log
         </Link>
         , like every other denied attempt.

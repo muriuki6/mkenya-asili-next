@@ -25,7 +25,6 @@ export const getBraceletByCode = cache(async (code: string) => {
       editionNumber: bracelets.editionNumber,
       editionSize: bracelets.editionSize,
       priceUSD: bracelets.priceUSD,
-      priceKES: bracelets.priceKES,
       createdAt: bracelets.createdAt,
       activatedAt: bracelets.activatedAt,
       ownerId: bracelets.ownerId,

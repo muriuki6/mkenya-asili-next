@@ -18,9 +18,9 @@ import {
 export const metadata: Metadata = { title: "Admin · Account" };
 
 const STATUS_TONE = {
-  ACTIVE: "moss",
-  SUSPENDED: "ochre",
-  DEACTIVATED: "clay"
+  ACTIVE: "brand",
+  SUSPENDED: "ink",
+  DEACTIVATED: "danger"
 } as const;
 
 function Notice({ notice, error }: { notice?: string; error?: string }) {
@@ -28,7 +28,7 @@ function Notice({ notice, error }: { notice?: string; error?: string }) {
   return (
     <p
       className={`mt-6 border-l-2 pl-4 text-[0.9375rem] ${
-        error ? "border-clay text-clay" : "border-moss text-moss"
+        error ? "border-danger text-danger" : "border-brand text-brand"
       }`}
     >
       {error ?? notice}
@@ -40,7 +40,7 @@ function Notice({ notice, error }: { notice?: string; error?: string }) {
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-ink/10 py-3">
-      <dt className="font-mono text-label uppercase tracking-wider text-stone-faint">{label}</dt>
+      <dt className="font-mono text-label uppercase tracking-wider text-stone">{label}</dt>
       <dd className="text-[0.9375rem] text-ink">{children}</dd>
     </div>
   );
@@ -81,7 +81,7 @@ export default async function AdminUserDetailPage({
       <div className="border-b border-ink/15 pb-6">
         <Link
           href="/admin/users"
-          className="font-mono text-label uppercase tracking-wider text-stone-faint hover:text-ink"
+          className="font-mono text-label uppercase tracking-wider text-stone hover:text-ink"
         >
           &larr; All users
         </Link>
@@ -91,11 +91,11 @@ export default async function AdminUserDetailPage({
           <Chip tone={STATUS_TONE[status] ?? "neutral"}>
             {(user.status ?? "ACTIVE").replace(/_/g, " ").toLowerCase()}
           </Chip>
-          <Chip tone={user.role === "ADMIN" ? "clay" : user.role === "ARTISAN" ? "moss" : "neutral"}>
+          <Chip tone={user.role === "ADMIN" ? "danger" : user.role === "ARTISAN" ? "brand" : "neutral"}>
             {user.role}
           </Chip>
-          {user.isVerified ? <Chip tone="moss">verified</Chip> : <Chip tone="neutral">unverified</Chip>}
-          {user.disabledAt ? <Chip tone="clay">admin disabled</Chip> : null}
+          {user.isVerified ? <Chip tone="brand">verified</Chip> : <Chip tone="neutral">unverified</Chip>}
+          {user.disabledAt ? <Chip tone="danger">admin disabled</Chip> : null}
         </div>
       </div>
 
@@ -147,7 +147,7 @@ export default async function AdminUserDetailPage({
                       ? "Withdraw verification from this account?"
                       : "Mark this account as verified?"
                   }
-                  className="text-xs font-semibold text-moss hover:underline"
+                  className="text-xs font-semibold text-brand hover:underline"
                 >
                   {user.isVerified ? "Withdraw verification" : "Mark as verified"}
                 </ConfirmSubmitButton>
@@ -167,7 +167,7 @@ export default async function AdminUserDetailPage({
                 <input type="hidden" name="id" value={user.id} />
                 <ConfirmSubmitButton
                   confirmText="Restore this account?"
-                  className="text-xs font-semibold text-moss hover:underline"
+                  className="text-xs font-semibold text-brand hover:underline"
                 >
                   Restore account
                 </ConfirmSubmitButton>
@@ -197,12 +197,12 @@ export default async function AdminUserDetailPage({
                     required
                     minLength={5}
                     rows={3}
-                    className="w-full rounded-[3px] border border-ink/20 bg-bone px-3.5 py-2 text-[0.9375rem] text-ink focus:border-moss focus:outline-none"
+                    className="w-full rounded-[3px] border border-ink/20 bg-bone px-3.5 py-2 text-[0.9375rem] text-ink focus:border-brand focus:outline-none"
                   />
                 </div>
                 <ConfirmSubmitButton
                   confirmText={`Suspend ${user.email}? They will be signed out immediately.`}
-                  className="text-xs font-semibold text-ochre hover:underline"
+                  className="text-xs font-semibold text-brand-deep hover:underline"
                 >
                   Suspend account
                 </ConfirmSubmitButton>
@@ -222,7 +222,7 @@ export default async function AdminUserDetailPage({
                 <input type="hidden" name="id" value={user.id} />
                 <ConfirmSubmitButton
                   confirmText={`Reopen ${user.email}?`}
-                  className="text-xs font-semibold text-moss hover:underline"
+                  className="text-xs font-semibold text-brand hover:underline"
                 >
                   Reopen account
                 </ConfirmSubmitButton>
@@ -254,12 +254,12 @@ export default async function AdminUserDetailPage({
                     required
                     minLength={5}
                     rows={3}
-                    className="w-full rounded-[3px] border border-ink/20 bg-bone px-3.5 py-2 text-[0.9375rem] text-ink focus:border-moss focus:outline-none"
+                    className="w-full rounded-[3px] border border-ink/20 bg-bone px-3.5 py-2 text-[0.9375rem] text-ink focus:border-brand focus:outline-none"
                   />
                 </div>
                 <ConfirmSubmitButton
                   confirmText={`Deactivate ${user.email}? This ends their access for good.`}
-                  className="text-xs font-semibold text-clay hover:underline"
+                  className="text-xs font-semibold text-danger hover:underline"
                 >
                   Deactivate account
                 </ConfirmSubmitButton>
@@ -278,7 +278,7 @@ export default async function AdminUserDetailPage({
       {isAdmin ? (
         <p className="mt-12 border-t border-ink/15 pt-6 text-meta leading-relaxed text-stone">
           This is an administrator account. Role assignment and disabling are on its{" "}
-          <Link href={`/admin/admins/${user.id}`} className="text-moss underline underline-offset-4">
+          <Link href={`/admin/admins/${user.id}`} className="text-brand underline underline-offset-4">
             staff page
           </Link>
           .

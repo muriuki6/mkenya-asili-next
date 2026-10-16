@@ -5,8 +5,8 @@ import { createContext, useContext } from "react";
 
 const control =
   "w-full min-h-[46px] rounded-[3px] border border-ink/20 bg-bone px-3.5 py-2 text-[0.9375rem] text-ink " +
-  "placeholder:text-stone-faint transition-colors duration-150 hover:border-ink/35 " +
-  "focus:border-moss focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss " +
+  "placeholder:text-stone transition-colors duration-150 hover:border-ink/35 " +
+  "focus:border-brand focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand " +
   "disabled:cursor-not-allowed disabled:bg-bone-dim disabled:text-stone";
 
 /** Lets <Field> wire hint/error ids to whatever control it wraps, without every
@@ -40,7 +40,7 @@ export function Label({
 export function FieldError({ children, id }: { children?: React.ReactNode; id?: string }) {
   if (!children) return null;
   return (
-    <p id={id} className="mt-1.5 text-meta text-clay">
+    <p id={id} className="mt-1.5 text-meta text-danger">
       {children}
     </p>
   );
@@ -59,7 +59,7 @@ export function TextInput({
     <input
       aria-invalid={error || undefined}
       aria-describedby={ids}
-      className={clsx(control, error && "border-clay", className)}
+      className={clsx(control, error && "border-danger", className)}
       {...rest}
     />
   );
@@ -76,7 +76,7 @@ export function TextArea({
     <textarea
       aria-invalid={error || undefined}
       aria-describedby={ids}
-      className={clsx(control, "min-h-[130px] py-3 leading-relaxed", error && "border-clay", className)}
+      className={clsx(control, "min-h-[130px] py-3 leading-relaxed", error && "border-danger", className)}
       {...rest}
     />
   );
@@ -95,7 +95,7 @@ export function Select({
       <select
         aria-invalid={error || undefined}
         aria-describedby={ids}
-        className={clsx(control, "appearance-none pr-10", error && "border-clay", className)}
+        className={clsx(control, "appearance-none pr-10", error && "border-danger", className)}
         {...rest}
       >
         {children}

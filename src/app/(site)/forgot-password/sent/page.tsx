@@ -24,14 +24,14 @@ export default function ForgotPasswordSentPage({
           </Alert>
           <Link
             href={`/reset-password?token=${searchParams.token}`}
-            className="block text-center min-h-[48px] leading-[48px] rounded-full bg-moss text-bone font-semibold"
+            className="block text-center min-h-[48px] leading-[48px] rounded-full bg-brand text-bone font-semibold"
           >
             Continue to reset your password
           </Link>
         </div>
       ) : (
         <p className="mt-6 text-sm text-stone">
-          <Link href="/login" className="text-moss font-semibold">Back to sign in</Link>
+          <Link href="/login" className="text-brand font-semibold">Back to sign in</Link>
         </p>
       )}
     </div>

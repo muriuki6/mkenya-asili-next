@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getFeaturedBracelet, getFeaturedStory, getPriceRange } from "@/lib/queries/home";
 import { getShopListing } from "@/lib/queries/shop";
 import { getAllCommunities } from "@/lib/queries/community";
+import { getFeaturedStories } from "@/lib/queries/featured";
 import { getImpactSummary } from "@/lib/queries/impact";
 import { formatUSD, formatDate } from "@/lib/money";
 import { Container, Section } from "@/components/ui/Container";
@@ -111,6 +113,16 @@ export default async function HomePage() {
     }
   }
 
+  // What an editor has promoted, for the journal band below. Optional in the same
+  // way `story` is: an unpromoted journal is a normal state, not an error, and
+  // the section is simply absent rather than showing an empty promise.
+  let featuredStories: Awaited<ReturnType<typeof getFeaturedStories>> = [];
+  try {
+    featuredStories = await getFeaturedStories(3);
+  } catch (error) {
+    console.error("[home] Promoted journal entries could not be loaded; omitting that band.", error);
+  }
+
   const mapCommunities = communities.map((c) => ({
     slug: c.slug,
     name: c.name,
@@ -138,14 +150,14 @@ export default async function HomePage() {
             {/* Type */}
             <div className="on-dark order-2 lg:order-1">
               <p className="eyebrow-inv animate-fade-rise flex items-center gap-3">
-                <span aria-hidden="true" className="h-px w-10 bg-ochre/70" />
+                <span aria-hidden="true" className="h-px w-10 bg-brand-tint/70" />
                 Kenyan craft, one piece at a time
               </p>
 
               <h1 className="animate-fade-rise mt-7 text-display text-bone" style={{ animationDelay: "80ms" }}>
                 Every bracelet
                 <br />
-                is a <span className="text-ochre">passport</span>.
+                is a <span className="text-brand-tint">passport</span>.
               </h1>
 
               <p
@@ -200,7 +212,7 @@ export default async function HomePage() {
                       <span className="block font-display text-[1.85rem] font-medium leading-none tabular-nums text-bone">
                         {s.v}
                       </span>
-                      <span className="mt-2 block font-mono text-label uppercase tracking-wider text-ochre/85">
+                      <span className="mt-2 block font-mono text-label uppercase tracking-wider text-brand-tint/85">
                         {s.l}
                       </span>
                     </dd>
@@ -237,10 +249,10 @@ export default async function HomePage() {
         <Container className="pb-10 pt-6">
           <a
             href="#story"
-            className="on-dark group inline-flex items-center gap-3 font-mono text-label uppercase tracking-wider text-bone/55 transition-colors hover:text-ochre"
+            className="on-dark group inline-flex items-center gap-3 font-mono text-label uppercase tracking-wider text-bone/55 transition-colors hover:text-brand-tint"
           >
             <span aria-hidden="true" className="flex h-9 w-[3px] items-start rounded-full bg-bone/20">
-              <span className="block h-3 w-full animate-[hero-scroll_2.4s_ease-in-out_infinite] rounded-full bg-ochre/80" />
+              <span className="block h-3 w-full animate-[hero-scroll_2.4s_ease-in-out_infinite] rounded-full bg-brand-tint/80" />
             </span>
             Follow one piece, end to end
           </a>
@@ -269,7 +281,16 @@ export default async function HomePage() {
           journeyCount={story.journeyCount}
           ledger={story.ledger}
           photos={[
-            photo("craft-bracelets"),
+            {
+              ...photo("craft-bracelets"),
+              src: "/img/artisan.jpg",
+              width: 1672,
+              height: 941,
+              alt: "An artisan threading colorful beads onto a bracelet at her workbench.",
+              place: "The maker",
+              author: "",
+              license: ""
+            },
             photo("craft-beadwork"),
             photo(COMMUNITY_PHOTOS[story.community?.slug ?? ""] ?? "craft-cloth"),
             photo("place-market"),
@@ -284,7 +305,7 @@ export default async function HomePage() {
           <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <p className="eyebrow flex items-center gap-3">
-                <span aria-hidden="true" className="h-px w-8 bg-moss/40" />
+                <span aria-hidden="true" className="h-px w-8 bg-brand/40" />
                 The problem
               </p>
               <h2 id="why-title" className="mt-6 text-title">
@@ -300,23 +321,23 @@ export default async function HomePage() {
                 <p className="font-mono text-label uppercase tracking-wider text-stone">
                   The usual way
                 </p>
-                <p className="font-display text-title-sm text-stone-faint">
+                <p className="font-display text-title-sm text-stone">
                   {["Product", "Image", "Price", "Checkout"].map((w, i) => (
                     <span key={w}>
-                      {i > 0 && <span className="mx-2 text-stone-faint/50">&rarr;</span>}
-                      <s className="decoration-clay decoration-1">{w}</s>
+                      {i > 0 && <span className="mx-2 text-stone/50">&rarr;</span>}
+                      <s className="decoration-danger decoration-1">{w}</s>
                     </span>
                   ))}
                 </p>
                 <p className="font-mono text-label uppercase tracking-wider text-stone">
                   The Mkenya Asili way
                 </p>
-                <p className="font-display text-[1.35rem] font-medium leading-snug text-moss">
-                  Story <span className="text-stone-faint/50">&rarr;</span> Person{" "}
-                  <span className="text-stone-faint/50">&rarr;</span> Culture{" "}
-                  <span className="text-stone-faint/50">&rarr;</span> Product{" "}
-                  <span className="text-stone-faint/50">&rarr;</span> Connection{" "}
-                  <span className="text-stone-faint/50">&rarr;</span> Checkout
+                <p className="font-display text-[1.35rem] font-medium leading-snug text-brand">
+                  Story <span className="text-stone/50">&rarr;</span> Person{" "}
+                  <span className="text-stone/50">&rarr;</span> Culture{" "}
+                  <span className="text-stone/50">&rarr;</span> Product{" "}
+                  <span className="text-stone/50">&rarr;</span> Connection{" "}
+                  <span className="text-stone/50">&rarr;</span> Checkout
                 </p>
               </div>
             </div>
@@ -351,7 +372,7 @@ export default async function HomePage() {
       </section>
 
       {/* ═══════════════ JOURNEY ═══════════════ */}
-      <Section id="journey" tone="moss">
+      <Section id="journey" tone="brand">
         <Container>
           <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,5fr)] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
@@ -361,7 +382,7 @@ export default async function HomePage() {
                 title="From a community to a customer, and back to the community."
                 lede="Ten steps, none of which the person who made the object can skip. Follow one bracelet along its path."
               />
-              <p className="mt-10 max-w-sm border-t border-bone/20 pt-6 font-display text-[1.3rem] leading-snug text-ochre">
+              <p className="mt-10 max-w-sm border-t border-bone/20 pt-6 font-display text-[1.3rem] leading-snug text-brand-tint">
                 The loop closes: the impact returns to the place where the story began.
               </p>
             </div>
@@ -389,6 +410,57 @@ export default async function HomePage() {
         </Section>
       )}
 
+      {/* ═══════════════ JOURNAL ═══════════════
+          Whatever an editor has promoted, in the order they put it. Absent
+          when nothing is promoted, which is a normal state rather than a gap
+          to apologise for — the journal link in the header is always there. */}
+      {featuredStories.length > 0 && (
+        <Section id="journal">
+          <Container>
+            <SectionHeader
+              eyebrow="The Journal"
+              title="Stories from the people behind the work."
+              lede="Reading, place and the thinking behind each piece."
+              action={{ href: "/journal", label: "All stories" }}
+            />
+            <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-3">
+              {featuredStories.map((entry) => (
+                <Link key={entry.id} href={`/journal/${entry.slug}`} className="group block">
+                  {entry.cover ? (
+                    <div className="media media-zoom relative h-52 overflow-hidden">
+                      <Image
+                        src={entry.cover.url}
+                        alt={entry.cover.alt}
+                        width={800}
+                        height={533}
+                        unoptimized
+                        sizes="(max-width: 640px) 100vw, 33vw"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : null}
+                  {entry.note && (
+                    <p className="mt-4 font-display text-[0.9375rem] italic leading-snug text-danger">
+                      {entry.note}
+                    </p>
+                  )}
+                  <h3 className={`${entry.note ? "mt-2" : "mt-4"} text-title-sm text-ink underline-offset-8 group-hover:underline`}>
+                    {entry.title}
+                  </h3>
+                  <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-stone">
+                    {entry.summary}
+                  </p>
+                  <p className="mt-3 font-mono text-label uppercase tracking-wider text-stone">
+                    {entry.author}
+                    {entry.publishedAt ? ` · ${formatDate(entry.publishedAt)}` : ""}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </Container>
+        </Section>
+      )}
+
       {/* ═══════════════ COMMUNITIES ═══════════════ */}
       <Section id="communities">
         <Container>
@@ -408,7 +480,7 @@ export default async function HomePage() {
       </Section>
 
       {/* ═══════════════ IMPACT ═══════════════ */}
-      <Section id="impact" tone="moss">
+      <Section id="impact" tone="brand">
         <Container>
           <SectionHeader
             tone="dark"
@@ -453,7 +525,7 @@ export default async function HomePage() {
             Never act
             <br />
             the culture.{" "}
-            <span className="text-ochre">Document it.</span>
+            <span className="text-brand">Document it.</span>
           </h2>
 
           <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
@@ -463,7 +535,7 @@ export default async function HomePage() {
                 Not every cultural practice needs to become commercial. Some knowledge may stay private
                 or community-restricted — and that is the correct outcome, not a failure of reach.
               </p>
-              <p className="mt-6 font-mono text-label uppercase tracking-wider text-bone/45">
+              <p className="mt-6 font-mono text-label uppercase tracking-wider text-bone/60">
                 The safeguards we hold ourselves to
               </p>
               <ul className="mt-5 flex flex-wrap gap-2.5" aria-label="Cultural safeguards">
@@ -497,7 +569,7 @@ export default async function HomePage() {
                     key={p}
                     className="flex items-center gap-4 border-b border-ink/15 py-4 font-display text-[1.2rem] text-ink"
                   >
-                    <Arrow className="text-moss" />
+                    <Arrow className="text-brand" />
                     {p}
                   </li>
                 ))}
@@ -521,14 +593,14 @@ export default async function HomePage() {
                   <path
                     d="M60 160 C120 120 160 120 215 128 C310 142 360 60 430 62"
                     fill="none"
-                    stroke="rgb(var(--moss-rgb))"
+                    stroke="rgb(var(--brand-rgb))"
                     strokeWidth="1.6"
                     strokeDasharray="2 7"
                     strokeLinecap="round"
                   />
-                  <circle cx="60" cy="160" r="6" fill="rgb(var(--clay-rgb))" />
-                  <circle cx="215" cy="128" r="6" fill="rgb(var(--ochre-deep-rgb))" />
-                  <circle cx="430" cy="62" r="6" fill="rgb(var(--moss-rgb))" />
+                  <circle cx="60" cy="160" r="6" fill="rgb(var(--danger-rgb))" />
+                  <circle cx="215" cy="128" r="6" fill="rgb(var(--brand-deep-rgb))" />
+                  <circle cx="430" cy="62" r="6" fill="rgb(var(--brand-rgb))" />
                   <g
                     fontFamily="var(--font-mono), monospace"
                     fontSize="11.5"
@@ -558,7 +630,7 @@ export default async function HomePage() {
       </Section>
 
       {/* ═══════════════ ROADMAP ═══════════════ */}
-      <Section tone="moss">
+      <Section tone="brand">
         <Container>
           <SectionHeader
             tone="dark"
@@ -569,7 +641,7 @@ export default async function HomePage() {
           <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {ROADMAP.map((r, i) => (
               <li key={r.name} className="border-t border-bone/25 pt-5">
-                <span className="font-mono text-label tabular-nums text-ochre/80">
+                <span className="font-mono text-label tabular-nums text-brand-tint">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="mt-3 font-display text-title-sm text-bone">{r.name}</h3>
@@ -580,7 +652,7 @@ export default async function HomePage() {
 
           <p className="mt-20 max-w-3xl border-t border-bone/20 pt-12 font-display text-[clamp(1.6rem,1.1rem+2vw,2.6rem)] leading-[1.12] text-bone">
             Every product carries a story.{" "}
-            <span className="text-ochre">The story belongs to the people who lived it.</span>
+            <span className="text-brand-tint">The story belongs to the people who lived it.</span>
           </p>
         </Container>
       </Section>

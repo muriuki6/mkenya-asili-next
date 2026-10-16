@@ -45,7 +45,7 @@ export function Pagination({
 
       {pages.map((p, i) =>
         p === "gap" ? (
-          <span key={`gap-${i}`} className="px-1.5 text-stone-faint" aria-hidden="true">
+          <span key={`gap-${i}`} className="px-1.5 text-stone" aria-hidden="true">
             &hellip;
           </span>
         ) : (

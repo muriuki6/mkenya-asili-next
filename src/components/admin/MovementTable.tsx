@@ -44,8 +44,8 @@ export default function MovementTable({ rows }: { rows: Movement[] }) {
                 <span
                   className={
                     m.change > 0
-                      ? "font-mono tabular-nums text-moss"
-                      : "font-mono tabular-nums text-clay"
+                      ? "font-mono tabular-nums text-brand"
+                      : "font-mono tabular-nums text-danger"
                   }
                 >
                   {m.change > 0 ? `+${m.change}` : m.change}

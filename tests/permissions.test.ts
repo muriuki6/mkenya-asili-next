@@ -249,7 +249,14 @@ describe("admin server actions enforce permissions server-side", () => {
      * The delegation is only trusted if the module it names actually asserts, so
      * that is checked here too.
      */
-    const delegatingModules = ["@/lib/inventory"];
+    const delegatingModules = [
+      "@/lib/inventory",
+      // Phase 4: curation and members. Both delegate their gate to the domain
+      // module for the same reason, and both are checked below for actually
+      // asserting — being named here buys an action file nothing.
+      "@/lib/admin/featured",
+      "@/lib/admin/members"
+    ];
 
     for (const file of files) {
       const source = readFileSync(path.join(actionsDir, file), "utf8");
@@ -315,4 +322,111 @@ describe("admin pages gate themselves", () => {
       );
     });
   }
+});
+
+// ---------------------------------------------------------------------------
+// User lifecycle reach
+//
+// Added with the lifecycle work. These pin down which role may do what to a
+// person's account, because the permissions are deliberately *not* bundled:
+// a moderator may warn and suspend, support may edit and not suspend, and
+// closing an account is super-admin-only. A regression that widened any of
+// them would be a real privacy and security problem, not a cosmetic one.
+// ---------------------------------------------------------------------------
+
+describe("user lifecycle reach", () => {
+  test("closing an account is SUPER_ADMIN only", () => {
+    assert.deepEqual(
+      ROLES.filter((r) => can([r], "users.deactivate")),
+      ["SUPER_ADMIN"]
+    );
+  });
+
+  test("a moderator may suspend but not close, and may verify", () => {
+    assert.equal(can(["MODERATOR"], "users.suspend"), true);
+    assert.equal(can(["MODERATOR"], "users.verify"), true);
+    assert.equal(can(["MODERATOR"], "users.deactivate"), false);
+    assert.equal(can(["MODERATOR"], "users.update"), false);
+  });
+
+  test("support may update and view but never suspend, verify or close", () => {
+    assert.equal(can(["SUPPORT_ADMIN"], "users.update"), true);
+    assert.equal(can(["SUPPORT_ADMIN"], "users.view"), true);
+    for (const denied of ["users.suspend", "users.verify", "users.deactivate"] as Permission[]) {
+      assert.equal(can(["SUPPORT_ADMIN"], denied), false, `support holds ${denied}`);
+    }
+  });
+
+  test("an analytics admin cannot change any account state", () => {
+    for (const denied of [
+      "users.suspend",
+      "users.verify",
+      "users.deactivate",
+      "users.update"
+    ] as Permission[]) {
+      assert.equal(can(["ANALYTICS_ADMIN"], denied), false, `analytics holds ${denied}`);
+    }
+  });
+});
+
+describe("staff administration reach", () => {
+  test("creating, disabling and granting roles are SUPER_ADMIN only", () => {
+    for (const permission of ["admins.create", "admins.disable", "roles.manage"] as Permission[]) {
+      assert.deepEqual(
+        ROLES.filter((r) => can([r], permission)),
+        ["SUPER_ADMIN"],
+        `${permission} is not super-admin-only`
+      );
+    }
+  });
+
+  test("viewing the staff list is not itself a promotion path", () => {
+    // A role that can see the staff list but not change it is a reporting
+    // convenience, not a way to enumerate and then escalate.
+    assert.equal(can(["SUPER_ADMIN"], "admins.view"), true);
+    for (const role of ROLES.filter((r) => r !== "SUPER_ADMIN")) {
+      assert.equal(can([role], "admins.view"), false, `${role} can read the staff list`);
+    }
+  });
+});
+
+describe("lifecycle actions re-assert inside the domain layer", () => {
+  const source = readFileSync(
+    path.join(process.cwd(), "src/lib/admin/user-management.ts"),
+    "utf8"
+  );
+
+  test("every write path calls assertPermission, not just the action above it", () => {
+    // The action file already checks. If the domain layer did not, the domain
+    // functions would be one import away from being callable with no
+    // authorisation at all — the check in the action would be decoration.
+    const gates = source.match(/assertPermission\("[a-z]+\.[a-z]+"\)/g) ?? [];
+    assert.ok(
+      gates.length >= 8,
+      `expected the domain layer to guard each write; found ${gates.length}`
+    );
+  });
+
+  test("escalation decisions come from the re-resolved actor, not a parameter", () => {
+    // `assertPermission` returns the actor as it stands *now*, read from the
+    // live session. A guard that read `isSuperAdmin` off the caller's argument
+    // would be satisfied by anyone who passed a forged actor object.
+    assert.ok(
+      !/if\s*\(\s*actor\.isSuperAdmin\s*\)/.test(source),
+      "the SUPER_ADMIN guard must not read the caller's actor"
+    );
+    assert.ok(
+      /acting\.isSuperAdmin/.test(source),
+      "the guard should read the actor resolved by assertPermission"
+    );
+  });
+
+  test("the policy guards are the single definition of the escalation rules", () => {
+    // If someone adds a second copy of these rules inline, the tests above are
+    // testing a file nothing calls. Require the domain layer to defer.
+    assert.ok(
+      /from "\.\/user-policy"/.test(source),
+      "the domain layer should import its guards from user-policy"
+    );
+  });
 });

@@ -11,6 +11,7 @@ export type HeaderUser = {
 const LINKS = [
   { href: "/account", label: "Overview" },
   { href: "/account/orders", label: "Orders" },
+  { href: "/account/wishlist", label: "Wishlist" },
   { href: "/account/notifications", label: "Notifications" },
   { href: "/account/settings", label: "Settings" }
 ];
@@ -55,7 +56,7 @@ export function AccountMenu({
         >
           <span
             aria-hidden="true"
-            className="grid h-9 w-9 flex-none place-items-center rounded-full bg-moss font-mono text-[0.75rem] font-medium text-bone transition-transform duration-300 ease-editorial group-hover:scale-105"
+            className="grid h-9 w-9 flex-none place-items-center rounded-full bg-brand font-mono text-[0.75rem] font-medium text-bone transition-transform duration-300 ease-editorial group-hover:scale-105"
           >
             {initial}
           </span>
@@ -63,7 +64,7 @@ export function AccountMenu({
             <span className="block truncate text-[0.9375rem] font-medium leading-tight text-ink">
               {user.name}
             </span>
-            <span className="mt-1 block font-mono text-label uppercase tracking-wider text-moss">
+            <span className="mt-1 block font-mono text-label uppercase tracking-wider text-brand">
               {roleLabel}
             </span>
           </span>
@@ -81,7 +82,7 @@ export function AccountMenu({
                   {l.label}
                 </span>
                 {l.href === "/account/notifications" && unreadCount > 0 && (
-                  <span className="font-mono text-label tabular-nums text-ochre-deep">
+                  <span className="font-mono text-label tabular-nums text-brand-deep">
                     {unreadCount} unread
                   </span>
                 )}

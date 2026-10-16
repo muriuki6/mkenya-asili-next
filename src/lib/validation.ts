@@ -91,7 +91,6 @@ export const braceletSchema = z.object({
   editionNumber: z.coerce.number().int().min(1),
   editionSize: z.coerce.number().int().min(1),
   priceUSD: z.coerce.number().positive(),
-  priceKES: z.coerce.number().positive(),
   status: z.enum(["IN_STOCK", "SOLD", "ACTIVATED"])
 });
 
@@ -107,6 +106,26 @@ export const impactInitiativeSchema = z.object({
 
 export const userRoleSchema = z.object({
   role: z.enum(["CUSTOMER", "ARTISAN", "ADMIN"])
+});
+
+export const MEMBER_ROLES = ["MEMBER", "LEADER", "MODERATOR"] as const;
+
+/**
+ * A person recorded within a community.
+ *
+ * There is deliberately no `consentGiven` field here. Consent is a claim about a
+ * named person — that they agreed to be identified — and it is not something
+ * that arrives as part of an edit form, where a single submit could create a
+ * person and assert their consent in one unremarkable step. It is recorded by
+ * `setMemberConsent`, on its own, with its own audit entry. See
+ * `src/lib/admin/members.ts`.
+ */
+export const memberSchema = z.object({
+  communityId: z.string().min(1, "Choose a community"),
+  name: z.string().trim().min(2, "Enter the person's name").max(100),
+  email: z.string().trim().toLowerCase().email("Enter a valid email"),
+  role: z.enum(MEMBER_ROLES),
+  bio: z.string().trim().max(600).optional().or(z.literal(""))
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

@@ -18,8 +18,8 @@ const BUCKETS = [
   {
     key: "ARTISAN" as const,
     label: "Artisan",
-    colour: "bg-ochre-deep",
-    text: "text-ochre-deep",
+    colour: "bg-brand-deep",
+    text: "text-brand-deep",
     note: "Fair remuneration for the maker, going directly to the artisan who created each piece."
   },
   {
@@ -32,8 +32,8 @@ const BUCKETS = [
   {
     key: "COMMUNITY" as const,
     label: "Community",
-    colour: "bg-moss",
-    text: "text-moss",
+    colour: "bg-brand",
+    text: "text-brand",
     note: "A ring-fenced contribution toward initiatives the community itself agrees on."
   }
 ];
@@ -76,7 +76,7 @@ export default async function ImpactPage() {
                 <dd className="font-display text-[clamp(1.9rem,1.4rem+1.6vw,2.6rem)] leading-none tabular-nums text-ink">
                   {s.v}
                 </dd>
-                <dt className="mt-3 font-mono text-label uppercase tracking-wider text-moss">{s.l}</dt>
+                <dt className="mt-3 font-mono text-label uppercase tracking-wider text-brand">{s.l}</dt>
                 <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-stone">{s.hint}</p>
               </div>
             ))}
@@ -93,7 +93,7 @@ export default async function ImpactPage() {
             lede={
               <>
                 The proportions are set in{" "}
-                <code className="font-mono text-[0.8125rem] text-moss">src/lib/money.ts</code> and
+                <code className="font-mono text-[0.8125rem] text-brand">src/lib/money.ts</code> and
                 applied at checkout, so the ledger below is the arithmetic of those constants rather
                 than a description of them.
               </>
@@ -139,7 +139,7 @@ export default async function ImpactPage() {
               <li key={b.key} className="border-t border-ink/15 pt-6">
                 <div className="flex items-baseline justify-between gap-4">
                   <h3 className="font-display text-[1.25rem] text-ink">{b.label}</h3>
-                  <span className="font-mono text-label tabular-nums tracking-wider text-stone-faint">
+                  <span className="font-mono text-label tabular-nums tracking-wider text-stone">
                     {Math.round(LEDGER_SPLIT[b.key] * 100)}%
                   </span>
                 </div>
@@ -157,6 +157,7 @@ export default async function ImpactPage() {
       <Section tone="ink">
         <Container>
           <SectionHeader
+            tone="dark"
             eyebrow="The community share"
             title="What the ring-fenced 10% funds"
             lede="Initiatives nominated by the community itself, with the partner and target date recorded against each one."
@@ -181,12 +182,12 @@ export default async function ImpactPage() {
                     <p className="mt-3 max-w-prose text-[0.9375rem] leading-relaxed text-bone/65">
                       {i.description}
                     </p>
-                    <p className="mt-4 font-mono text-label uppercase tracking-wider text-bone/40">
+                    <p className="mt-4 font-mono text-label uppercase tracking-wider text-bone/60">
                       {i.communityName} &middot; Partner {i.partner} &middot; Target{" "}
                       {formatDate(i.targetDate)}
                     </p>
                   </div>
-                  <p className="font-display text-[1.6rem] tabular-nums text-ochre sm:text-right">
+                  <p className="font-display text-[1.6rem] tabular-nums text-brand-tint sm:text-right">
                     {formatUSD(i.amountUSD)}
                   </p>
                 </li>
@@ -252,7 +253,7 @@ export default async function ImpactPage() {
               <CtaLink href="/passports">Browse issued passports</CtaLink>
               <CtaLink href="/shop">Shop the collection</CtaLink>
             </div>
-            <p className="mt-7 text-meta text-stone-faint">
+            <p className="mt-7 text-meta text-stone">
               Every figure above is computed from the orders placed on this platform and divided
               under the published split. Refunds, if issued, are settled separately.
             </p>

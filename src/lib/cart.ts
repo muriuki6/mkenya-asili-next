@@ -16,7 +16,6 @@ export async function getCartItems() {
       id: bracelets.id,
       code: bracelets.code,
       priceUSD: bracelets.priceUSD,
-      priceKES: bracelets.priceKES,
       status: bracelets.status,
       editionNumber: bracelets.editionNumber,
       editionSize: bracelets.editionSize,

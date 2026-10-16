@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUserDetail } from "@/lib/queries/admin";
 import { getAdminAssignments } from "@/lib/admin/user-management";
-import { requirePermission, actorCan } from "@/lib/admin/actor";
-import { ROLE_LABELS, type AdminRoleKey } from "@/lib/admin/permissions";
+import { requirePermission, actorCan, guardActor } from "@/lib/admin/actor";
+import { grantableRoles } from "@/lib/admin/user-policy";
+import { ROLE_LABELS } from "@/lib/admin/permissions";
 import { Chip } from "@/components/ui/SectionHeader";
 import { Field, Select } from "@/components/ui/Field";
 import { formatDate } from "@/lib/money";
@@ -18,14 +19,12 @@ import {
 
 export const metadata: Metadata = { title: "Admin · Staff member" };
 
-const ROLE_KEYS = Object.keys(ROLE_LABELS) as AdminRoleKey[];
-
 function Notice({ notice, error }: { notice?: string; error?: string }) {
   if (!notice && !error) return null;
   return (
     <p
       className={`mt-6 border-l-2 pl-4 text-[0.9375rem] ${
-        error ? "border-clay text-clay" : "border-moss text-moss"
+        error ? "border-danger text-danger" : "border-brand text-brand"
       }`}
     >
       {error ?? notice}
@@ -62,14 +61,14 @@ export default async function AdminStaffDetailPage({
       <div className="max-w-3xl">
         <Link
           href="/admin/admins"
-          className="font-mono text-label uppercase tracking-wider text-stone-faint hover:text-ink"
+          className="font-mono text-label uppercase tracking-wider text-stone hover:text-ink"
         >
           &larr; Staff
         </Link>
         <h1 className="mt-3 text-title-sm text-ink">Not an administrator</h1>
         <p className="mt-2 text-[0.9375rem] text-stone">
           {user.name} is a {user.role.toLowerCase()} account, so there is nothing to assign here.{" "}
-          <Link href={`/admin/users/${user.id}`} className="text-moss underline underline-offset-4">
+          <Link href={`/admin/users/${user.id}`} className="text-brand underline underline-offset-4">
             Open their account
           </Link>
           .
@@ -87,25 +86,24 @@ export default async function AdminStaffDetailPage({
 
   // Only offer roles the actor could actually grant, and only those not already
   // held. `grantRole` re-checks, so this is a convenience — but offering a role
-  // that is guaranteed to be refused makes the screen look broken.
-  const grantable = ROLE_KEYS.filter(
-    (key) => !held.has(key) && (key !== "SUPER_ADMIN" || actor.isSuperAdmin)
-  );
+  // that is guaranteed to be refused makes the screen look broken. The rule
+  // itself is `grantableRoles`, shared with the new-administrator screen.
+  const grantable = grantableRoles(guardActor(actor), assignments.map((a) => a.key));
 
   return (
     <div className="max-w-3xl">
       <div className="border-b border-ink/15 pb-6">
         <Link
           href="/admin/admins"
-          className="font-mono text-label uppercase tracking-wider text-stone-faint hover:text-ink"
+          className="font-mono text-label uppercase tracking-wider text-stone hover:text-ink"
         >
           &larr; Staff
         </Link>
         <h1 className="mt-3 text-title-sm text-ink">{user.name}</h1>
         <p className="mt-1.5 text-[0.9375rem] text-stone">{user.email}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          {user.disabledAt ? <Chip tone="clay">disabled</Chip> : <Chip tone="moss">active</Chip>}
-          {assignments.length === 0 ? <Chip tone="ochre">no roles</Chip> : null}
+          {user.disabledAt ? <Chip tone="danger">disabled</Chip> : <Chip tone="brand">active</Chip>}
+          {assignments.length === 0 ? <Chip tone="ink">no roles</Chip> : null}
         </div>
       </div>
 
@@ -126,11 +124,11 @@ export default async function AdminStaffDetailPage({
                 className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-ink/10 py-4"
               >
                 <div className="min-w-0">
-                  <Chip tone={a.key === "SUPER_ADMIN" ? "clay" : "neutral"}>{a.label}</Chip>
+                  <Chip tone={a.key === "SUPER_ADMIN" ? "danger" : "neutral"}>{a.label}</Chip>
                   <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-stone">
                     {a.description}
                   </p>
-                  <p className="mt-1 font-mono text-label uppercase tracking-wider text-stone-faint">
+                  <p className="mt-1 font-mono text-label uppercase tracking-wider text-stone">
                     Granted {formatDate(a.grantedAt)}
                     {a.grantedBy ? ` by ${a.grantedBy}` : ""}
                   </p>
@@ -142,7 +140,7 @@ export default async function AdminStaffDetailPage({
                     <input type="hidden" name="role" value={a.key} />
                     <ConfirmSubmitButton
                       confirmText={`Revoke ${a.label} from ${user.email}? They lose that access immediately.`}
-                      className="text-xs font-semibold text-clay hover:underline"
+                      className="text-xs font-semibold text-danger hover:underline"
                     >
                       Revoke
                     </ConfirmSubmitButton>
@@ -211,7 +209,7 @@ export default async function AdminStaffDetailPage({
                 <input type="hidden" name="id" value={user.id} />
                 <ConfirmSubmitButton
                   confirmText={`Restore ${user.email}?`}
-                  className="text-xs font-semibold text-moss hover:underline"
+                  className="text-xs font-semibold text-brand hover:underline"
                 >
                   Restore administrator
                 </ConfirmSubmitButton>
@@ -232,12 +230,12 @@ export default async function AdminStaffDetailPage({
                     required
                     minLength={5}
                     rows={3}
-                    className="w-full rounded-[3px] border border-ink/20 bg-bone px-3.5 py-2 text-[0.9375rem] text-ink focus:border-moss focus:outline-none"
+                    className="w-full rounded-[3px] border border-ink/20 bg-bone px-3.5 py-2 text-[0.9375rem] text-ink focus:border-brand focus:outline-none"
                   />
                 </Field>
                 <ConfirmSubmitButton
                   confirmText={`Disable ${user.email}? They are signed out immediately.`}
-                  className="text-xs font-semibold text-clay hover:underline"
+                  className="text-xs font-semibold text-danger hover:underline"
                 >
                   Disable administrator
                 </ConfirmSubmitButton>

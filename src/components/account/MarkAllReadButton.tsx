@@ -18,7 +18,7 @@ export default function MarkAllReadButton() {
           router.refresh();
         })
       }
-      className="text-sm font-semibold text-moss disabled:opacity-50"
+      className="text-sm font-semibold text-brand disabled:opacity-50"
     >
       {isPending ? "Marking..." : "Mark all as read"}
     </button>

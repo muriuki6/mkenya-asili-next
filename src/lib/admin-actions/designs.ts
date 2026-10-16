@@ -6,14 +6,37 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { designs } from "@/db/schema";
 import { designSchema } from "@/lib/validation";
-import { assertPermission } from "@/lib/admin/actor";
+import { assertPermission, auditActor } from "@/lib/admin/actor";
+import { recordChange } from "@/lib/admin/audit";
+import { renameSlug, slugify } from "@/lib/slug";
+import { isSlugTaken } from "@/lib/queries/admin";
 
-function slugify(name: string) {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
+/**
+ * Designs — the documented colourways a piece is cut from.
+ *
+ * Audited here rather than in a domain layer, for the reason the artisan
+ * actions give: these are direct database writes, and the entry is written by
+ * the same code that performed the write. A design's name, community and maker
+ * are the provenance claims the shop makes to a customer, so a later reader
+ * needs to be able to see who changed them and what they said before.
+ *
+ * The web address is fixed at creation and left alone by an edit: correcting a
+ * comma in a name must not move a URL that is already out in the world. The
+ * unique index on `designs.slug` is the last line of defence, and a collision is
+ * refused with a message rather than surfacing as a database error.
+ */
+
+/** The provenance-relevant fields. The narrative text is left out — it is long,
+ *  and the point of the entry is who changed the claim, not a copy of it. */
+function snapshot(d: typeof designs.$inferSelect) {
+  return {
+    name: d.name,
+    slug: d.slug,
+    category: d.category,
+    colors: d.colors,
+    communityId: d.communityId,
+    artisanId: d.artisanId
+  };
 }
 
 function parse(formData: FormData) {
@@ -32,18 +55,39 @@ function parse(formData: FormData) {
 }
 
 export async function createDesignAction(formData: FormData) {
-  await assertPermission("products.create");
+  const acting = await assertPermission("products.create");
   const parsed = parse(formData);
   if (!parsed.success) {
     redirect(`/admin/designs/new?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Check the form.")}`);
   }
-  await db.insert(designs).values({ ...parsed.data, slug: slugify(parsed.data.name) });
+  const slug = slugify(parsed.data.name);
+  if (await isSlugTaken("designs", slug)) {
+    redirect(
+      `/admin/designs/new?error=${encodeURIComponent(
+        `Another design already answers to ${slug}. Give this one a distinguishing name.`
+      )}`
+    );
+  }
+
+  const [created] = await db
+    .insert(designs)
+    .values({ ...parsed.data, slug })
+    .returning();
+
+  await recordChange({
+    actor: auditActor(acting),
+    resource: "design",
+    resourceId: created.id,
+    action: "create",
+    after: snapshot(created)
+  });
+
   revalidatePath("/admin/designs");
   redirect("/admin/designs");
 }
 
 export async function updateDesignAction(formData: FormData) {
-  await assertPermission("products.update");
+  const acting = await assertPermission("products.update");
   const id = String(formData.get("id") ?? "");
   const parsed = parse(formData);
   if (!parsed.success) {
@@ -51,22 +95,48 @@ export async function updateDesignAction(formData: FormData) {
       `/admin/designs/${id}/edit?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Check the form.")}`
     );
   }
-  await db
+  const [before] = await db.select().from(designs).where(eq(designs.id, id)).limit(1);
+  if (!before) redirect("/admin/designs?error=That+design+no+longer+exists.");
+
+  const [after] = await db
     .update(designs)
-    .set({ ...parsed.data, slug: slugify(parsed.data.name) })
-    .where(eq(designs.id, id));
+    .set({ ...parsed.data, slug: renameSlug(before.slug, parsed.data.name) })
+    .where(eq(designs.id, id))
+    .returning();
+
+  await recordChange({
+    actor: auditActor(acting),
+    resource: "design",
+    resourceId: id,
+    action: "update",
+    before: snapshot(before),
+    after: snapshot(after)
+  });
+
   revalidatePath("/admin/designs");
   redirect("/admin/designs");
 }
 
 export async function deleteDesignAction(formData: FormData) {
-  await assertPermission("products.delete");
+  const acting = await assertPermission("products.delete");
   const id = String(formData.get("id") ?? "");
+  const [before] = await db.select().from(designs).where(eq(designs.id, id)).limit(1);
+  if (!before) redirect("/admin/designs?error=That+design+no+longer+exists.");
+
   try {
     await db.delete(designs).where(eq(designs.id, id));
   } catch {
     redirect(`/admin/designs?error=${encodeURIComponent("Can't delete a design that still has bracelets linked to it.")}`);
   }
+
+  await recordChange({
+    actor: auditActor(acting),
+    resource: "design",
+    resourceId: id,
+    action: "delete",
+    before: snapshot(before)
+  });
+
   revalidatePath("/admin/designs");
   redirect("/admin/designs");
 }

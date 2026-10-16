@@ -47,7 +47,7 @@ export default function JourneyTimeline({ steps }: { steps: Step[] }) {
       {/* the fill */}
       <span
         aria-hidden="true"
-        className="absolute left-[9px] top-3 w-px bg-gradient-to-b from-ochre to-ochre-light transition-[height] duration-200 ease-linear"
+        className="absolute left-[9px] top-3 w-px bg-gradient-to-b from-brand to-brand-tint transition-[height] duration-200 ease-linear"
         style={{ height: `calc((100% - 1.5rem) * ${progress})` }}
       />
 
@@ -61,11 +61,11 @@ export default function JourneyTimeline({ steps }: { steps: Step[] }) {
             >
               <span
                 className="absolute inset-0 rounded-full border transition-colors duration-500"
-                style={{ borderColor: done ? "rgb(var(--ochre-rgb))" : "rgb(var(--bone-rgb) / 0.28)" }}
+                style={{ borderColor: done ? "rgb(var(--brand-rgb))" : "rgb(var(--bone-rgb) / 0.28)" }}
               />
               <span
                 className="h-[5px] w-[5px] rounded-full transition-colors duration-500"
-                style={{ background: done ? "rgb(var(--ochre-rgb))" : "rgb(var(--bone-rgb) / 0.3)" }}
+                style={{ background: done ? "rgb(var(--brand-rgb))" : "rgb(var(--bone-rgb) / 0.3)" }}
               />
             </span>
 
@@ -73,7 +73,7 @@ export default function JourneyTimeline({ steps }: { steps: Step[] }) {
               <div className="flex items-baseline gap-3">
                 <span
                   aria-hidden="true"
-                  className="font-mono text-[0.625rem] tabular-nums text-ochre/70"
+                  className="font-mono text-[0.625rem] tabular-nums text-brand-tint"
                 >
                   {String(i + 1).padStart(2, "0")}
                 </span>

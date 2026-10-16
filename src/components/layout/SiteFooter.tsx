@@ -20,7 +20,7 @@ export default function SiteFooter() {
             </p>
             <Link
               href="/shop"
-              className="mt-7 inline-flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-ochre transition-colors hover:text-ochre-light"
+              className="mt-7 inline-flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-brand-tint"
             >
               <Seal size={18} tone="dark" />
               Browse the collection
@@ -29,7 +29,7 @@ export default function SiteFooter() {
 
           {FOOTER_NAV.map((group) => (
             <nav key={group.heading} aria-label={group.heading}>
-              <h2 className="font-mono text-label uppercase tracking-wider text-ochre">{group.heading}</h2>
+              <h2 className="font-mono text-label uppercase tracking-wider text-brand-tint">{group.heading}</h2>
               <ul className="mt-5 space-y-3">
                 {group.links.map((l) => (
                   <li key={l.href + l.label}>
@@ -48,20 +48,20 @@ export default function SiteFooter() {
 
         <div className="mt-14 flex flex-col gap-5 border-t border-bone/15 pt-8 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl space-y-2">
-            <p className="font-mono text-label uppercase tracking-wider text-bone/45">
+            <p className="font-mono text-label uppercase tracking-wider text-bone/60">
               Documented provenance
             </p>
             <p className="text-meta leading-relaxed text-bone/55">
               Every piece, maker, community and figure published here is drawn from our own records
               and reported as it stands. Photographs are openly licensed and credited on the{" "}
-              <Link href="/credits" className="text-bone underline underline-offset-4 hover:text-ochre">
+              <Link href="/credits" className="text-bone underline underline-offset-4 hover:text-brand">
                 photography credits
               </Link>{" "}
               page; they document Kenyan places and living craft, and never stand in as portraits of
               the named makers.
             </p>
           </div>
-          <p className="font-mono text-label uppercase tracking-wider text-bone/40 sm:text-right">
+          <p className="font-mono text-label uppercase tracking-wider text-bone/60 sm:text-right">
             Nairobi · Kenya
             <span className="mt-1 block">© {new Date().getFullYear()} Mkenya Asili</span>
           </p>

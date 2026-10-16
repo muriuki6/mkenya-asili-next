@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import type { BraceletEngine } from "@/lib/bracelet/engine";
+import type { ArtifactBracelet } from "@/lib/bracelet/artifact-canvas";
 
 /**
  * A phone reading the tag.
@@ -10,18 +10,17 @@ import type { BraceletEngine } from "@/lib/bracelet/engine";
  * described: a phone comes down onto the plate, holds while it reads, then
  * lifts away with the passport open behind it.
  *
- * It is anchored to the plate by projecting the plate's world position into
- * the canvas every frame while the read is playing, so the phone lands on the
- * metal wherever the band happens to be turned — and is the size the plate is
- * on screen. Purely decorative: the real passport is in the page, and the
- * visitor can open it from the keyboard at any time.
+ * It tracks the plate's canvas position while the read is playing, so the
+ * phone lands on the metal wherever the band happens to be turned. Purely
+ * decorative: the real passport is in the page, and visitors can open it from
+ * the keyboard at any time.
  */
 export default function ScanPhone({
   active,
   engine
 }: {
   active: boolean;
-  engine: RefObject<BraceletEngine | null>;
+  engine: RefObject<ArtifactBracelet | null>;
 }) {
   const layer = useRef<HTMLDivElement>(null);
 

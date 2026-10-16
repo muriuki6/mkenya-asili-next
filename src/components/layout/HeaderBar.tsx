@@ -266,7 +266,7 @@ export default function HeaderBar({
                 <path d="M2.5 3h2l2.2 11.2a2 2 0 0 0 2 1.8h8.3a2 2 0 0 0 2-1.7L21 7H6" />
               </svg>
               {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-ochre px-1 font-mono text-[0.5625rem] font-medium leading-none text-ink">
+                <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-brand px-1 font-mono text-[0.5625rem] font-medium leading-none text-ink">
                   {cartCount > 9 ? "9+" : cartCount}
                 </span>
               )}
@@ -401,7 +401,7 @@ function AccountTrigger({
           "grid h-7 w-7 flex-none place-items-center rounded-full font-mono text-[0.6875rem] font-medium leading-none",
           "transition-transform duration-[600ms] ease-editorial",
           active ? "scale-105" : "group-hover:scale-105",
-          dark ? "bg-ochre text-ink" : "bg-moss text-bone"
+          dark ? "bg-brand text-ink" : "bg-brand text-bone"
         )}
       >
         {initial}
@@ -423,7 +423,7 @@ function AccountTrigger({
         aria-hidden="true"
         className={clsx(
           "hidden flex-none transition-transform duration-300 ease-editorial lg:block",
-          dark ? "text-bone/50" : "text-stone-faint",
+          dark ? "text-bone/50" : "text-stone",
           active ? "rotate-180" : "rotate-0"
         )}
       >
@@ -449,7 +449,7 @@ function SignedOutLinks({ dark }: { dark: boolean }) {
         href="/register"
         className={clsx(
           "ml-1 rounded-full px-4 py-2 text-[0.875rem] font-medium transition-colors duration-300",
-          dark ? "bg-bone text-ink hover:bg-ochre" : "bg-moss text-bone hover:bg-moss-deep"
+          dark ? "bg-bone text-ink hover:bg-brand" : "bg-brand text-bone hover:bg-brand-deep"
         )}
       >
         Join

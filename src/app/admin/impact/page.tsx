@@ -12,7 +12,7 @@ import { requirePermission } from "@/lib/admin/actor";
 
 export const metadata: Metadata = { title: "Admin · Impact initiatives" };
 
-const STATUS_TONE = { PLANNING: "ochre", ACTIVE: "moss", COMPLETE: "neutral" } as const;
+const STATUS_TONE = { PLANNING: "ink", ACTIVE: "brand", COMPLETE: "neutral" } as const;
 
 export default async function AdminImpactPage({
   searchParams
@@ -54,9 +54,9 @@ export default async function AdminImpactPage({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
                   <h2 className="font-display text-[1.15rem] text-ink">{i.title}</h2>
-                  <Chip tone={STATUS_TONE[i.status] ?? "muted"}>{i.status}</Chip>
+                  <Chip tone={STATUS_TONE[i.status] ?? "quiet"}>{i.status}</Chip>
                 </div>
-                <p className="mt-2 font-mono text-label uppercase tracking-wider text-stone-faint">
+                <p className="mt-2 font-mono text-label uppercase tracking-wider text-stone">
                   {i.communityName} &middot; target {formatDate(i.targetDate)}
                 </p>
               </div>
@@ -68,7 +68,7 @@ export default async function AdminImpactPage({
               <div className="flex items-center gap-5">
                 <Link
                   href={`/admin/impact/${i.id}/edit`}
-                  className="font-mono text-label uppercase tracking-wider text-moss transition-colors hover:text-ink"
+                  className="font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
                 >
                   Edit
                 </Link>

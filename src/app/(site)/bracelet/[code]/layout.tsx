@@ -40,7 +40,7 @@ export default async function BraceletLayout({
               </div>
 
               <div>
-                <p className="flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-ochre">
+                <p className="flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-brand-tint">
                   <Seal size={16} tone="dark" />
                   Digital passport
                 </p>
@@ -51,7 +51,7 @@ export default async function BraceletLayout({
                   {bracelet.artisan.name} &middot; {bracelet.community.name} &middot;{" "}
                   {bracelet.community.county}
                 </p>
-                <p className="mt-3 font-mono text-label tabular-nums tracking-wider text-bone/45">
+                <p className="mt-3 font-mono text-label tabular-nums tracking-wider text-bone/60">
                   {bracelet.code} &middot; Edition {bracelet.editionNumber}/{bracelet.editionSize} &middot;{" "}
                   {status}
                 </p>

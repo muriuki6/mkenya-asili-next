@@ -77,7 +77,7 @@ export function NavLinkItem({
           aria-hidden="true"
           className={clsx(
             "flex-none -ml-0.5 transition-transform duration-300 ease-editorial",
-            dark ? "text-bone/50" : "text-stone-faint",
+            dark ? "text-bone/50" : "text-stone",
             open ? "rotate-180" : "rotate-0"
           )}
         >
@@ -128,7 +128,7 @@ function CircleRing({ dark }: { dark: boolean }) {
         "flex-none origin-center opacity-50",
         "transition-[opacity,transform] duration-[1200ms] ease-editorial",
         "group-hover:rotate-90 group-hover:opacity-100",
-        dark ? "text-ochre" : "text-ochre-deep"
+        dark ? "text-brand" : "text-brand-deep"
       )}
     >
       <circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" strokeWidth="1.15" strokeDasharray="2.4 2.4" />

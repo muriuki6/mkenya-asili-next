@@ -23,7 +23,7 @@ export default function ForgotPasswordPage({
         <Field label="Email" htmlFor="email">
           <TextInput id="email" name="email" type="email" required autoComplete="email" />
         </Field>
-        <button type="submit" className="w-full min-h-[48px] rounded-full bg-moss text-bone font-semibold">
+        <button type="submit" className="w-full min-h-[48px] rounded-full bg-brand text-bone font-semibold">
           Send reset link
         </button>
       </form>

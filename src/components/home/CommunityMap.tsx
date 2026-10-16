@@ -44,8 +44,8 @@ const px = (lon: number, lat: number): [number, number] => [
 const BONE = "rgb(var(--bone-rgb))";
 const STONE = "rgb(var(--stone-rgb))";
 const INK = "rgb(var(--ink-rgb))";
-const MOSS = "rgb(var(--moss-rgb))";
-const OCHRE = "rgb(var(--ochre-deep-rgb))";
+const MOSS = "rgb(var(--brand-rgb))";
+const OCHRE = "rgb(var(--brand-deep-rgb))";
 
 export default function CommunityMap({ communities }: { communities: MapCommunity[] }) {
   const [selected, setSelected] = useState(
@@ -124,10 +124,10 @@ export default function CommunityMap({ communities }: { communities: MapCommunit
 
         <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-ink/10 pt-4">
           <span className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-stone">
-            <i className="h-2.5 w-2.5 rounded-full bg-moss" /> Active
+            <i className="h-2.5 w-2.5 rounded-full bg-brand" /> Active
           </span>
           <span className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-stone">
-            <i className="h-2.5 w-2.5 rounded-full border-[1.8px] border-ochre-deep bg-bone" /> Future
+            <i className="h-2.5 w-2.5 rounded-full border-[1.8px] border-brand-deep bg-bone" /> Future
           </span>
           <span className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-stone">
             <i className="h-2 w-2 bg-stone/70" /> Urban station
@@ -142,7 +142,7 @@ export default function CommunityMap({ communities }: { communities: MapCommunit
               <p className="font-mono text-label uppercase tracking-wider text-stone">{current.county}</p>
               <h3 className="mt-3 font-display text-title text-ink">{current.name}</h3>
               <div className="mt-4">
-                <Chip tone={current.status === "ACTIVE" ? "moss" : "ochre"}>
+                <Chip tone={current.status === "ACTIVE" ? "brand" : "ink"}>
                   {current.status === "ACTIVE" ? "Active partner" : "Future partner"}
                 </Chip>
               </div>
@@ -150,7 +150,7 @@ export default function CommunityMap({ communities }: { communities: MapCommunit
               {current.status === "ACTIVE" && (
                 <Link
                   href={`/communities/${current.slug}`}
-                  className="mt-7 inline-flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-moss transition-colors hover:text-ink"
+                  className="mt-7 inline-flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
                 >
                   Meet the artisans
                   <svg width="16" height="9" viewBox="0 0 18 10" fill="none" aria-hidden="true">
@@ -172,8 +172,8 @@ export default function CommunityMap({ communities }: { communities: MapCommunit
               className={clsx(
                 "min-h-[40px] rounded-[3px] border px-4 text-[0.875rem] transition-colors duration-200",
                 c.slug === selected
-                  ? "border-moss bg-moss text-bone"
-                  : "border-ink/20 text-ink hover:border-moss hover:text-moss"
+                  ? "border-brand bg-brand text-bone"
+                  : "border-ink/20 text-ink hover:border-brand hover:text-brand"
               )}
             >
               {c.name}

@@ -67,7 +67,7 @@ export default async function CommunitiesPage() {
             Photography here documents <em>places</em> and living craft. It is never used as a
             stand-in portrait of a named artisan — the makers are identified in text, from what they
             have told us. Image credits are on the{" "}
-            <Link href="/credits" className="text-moss underline underline-offset-4 hover:decoration-moss">
+            <Link href="/credits" className="text-brand underline underline-offset-4 hover:decoration-brand">
               photography credits
             </Link>{" "}
             page.
@@ -124,10 +124,10 @@ function CommunityCard({ community }: { community: Community }) {
 
       <div className="mt-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h3 className="font-display text-[1.3rem] leading-tight text-ink transition-colors duration-200 group-hover:text-moss">
+          <h3 className="font-display text-[1.3rem] leading-tight text-ink transition-colors duration-200 group-hover:text-brand">
             {community.name}
           </h3>
-          <Chip tone={isActive ? "moss" : "ochre"}>{isActive ? "Active" : "Future"}</Chip>
+          <Chip tone={isActive ? "brand" : "ink"}>{isActive ? "Active" : "Future"}</Chip>
         </div>
 
         <p className="mt-1.5 font-mono text-label uppercase tracking-wider text-stone">
@@ -136,7 +136,7 @@ function CommunityCard({ community }: { community: Community }) {
         <p className="mt-3.5 text-[0.9375rem] leading-relaxed text-stone">{community.summary}</p>
 
         {isActive && (
-          <span className="mt-5 inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-moss">
+          <span className="mt-5 inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-brand">
             Enter
             <Arrow />
           </span>

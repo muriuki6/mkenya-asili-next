@@ -61,7 +61,7 @@ export function CommunitiesMenu({
                     className="h-1 w-1 flex-none translate-y-[-2px] rounded-full bg-ink/25"
                   />
                   {c.name}
-                  <span className="font-mono text-label uppercase tracking-wider text-stone-faint">
+                  <span className="font-mono text-label uppercase tracking-wider text-stone">
                     {c.county}
                   </span>
                 </li>
@@ -100,7 +100,7 @@ export function CommunitiesMenu({
                     className="transition-opacity duration-500 group-hover:opacity-90"
                   />
                   <div className="mt-4">
-                    <h3 className="font-display text-[1.25rem] leading-tight text-ink transition-colors duration-200 group-hover:text-moss">
+                    <h3 className="font-display text-[1.25rem] leading-tight text-ink transition-colors duration-200 group-hover:text-brand">
                       {c.name}
                     </h3>
                     <p className="mt-1.5 font-mono text-label uppercase tracking-wider text-stone">
@@ -116,7 +116,7 @@ export function CommunitiesMenu({
         <Link
           href="/communities"
           onClick={onNavigate}
-          className="mt-7 inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-ink transition-colors duration-200 hover:text-moss"
+          className="mt-7 inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-ink transition-colors duration-200 hover:text-brand"
         >
           Every community
           <ArrowHead />

@@ -1,59 +1,62 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/guard";
-import { getUserOrders } from "@/lib/queries/account";
+import { db } from "@/db/client";
+import { orders } from "@/db/schema";
+import { eq, desc } from "drizzle-orm";
+import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { LinkButton } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { Pagination } from "@/components/ui/Pagination";
 import { formatUSD, formatDate } from "@/lib/money";
 
-export const metadata: Metadata = { title: "Your orders" };
+export const metadata: Metadata = { title: "My Orders | Mkenya Asili" };
 
-export default async function OrdersPage({
-  searchParams
-}: {
-  searchParams: { page?: string };
-}) {
+export default async function OrdersPage() {
   const user = await requireUser("/account/orders");
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
-  const { orders, totalPages } = await getUserOrders(user.id, page);
+  const userOrders = await db
+    .select()
+    .from(orders)
+    .where(eq(orders.userId, user.id))
+    .orderBy(desc(orders.createdAt));
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold">Your orders</h1>
+    <Container className="py-12">
+      <header className="mb-8">
+        <h1 className="font-display text-3xl">My Orders</h1>
+        <p className="mt-2 text-stone">View your order history</p>
+      </header>
 
-      {orders.length === 0 ? (
-        <div className="mt-6">
-          <EmptyState
-            title="No orders yet"
-            body="When you buy a bracelet, it will show up here."
-            action={<LinkButton href="/shop" variant="solid">Browse the shop</LinkButton>}
-          />
-        </div>
+      {userOrders.length === 0 ? (
+        <EmptyState
+          title="No orders yet"
+          body="Your purchases will appear here once you place an order."
+          action={
+            <Link href="/shop" className="text-brand underline underline-offset-4">
+              Browse the Collection
+            </Link>
+          }
+        />
       ) : (
-        <>
-          <ul className="mt-6 divide-y divide-ink/15 border-y border-ink/15">
-            {orders.map((o) => (
-              <li key={o.id} className="py-4 flex items-center justify-between">
+        <div className="space-y-4">
+          {userOrders.map((order: any) => (
+            <Link
+              key={order.id}
+              href={`/account/orders/${order.id}`}
+              className="block rounded-[3px] border border-ink/15 bg-bone p-6 hover:border-brand"
+            >
+              <div className="flex justify-between items-start">
                 <div>
-                  <Link href={`/account/orders/${o.id}`} className="font-semibold hover:text-moss">
-                    Order #{o.id.slice(0, 8)}
-                  </Link>
-                  <p className="text-xs text-stone mt-0.5">
-                    {formatDate(o.createdAt)} &middot; {o.shippingCity}, {o.shippingCountry}
-                  </p>
+                  <p className="font-mono text-sm">Order #{order.id.slice(0, 8)}</p>
+                  <p className="mt-1 text-sm text-stone">{formatDate(order.createdAt)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold">{formatUSD(o.totalAmount)}</p>
-                  <Badge tone="green">{o.status}</Badge>
+                  <p className="font-medium">{formatUSD(order.totalAmount)}</p>
+                  <p className="mt-1 text-sm text-stone">{order.status}</p>
                 </div>
-              </li>
-            ))}
-          </ul>
-          <Pagination page={page} totalPages={totalPages} basePath="/account/orders" />
-        </>
+              </div>
+            </Link>
+          ))}
+        </div>
       )}
-    </div>
+    </Container>
   );
 }

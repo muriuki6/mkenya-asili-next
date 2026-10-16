@@ -29,10 +29,12 @@ import { can, type AdminRoleKey, type Permission } from "@/lib/admin/permissions
  */
 export function AdminSidebar({
   roles,
+  adminName,
   mobileOpen,
   onCloseMobile
 }: {
   roles: readonly AdminRoleKey[];
+  adminName: string;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }) {
@@ -54,7 +56,7 @@ export function AdminSidebar({
       <aside
         id="admin-nav"
         className={clsx(
-          "fixed inset-y-0 left-0 z-50 flex w-[17rem] flex-col border-r border-ink/12 bg-bone",
+          "admin-rail fixed inset-y-0 left-0 z-50 flex w-[17rem] flex-col border-r border-ink/12 bg-bone",
           "transition-transform duration-300 ease-editorial xl:sticky xl:top-0 xl:z-auto xl:h-dvh xl:translate-x-0 xl:shadow-none",
           mobileOpen ? "translate-x-0 shadow-[0_0_60px_-10px_rgb(20_18_15/0.4)]" : "-translate-x-full"
         )}
@@ -65,7 +67,7 @@ export function AdminSidebar({
             onClick={onCloseMobile}
             className="group flex items-center gap-2.5 rounded-[3px]"
           >
-            <svg width="22" height="22" viewBox="0 0 48 48" fill="none" aria-hidden="true" className="text-moss">
+            <svg width="22" height="22" viewBox="0 0 48 48" fill="none" aria-hidden="true" className="text-brand-tint">
               <circle cx="24" cy="24" r="22.2" stroke="currentColor" strokeWidth="1" opacity="0.5" />
               <g className="origin-center transition-transform duration-[1600ms] ease-editorial group-hover:rotate-[24deg]">
                 {Array.from({ length: 16 }, (_, i) => (
@@ -82,10 +84,12 @@ export function AdminSidebar({
               <path d="M17.4 27.6V20.4l6.6 4.3 6.6-4.3v7.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="square" />
             </svg>
             <span className="flex flex-col">
-              <span className="font-display text-[0.95rem] font-semibold leading-none text-ink">
+              <span className="font-display text-[0.95rem] font-semibold leading-none text-bone">
                 Mkenya Asili
               </span>
-              <span className="mt-1 font-mono text-[0.5rem] uppercase leading-none tracking-[0.18em] text-ochre-deep">
+              {/* ochre-light, not ochre-deep: this label is 8px and sits on
+                  charcoal, where the ink weight of ochre fails AA. */}
+              <span className="mt-1 font-mono text-[0.5rem] uppercase leading-none tracking-[0.18em] text-brand-tint">
                 Admin
               </span>
             </span>
@@ -119,7 +123,7 @@ export function AdminSidebar({
 
         {/* The account, pinned to the foot of the rail. */}
         <div className="border-t border-ink/12 px-3 py-3">
-          <AdminAccountCard roles={roles} />
+          <AdminAccountCard roles={roles} name={adminName} />
         </div>
 
         {/* The same stitched seam the public header is sewn with. */}
@@ -153,7 +157,7 @@ function AdminEntry({
         <p
           className={clsx(
             "px-3 pb-1.5 pt-3 font-mono text-[0.5625rem] uppercase tracking-[0.16em]",
-            open ? "text-ink" : "text-stone-faint"
+            open ? "text-ink" : "text-stone"
           )}
         >
           {entry.label}
@@ -213,23 +217,24 @@ function NavLinkItem({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={clsx(
-        "group flex items-baseline gap-2 rounded-[3px] py-1.5 pl-3 pr-2 text-[0.8125rem] transition-colors duration-150",
+        "admin-nav-link group flex items-center gap-2.5 rounded-md py-2 pl-3 pr-2 text-[0.8125rem] transition-all duration-200",
         active
           ? "bg-ink/[0.055] font-medium text-ink"
           : "text-stone hover:bg-ink/[0.04] hover:text-ink"
       )}
     >
-      <span
-        aria-hidden="true"
-        className={clsx(
-          "h-1 w-1 flex-none translate-y-[-1px] rounded-full transition-colors",
-          active ? "bg-ochre-deep" : "bg-ink/20 group-hover:bg-ink/45"
-        )}
-      />
+      <span aria-hidden="true" className={clsx("grid h-5 w-5 flex-none place-items-center rounded text-[0.68rem] transition-colors", active ? "bg-brand/10 text-brand" : "text-stone group-hover:bg-ink/5 group-hover:text-ink")}>{NAV_MARKS[label] ?? "·"}</span>
       {label}
     </Link>
   );
 }
+
+const NAV_MARKS: Record<string, string> = {
+  Dashboard: "⌂", Designs: "◇", Pieces: "◈", Stock: "▥", Orders: "↗", Stories: "▤",
+  "Featured content": "✦", Communities: "◎", Members: "◉", Artisans: "✳", Impact: "↗",
+  Queue: "◌", Passports: "▱", Analytics: "⌁", Users: "♙", Staff: "♧", "Roles & access": "⊞",
+  Profile: "◑", "Audit log": "≡", General: "⚙"
+};
 
 /**
  * An area that is specified but not built.
@@ -251,7 +256,7 @@ function UnavailableItem({
 }) {
   return (
     <span
-      className="flex cursor-not-allowed items-baseline gap-2 rounded-[3px] py-1.5 pl-3 pr-2 text-[0.8125rem] text-stone-faint/80"
+      className="flex cursor-not-allowed items-baseline gap-2 rounded-[3px] py-1.5 pl-3 pr-2 text-[0.8125rem] text-stone/80"
       title={blurb}
     >
       <span aria-hidden="true" className="h-1 w-1 flex-none translate-y-[-1px] rounded-full bg-ink/12" />
@@ -266,7 +271,7 @@ function UnavailableItem({
   );
 }
 
-function AdminAccountCard({ roles }: { roles: readonly AdminRoleKey[] }) {
+function AdminAccountCard({ roles, name }: { roles: readonly AdminRoleKey[]; name: string }) {
   return (
     <Link
       href="/admin/profile"
@@ -274,14 +279,14 @@ function AdminAccountCard({ roles }: { roles: readonly AdminRoleKey[] }) {
     >
       <span
         aria-hidden="true"
-        className="grid h-7 w-7 flex-none place-items-center rounded-full bg-moss font-mono text-[0.625rem] font-medium text-bone"
+        className="grid h-9 w-9 flex-none place-items-center rounded-full border border-brand-tint/40 bg-brand-deep font-display text-sm text-brand-tint"
       >
-        A
+        {name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[0.8125rem] leading-tight text-ink">Your access</span>
-        <span className="mt-0.5 block truncate font-mono text-[0.5rem] uppercase tracking-[0.12em] text-ochre-deep">
-          {roles.length === 1 ? roles[0] : `${roles.length} roles`}
+        <span className="block truncate text-[0.8125rem] leading-tight text-bone">{name}</span>
+        <span className="mt-0.5 block truncate font-mono text-[0.5rem] uppercase tracking-[0.12em] text-brand-tint">
+          {roles.includes("SUPER_ADMIN") ? "SUPER ADMIN" : roles.length === 1 ? roles[0].replace(/_/g, " ") : `${roles.length} roles`}
         </span>
       </span>
       <svg
@@ -289,7 +294,7 @@ function AdminAccountCard({ roles }: { roles: readonly AdminRoleKey[] }) {
         height="8"
         viewBox="0 0 8 8"
         aria-hidden="true"
-        className="flex-none text-stone-faint transition-transform duration-200 group-hover:translate-x-0.5"
+        className="flex-none text-stone transition-transform duration-200 group-hover:translate-x-0.5"
       >
         <path d="M1 2.5 4 5.5l3-3" fill="none" stroke="currentColor" strokeWidth="1.3" transform="rotate(-90 4 4)" />
       </svg>

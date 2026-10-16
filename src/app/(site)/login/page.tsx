@@ -16,7 +16,7 @@ export default function LoginPage({
       <h1 className="text-3xl font-bold">Sign in</h1>
       <p className="mt-1 text-stone text-sm">
         New here?{" "}
-        <Link href={`/register${searchParams.next ? `?next=${searchParams.next}` : ""}`} className="text-moss font-semibold">
+        <Link href={`/register${searchParams.next ? `?next=${searchParams.next}` : ""}`} className="text-brand font-semibold">
           Create an account
         </Link>
       </p>
@@ -37,11 +37,11 @@ export default function LoginPage({
           <TextInput id="password" name="password" type="password" required autoComplete="current-password" />
         </Field>
         <p className="text-right">
-          <Link href="/forgot-password" className="text-xs text-stone hover:text-moss">
+          <Link href="/forgot-password" className="text-xs text-stone hover:text-brand">
             Forgot your password?
           </Link>
         </p>
-        <button type="submit" className="w-full min-h-[48px] rounded-full bg-moss text-bone font-semibold">
+        <button type="submit" className="w-full min-h-[48px] rounded-full bg-brand text-bone font-semibold">
           Sign in
         </button>
       </form>

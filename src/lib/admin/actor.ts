@@ -226,6 +226,31 @@ export async function assertPermissions(permissions: readonly Permission[]): Pro
 }
 
 /**
+ * The `{ id, name }` pair `recordChange` wants, taken from a resolved actor.
+ *
+ * Lives here rather than in `audit.ts` because the dependency runs one way:
+ * `actor.ts` already imports the audit writer, and a helper in `audit.ts`
+ * reaching back for `AdminActor` would close the loop.
+ */
+export function auditActor(actor: AdminActor): { id: string; name: string } {
+  return { id: actor.user.id, name: actor.user.name };
+}
+
+/**
+ * The actor in the shape the `user-policy` guards want.
+ *
+ * `AdminActor` nests the id under `user`; the guards take it flat, because they
+ * are written to be callable from a server action with nothing but the pieces
+ * they check. Adapted here rather than by loosening `GuardActor` — that type
+ * requiring `id` is what lets `mayTargetAccount` refuse self-targeting, and
+ * weakening it to make a call site shorter would be trading a real check for
+ * tidiness.
+ */
+export function guardActor(actor: AdminActor): { id: string; isSuperAdmin: boolean } {
+  return { id: actor.user.id, isSuperAdmin: actor.isSuperAdmin };
+}
+
+/**
  * True when the actor holds any of these permissions. For hiding UI, never for
  * gating it — a hidden button is not a control, and the action behind it calls
  * `assertPermission` regardless of what the page chose to render.

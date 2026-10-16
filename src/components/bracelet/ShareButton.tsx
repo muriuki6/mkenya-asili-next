@@ -47,7 +47,7 @@ export default function ShareButton({
         </svg>
         {copied ? "Link copied ✓" : "Copy share link"}
       </button>
-      {pointsMsg && <p className="mt-1.5 text-xs text-moss font-semibold">{pointsMsg}</p>}
+      {pointsMsg && <p className="mt-1.5 text-xs text-brand font-semibold">{pointsMsg}</p>}
     </div>
   );
 }

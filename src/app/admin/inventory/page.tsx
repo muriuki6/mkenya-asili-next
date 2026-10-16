@@ -16,6 +16,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { Stat } from "@/components/ui/Stat";
 import StockAdjustmentForm from "@/components/admin/StockAdjustmentForm";
 import MovementTable from "@/components/admin/MovementTable";
+import { Swatch } from "@/components/ui/Swatch";
 
 export const metadata: Metadata = { title: "Admin · Stock" };
 
@@ -43,10 +44,10 @@ const FILTERS: { key: StockFilter; label: string }[] = [
 ];
 
 const STATE_TONE = {
-  OUT_OF_STOCK: "clay",
-  LOW: "ochre",
-  IN_STOCK: "moss"
-} as const as Record<StockState, "clay" | "ochre" | "moss">;
+  OUT_OF_STOCK: "danger",
+  LOW: "ink",
+  IN_STOCK: "brand"
+} as const as Record<StockState, "danger" | "ink" | "brand">;
 
 const STATE_LABEL = {
   OUT_OF_STOCK: "Out of stock",
@@ -135,11 +136,11 @@ export default async function AdminInventoryPage({
             }
             action={
               filter === "all" ? (
-                <Link href="/admin/designs/new" className="text-moss underline underline-offset-4">
+                <Link href="/admin/designs/new" className="text-brand underline underline-offset-4">
                   Add a design
                 </Link>
               ) : (
-                <Link href="/admin/inventory" className="text-moss underline underline-offset-4">
+                <Link href="/admin/inventory" className="text-brand underline underline-offset-4">
                   Show all designs
                 </Link>
               )
@@ -163,10 +164,7 @@ export default async function AdminInventoryPage({
               {stock.rows.map((row) => (
                 <tr key={row.designId} className="border-b border-ink/12">
                   <td className="py-4 pr-4">
-                    <p className="font-medium text-ink">{row.name}</p>
-                    <p className="mt-0.5 text-[0.8125rem] text-stone">
-                      {row.artisanName} &middot; {row.communityName}
-                    </p>
+                    <div className="flex items-center gap-3"><Swatch colors={row.colors} size={42} beads={18} label={`${row.name} colourway`} /><div><p className="font-medium text-ink">{row.name}</p><p className="mt-0.5 text-[0.8125rem] text-stone">{row.artisanName} · {row.communityName}</p></div></div>
                   </td>
                   <td className="py-4 pr-4">
                     <Chip tone={STATE_TONE[row.status]}>{STATE_LABEL[row.status]}</Chip>
@@ -179,7 +177,7 @@ export default async function AdminInventoryPage({
                   <td className="py-4 text-right">
                     <Link
                       href={`/admin/inventory?design=${row.designId}`}
-                      className="font-mono text-label uppercase tracking-wider text-moss transition-colors hover:text-ink"
+                      className="font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
                     >
                       Adjust
                     </Link>

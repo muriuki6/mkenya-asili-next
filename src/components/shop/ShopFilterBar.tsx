@@ -13,7 +13,7 @@ export function ShopFilterBar({
 }) {
   const select =
     "min-h-[46px] w-full appearance-none rounded-[3px] border border-ink/20 bg-bone px-3.5 pr-9 text-[0.9375rem] text-ink " +
-    "transition-colors duration-150 hover:border-ink/40 focus:border-moss focus:outline-none";
+    "transition-colors duration-150 hover:border-ink/40 focus:border-brand focus:outline-none";
 
   return (
     <form
@@ -32,12 +32,12 @@ export function ShopFilterBar({
           name="q"
           defaultValue={current.search}
           placeholder="Search designs, artisans, communities, codes…"
-          className="min-h-[46px] w-full rounded-[3px] border border-ink/20 bg-bone px-3.5 pl-9 pr-3 text-[0.9375rem] text-ink placeholder:text-stone-faint transition-colors duration-150 hover:border-ink/40 focus:border-moss focus:outline-none"
+          className="min-h-[46px] w-full rounded-[3px] border border-ink/20 bg-bone px-3.5 pl-9 pr-3 text-[0.9375rem] text-ink placeholder:text-stone transition-colors duration-150 hover:border-ink/40 focus:border-brand focus:outline-none"
         />
         <svg
           aria-hidden="true"
           viewBox="0 0 16 16"
-          className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-faint"
+          className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone"
         >
           <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path d="m11 11 4 4" stroke="currentColor" strokeWidth="1.5" />
@@ -89,7 +89,7 @@ export function ShopFilterBar({
 
       <button
         type="submit"
-        className="min-h-[46px] rounded-[3px] bg-moss px-6 text-[0.875rem] font-medium text-bone transition-colors hover:bg-moss-deep"
+        className="min-h-[46px] rounded-[3px] bg-brand px-6 text-[0.875rem] font-medium text-bone transition-colors hover:bg-brand-deep"
       >
         Apply
       </button>

@@ -176,18 +176,11 @@ export async function getPriceRange() {
     .select({
       minUSD: sql<number>`min(${bracelets.priceUSD})`,
       maxUSD: sql<number>`max(${bracelets.priceUSD})`,
-      minKES: sql<number>`min(${bracelets.priceKES})`,
-      maxKES: sql<number>`max(${bracelets.priceKES})`
     })
     .from(bracelets)
     .where(eq(bracelets.status, "IN_STOCK"));
 
   const minUSD = Number(row?.minUSD) || 30;
   const maxUSD = Number(row?.maxUSD) || 50;
-  return {
-    minUSD,
-    maxUSD: maxUSD > minUSD ? maxUSD : minUSD + 10,
-    minKES: Number(row?.minKES) || 1500,
-    maxKES: Number(row?.maxKES) > Number(row?.minKES) ? Number(row?.maxKES) : (Number(row?.minKES) || 1500) + 500
-  };
+  return { minUSD, maxUSD: maxUSD > minUSD ? maxUSD : minUSD + 10 };
 }

@@ -39,7 +39,7 @@ export function PageHeader({
             <p className={clsx("flex items-center gap-3", dark ? "eyebrow-inv" : "eyebrow")}>
               <span
                 aria-hidden="true"
-                className={clsx("h-px w-8", dark ? "bg-ochre/60" : "bg-moss/40")}
+                className={clsx("h-px w-8", dark ? "bg-brand/60" : "bg-brand/40")}
               />
               {eyebrow}
             </p>
@@ -63,7 +63,7 @@ export function PageHeader({
             <div
               className={clsx(
                 "mt-8 font-mono text-label uppercase tracking-wider",
-                dark ? "text-ochre/85" : "text-stone"
+                dark ? "text-brand-tint" : "text-stone"
               )}
             >
               {meta}

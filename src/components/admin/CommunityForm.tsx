@@ -51,7 +51,7 @@ export default function CommunityForm({
           <TextInput id="lon" name="lon" type="number" step="any" required defaultValue={community?.lon} />
         </Field>
       </div>
-      <button type="submit" className="min-h-[46px] px-6 rounded-full bg-moss text-bone text-sm font-semibold">
+      <button type="submit" className="min-h-[46px] px-6 rounded-full bg-brand text-bone text-sm font-semibold">
         {community?.id ? "Save changes" : "Create community"}
       </button>
     </form>

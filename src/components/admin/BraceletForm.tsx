@@ -11,7 +11,6 @@ type Bracelet = {
   editionNumber?: number;
   editionSize?: number;
   priceUSD?: number;
-  priceKES?: number;
   status?: string;
 };
 
@@ -72,9 +71,6 @@ export default function BraceletForm({
         <Field label="Price (USD)" htmlFor="priceUSD">
           <TextInput id="priceUSD" name="priceUSD" type="number" min={0} step="0.01" required defaultValue={bracelet?.priceUSD} />
         </Field>
-        <Field label="Price (KES)" htmlFor="priceKES">
-          <TextInput id="priceKES" name="priceKES" type="number" min={0} step="1" required defaultValue={bracelet?.priceKES} />
-        </Field>
       </div>
       <Field label="Status" htmlFor="status">
         <Select id="status" name="status" defaultValue={bracelet?.status ?? "IN_STOCK"}>
@@ -83,7 +79,7 @@ export default function BraceletForm({
           <option value="ACTIVATED">Activated</option>
         </Select>
       </Field>
-      <button type="submit" className="min-h-[46px] px-6 rounded-full bg-moss text-bone text-sm font-semibold">
+      <button type="submit" className="min-h-[46px] px-6 rounded-full bg-brand text-bone text-sm font-semibold">
         {bracelet?.id ? "Save changes" : "Create bracelet"}
       </button>
     </form>

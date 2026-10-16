@@ -37,7 +37,7 @@ export function Stat({
       <p
         className={clsx(
           "mt-2.5 font-mono text-label uppercase tracking-wider",
-          dark ? "text-ochre/90" : "text-moss"
+          dark ? "text-brand-tint" : "text-brand"
         )}
       >
         {label}

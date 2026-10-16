@@ -2,9 +2,11 @@
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import bcrypt from "bcryptjs";
+import fs from "fs";
 import path from "path";
 import * as schema from "../src/db/schema";
 import { splitAmount } from "../src/lib/money";
+import photos from "../src/data/photos.json";
 
 const dbPath = (process.env.DATABASE_URL ?? "file:./dev.db").replace(/^file:/, "");
 const sqlite = new Database(path.resolve(process.cwd(), dbPath));
@@ -16,6 +18,64 @@ const hash = (pw: string) => bcrypt.hashSync(pw, 10);
 
 async function main() {
   console.log("Seeding Mkenya Asili initial data...");
+
+  // ---------------------------------------------------------------------
+  // Safety — never silently wipe real data.
+  //
+  // The seed below DELETEs every row in the catalogue and rebuilds it from
+  // scratch. On a fresh database that is exactly what a seed is for. But the
+  // moment this is run again on a database that already has records, every
+  // row is erased — including accounts created through the site, orders and
+  // journeys, not just the seed's own catalogue.
+  //
+  // So by default the script refuses to delete anything. It only wipes when
+  // explicitly told to (`--force` or `SEED_FORCE=1`), and even then it first
+  // snapshots the database file so the records can be recovered. `db:reset`
+  // is unaffected: it rebuilds from a deleted file, which starts empty.
+  // ---------------------------------------------------------------------
+  const coreTables = [
+    "users",
+    "orders",
+    "bracelets",
+    "communities",
+    "artisan_profiles",
+    "sessions",
+    "circle_memberships"
+  ];
+  const existing = coreTables
+    .map((t) => ({
+      t,
+      c: (sqlite.prepare(`SELECT COUNT(*) c FROM ${t}`).get() as { c: number }).c
+    }))
+    .filter((r) => r.c > 0);
+  const forced = process.argv.includes("--force") || process.env.SEED_FORCE === "1";
+
+  if (existing.length > 0 && !forced) {
+    const summary = existing.map((r) => `${r.t} (${r.c})`).join(", ");
+    console.error(
+      `Found ${existing.reduce((n, r) => n + r.c, 0)} existing record(s) ` +
+        `(${summary}). Refusing to wipe: reseeding would delete accounts, orders and journeys.\n` +
+        'Run "npm run db:seed -- --force" to delete and rebuild the catalogue, ' +
+        'or "npm run db:reset" for a full rebuild from an empty database.'
+    );
+    process.exit(1);
+  }
+
+  if (existing.length > 0) {
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    for (const name of [dbPath, `${dbPath}-wal`, `${dbPath}-shm`]) {
+      try {
+        fs.copyFileSync(
+          path.resolve(process.cwd(), name),
+          path.resolve(process.cwd(), `${name}.pre-seed-${stamp}.bak`)
+        );
+      } catch {
+        // The WAL files may not exist on a fresh database; the main file is
+        // the important one and its failure would be reported below.
+      }
+    }
+    console.log(`Backed up database to dev.db*.pre-seed-${stamp}.bak before wiping.`);
+  }
 
   // Wipe existing rows (idempotent re-seed) — children first for FKs.
   const tablesInDeleteOrder = [
@@ -521,7 +581,6 @@ async function main() {
     editionNumber: number;
     editionSize: number;
     priceUSD: number;
-    priceKES: number;
     status: "IN_STOCK" | "SOLD" | "ACTIVATED";
     ownerId: string | null;
     createdAt: Date;
@@ -539,7 +598,6 @@ async function main() {
       editionNumber: 1,
       editionSize: 100,
       priceUSD: 35,
-      priceKES: 2000,
       status: "ACTIVATED",
       ownerId: aminaId,
       createdAt: new Date("2026-02-15T09:00:00Z"),
@@ -554,7 +612,6 @@ async function main() {
       editionNumber: 2,
       editionSize: 100,
       priceUSD: 35,
-      priceKES: 2000,
       status: "IN_STOCK",
       ownerId: null,
       createdAt: new Date("2026-02-15T09:05:00Z"),
@@ -569,7 +626,6 @@ async function main() {
       editionNumber: 1,
       editionSize: 60,
       priceUSD: 42,
-      priceKES: 2400,
       status: "IN_STOCK",
       ownerId: null,
       createdAt: new Date("2026-02-18T09:00:00Z"),
@@ -584,7 +640,6 @@ async function main() {
       editionNumber: 2,
       editionSize: 60,
       priceUSD: 42,
-      priceKES: 2400,
       status: "SOLD",
       ownerId: customer2Id,
       createdAt: new Date("2026-02-18T09:10:00Z"),
@@ -599,7 +654,6 @@ async function main() {
       editionNumber: 1,
       editionSize: 80,
       priceUSD: 32,
-      priceKES: 1850,
       status: "IN_STOCK",
       ownerId: null,
       createdAt: new Date("2026-02-20T09:00:00Z"),
@@ -614,7 +668,6 @@ async function main() {
       editionNumber: 2,
       editionSize: 80,
       priceUSD: 32,
-      priceKES: 1850,
       status: "SOLD",
       ownerId: customer3Id,
       createdAt: new Date("2026-02-20T09:12:00Z"),
@@ -629,7 +682,6 @@ async function main() {
       editionNumber: 1,
       editionSize: 50,
       priceUSD: 38,
-      priceKES: 2150,
       status: "IN_STOCK",
       ownerId: null,
       createdAt: new Date("2026-02-22T09:00:00Z"),
@@ -644,7 +696,6 @@ async function main() {
       editionNumber: 1,
       editionSize: 70,
       priceUSD: 40,
-      priceKES: 2300,
       status: "IN_STOCK",
       ownerId: null,
       createdAt: new Date("2026-02-25T09:00:00Z"),
@@ -659,7 +710,6 @@ async function main() {
       editionNumber: 2,
       editionSize: 70,
       priceUSD: 40,
-      priceKES: 2300,
       status: "SOLD",
       ownerId: aminaId,
       createdAt: new Date("2026-02-25T09:15:00Z"),
@@ -672,9 +722,8 @@ async function main() {
       artisanId: artisans.ntinyari,
       communityId: communities.narok,
       editionNumber: 1,
-      editionSize: 90,
+      editionSize: 1,
       priceUSD: 30,
-      priceKES: 1750,
       status: "IN_STOCK",
       ownerId: null,
       createdAt: new Date("2026-03-01T09:00:00Z"),
@@ -689,7 +738,6 @@ async function main() {
       editionNumber: 3,
       editionSize: 100,
       priceUSD: 35,
-      priceKES: 2000,
       status: "IN_STOCK",
       ownerId: null,
       createdAt: new Date("2026-03-02T09:00:00Z"),
@@ -704,7 +752,6 @@ async function main() {
       editionNumber: 2,
       editionSize: 50,
       priceUSD: 38,
-      priceKES: 2150,
       status: "SOLD",
       ownerId: customer2Id,
       createdAt: new Date("2026-03-04T09:00:00Z"),
@@ -863,6 +910,369 @@ async function main() {
       status: "PLANNING",
       targetDate: new Date("2026-05-01T00:00:00Z"),
       amountUSD: 400
+    }
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Community members
+  //
+  // People within each community, deliberately a mix of consent states. The
+  // curation console shows both numbers side by side for exactly this reason: a
+  // community of nine people with three on the public page is the normal case,
+  // not a data-entry failure, and only a mix demonstrates it.
+  //
+  // One member is linked to a real account (Amina, who owns MB001), so the
+  // "has an account" state is reachable without inventing an account.
+  // ---------------------------------------------------------------------
+  await db.insert(schema.communityMembers).values([
+    {
+      id: uid(),
+      communityId: communities.kajiado,
+      userId: null,
+      name: "Naisula Sankei",
+      email: "naisula@mkenyaasili.com",
+      role: "LEADER",
+      consentGiven: true,
+      bio: "Leads the Kajiado beadwork collective and teaches the next generation of beaders.",
+      joinedAt: new Date("2024-02-11T00:00:00Z"),
+      createdAt: new Date("2024-02-11T00:00:00Z")
+    },
+    {
+      id: uid(),
+      communityId: communities.kajiado,
+      userId: aminaId,
+      name: "Amina Hassan",
+      email: "amina@example.com",
+      role: "MEMBER",
+      consentGiven: true,
+      bio: "Buys from the collective and helps test colourways before they are released.",
+      joinedAt: new Date("2025-06-04T00:00:00Z"),
+      createdAt: new Date("2025-06-04T00:00:00Z")
+    },
+    {
+      id: uid(),
+      communityId: communities.kajiado,
+      userId: null,
+      name: "Naomi Lekishon",
+      email: "naomi.lekishon@example.com",
+      role: "MEMBER",
+      // Recorded, but not agreed to be named. She is on the record and nowhere
+      // on the site, which is the state most of a community's members are in.
+      consentGiven: false,
+      bio: "Beads and sells through the collective; asked not to be named publicly.",
+      joinedAt: new Date("2024-09-18T00:00:00Z"),
+      createdAt: new Date("2024-09-18T00:00:00Z")
+    },
+    {
+      id: uid(),
+      communityId: communities.kajiado,
+      userId: null,
+      name: "Peter Saitoti",
+      email: "peter.saitoti@example.com",
+      role: "MODERATOR",
+      consentGiven: true,
+      bio: "Elders' committee liaison for the Kajiado collective.",
+      joinedAt: new Date("2023-11-02T00:00:00Z"),
+      createdAt: new Date("2023-11-02T00:00:00Z")
+    },
+    {
+      id: uid(),
+      communityId: communities.samburu,
+      userId: null,
+      name: "Lekishon Nadume",
+      email: "lekishon.nadume@example.com",
+      role: "LEADER",
+      consentGiven: true,
+      bio: "Documents Samburu beadwork patterns and the meanings carried by each.",
+      joinedAt: new Date("2024-04-27T00:00:00Z"),
+      createdAt: new Date("2024-04-27T00:00:00Z")
+    },
+    {
+      id: uid(),
+      communityId: communities.samburu,
+      userId: null,
+      name: "Nashipae Ekiru",
+      email: "nashipae.ekiru@example.com",
+      role: "MEMBER",
+      consentGiven: true,
+      bio: "Works in red and ochre adornment for elders' ceremonies.",
+      joinedAt: new Date("2025-01-15T00:00:00Z"),
+      createdAt: new Date("2025-01-15T00:00:00Z")
+    },
+    {
+      id: uid(),
+      communityId: communities.samburu,
+      userId: null,
+      name: "Kiptoo Rimo",
+      email: "kiptoo.rimo@example.com",
+      role: "MEMBER",
+      consentGiven: false,
+      bio: "Apprentice beadworker.",
+      joinedAt: new Date("2025-08-30T00:00:00Z"),
+      createdAt: new Date("2025-08-30T00:00:00Z")
+    },
+    {
+      id: uid(),
+      communityId: communities.narok,
+      userId: null,
+      name: "Selina Nkaissery",
+      email: "selina.nkaissery@example.com",
+      role: "LEADER",
+      consentGiven: true,
+      bio: "Runs the Narok training programme for younger beadworkers.",
+      joinedAt: new Date("2024-07-09T00:00:00Z"),
+      createdAt: new Date("2024-07-09T00:00:00Z")
+    },
+    {
+      id: uid(),
+      communityId: communities.narok,
+      userId: null,
+      name: "Ole Ntimama",
+      email: "ole.ntimama@example.com",
+      role: "MEMBER",
+      consentGiven: false,
+      bio: "Coordinates orders for the Narok group.",
+      joinedAt: new Date("2025-03-22T00:00:00Z"),
+      createdAt: new Date("2025-03-22T00:00:00Z")
+    },
+    {
+      id: uid(),
+      communityId: communities.marsabit,
+      userId: null,
+      name: "Achieng Adho",
+      email: "achieng.adho@example.com",
+      role: "LEADER",
+      consentGiven: false,
+      // A future community, with members already recorded against it. The
+      // relationship exists; the community has not been announced yet.
+      bio: "Leading the Marsabit beadwork group ahead of joining the network.",
+      joinedAt: new Date("2026-01-08T00:00:00Z"),
+      createdAt: new Date("2026-01-08T00:00:00Z")
+    }
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Editorial content
+  //
+  // Published entries with cover images, so the journal, the homepage band and
+  // the curation screen all have real records to work with.
+  //
+  // One entry is SCHEDULED and one is a DRAFT, and both are promoted below. That
+  // is not untidy seed data — it is the state the curation screen exists to
+  // explain: a promotion that is set but not yet visible, and a promotion whose
+  // story went back to draft. Both are shown honestly rather than hidden.
+  // ---------------------------------------------------------------------
+  const entries: Record<string, string> = {
+    beadAnatomy: uid(),
+    marabou: uid(),
+    colourMeaning: uid(),
+    scheduledKajiado: uid()
+  };
+
+  await db.insert(schema.contentEntries).values([
+    {
+      id: entries.beadAnatomy,
+      slug: "how-a-bead-becomes-a-bracelet",
+      kind: "HERITAGE",
+      status: "PUBLISHED",
+      title: "How a bead becomes a bracelet",
+      summary:
+        "Glass, colour and pattern: how a bead is chosen, strung and closed, and why a single bracelet can take a week.",
+      body: [
+        "A bracelet begins as a decision about colour, not as a string of beads.",
+        "The glass arrives in bundles from the Nairobi markets, sorted by the maker into the reds, blues and whites a particular pattern needs. Nothing is ordered in advance: a pattern that cannot be matched today is a pattern that waits.",
+        "Strung on a stretched cotton core and closed with a hand-worked clasp, a multi-strand piece takes several days of concentrated work. The maker works with a small group of patterns held in memory rather than written down, and the interpretation of each is personal.",
+        "That is why no two pieces are identical, and why the platform treats every bracelet as a one-off rather than as stock of a product."
+      ].join("\n\n"),
+      communityId: communities.kajiado,
+      artisanId: artisans.naisula,
+      author: "Naisula Sankei",
+      seoTitle: "How a bead becomes a bracelet — Mkenya Asili",
+      seoDescription:
+        "Glass, colour and pattern: how a bead is chosen, strung and closed, and why a single bracelet can take a week.",
+      publishedAt: new Date("2026-01-22T09:00:00Z"),
+      createdBy: adminId,
+      updatedBy: adminId,
+      createdAt: new Date("2026-01-20T09:00:00Z"),
+      updatedAt: new Date("2026-01-22T09:00:00Z")
+    },
+    {
+      id: entries.marabou,
+      slug: "the-county-that-taught-us-to-count",
+      kind: "DESTINATION",
+      status: "PUBLISHED",
+      title: "The county that taught us to count",
+      summary:
+        "Narok, and the arithmetic of a place where a bracelet is priced in school fees rather than in shillings.",
+      body: [
+        "In Narok the price of a piece is not an abstraction. It is a term, a school fee, a year.",
+        "The training programme in the county works by pairing a documented pattern with the family cost of teaching it to somebody younger. That pairing is what the ledger on this site records.",
+        "Counting is the older skill here. The patterns carried by these pieces are numerical — a given number of beads in a given direction — and the makers who hold them are the people who can still do that arithmetic at speed."
+      ].join("\n\n"),
+      communityId: communities.narok,
+      artisanId: null,
+      author: "Selina Nkaissery",
+      seoTitle: "The county that taught us to count — Mkenya Asili",
+      seoDescription:
+        "Narok, and the arithmetic of a place where a bracelet is priced in school fees rather than in shillings.",
+      publishedAt: new Date("2026-02-14T09:00:00Z"),
+      createdBy: adminId,
+      updatedBy: adminId,
+      createdAt: new Date("2026-02-12T09:00:00Z"),
+      updatedAt: new Date("2026-02-14T09:00:00Z")
+    },
+    {
+      id: entries.colourMeaning,
+      slug: "what-the-colours-mean",
+      kind: "CULTURE",
+      status: "PUBLISHED",
+      title: "What the colours mean",
+      summary:
+        "Red, black, white and blue are not a palette. Each one carries a claim about who the wearer is and where they stand.",
+      body: [
+        "Colour in this work is meaning before it is decoration.",
+        "Red has been associated with bravery and with the blood of cattle in several of the traditions represented here; black with the people and with age; white with the pastoral peace a community is understood to hold. Blue arrived more recently and reads differently again.",
+        "These are living conventions, not a fixed code, and the makers represented on this site hold different readings of them. Where this platform records a meaning, it records whose meaning it is."
+      ].join("\n\n"),
+      communityId: communities.samburu,
+      artisanId: artisans.lekishon,
+      author: "Lekishon Nadume",
+      seoTitle: "What the colours mean — Mkenya Asili",
+      seoDescription:
+        "Red, black, white and blue are not a palette. Each one carries a claim about who the wearer is.",
+      publishedAt: new Date("2026-03-06T09:00:00Z"),
+      createdBy: adminId,
+      updatedBy: adminId,
+      createdAt: new Date("2026-03-04T09:00:00Z"),
+      updatedAt: new Date("2026-03-06T09:00:00Z")
+    },
+    {
+      id: entries.scheduledKajiado,
+      slug: "kajiado-in-the-rainy-season",
+      kind: "COMMUNITY_STORY",
+      status: "SCHEDULED",
+      title: "Kajiado in the rainy season",
+      summary:
+        "What the long rains do to a beadwork calendar, and to the households that depend on it.",
+      body: [
+        "The long rains reorganise the year.",
+        "Beadwork slows — the light is poor and the workshops are needed for other work — and the pattern is that families who depend on the trade lean harder on orders placed before March.",
+        "This entry is scheduled rather than published, and is promoted in the console to show what a promotion that is not yet live looks like."
+      ].join("\n\n"),
+      communityId: communities.kajiado,
+      artisanId: null,
+      author: "Wanjiru Kamau",
+      seoTitle: "Kajiado in the rainy season — Mkenya Asili",
+      seoDescription:
+        "What the long rains do to a beadwork calendar, and to the households that depend on it.",
+      // In the future, so the entry is not yet public. `CONTENT_LIVE` excludes it.
+      publishedAt: new Date("2027-05-01T09:00:00Z"),
+      createdBy: adminId,
+      updatedBy: adminId,
+      createdAt: new Date("2026-09-02T09:00:00Z"),
+      updatedAt: new Date("2026-09-02T09:00:00Z")
+    }
+  ]);
+
+  // Cover images. `role: "FEATURED"` is what marks an image as the one used in
+  // listings, so the journal and the homepage band have something to show.
+  const cover = (entryId: string, key: string, alt: string) => ({
+    id: uid(),
+    entryId,
+    role: "FEATURED" as const,
+    url: (photos as Record<string, { src: string }>)[key].src,
+    alt,
+    caption: null,
+    position: 0,
+    createdAt: new Date("2026-01-20T09:00:00Z")
+  });
+
+  await db.insert(schema.contentMedia).values([
+    cover(entries.beadAnatomy, "craft-bracelet", "A woman making a beaded bracelet at a workbench."),
+    cover(entries.marabou, "comm-narok", "The Maasai Mara landscape in Narok County."),
+    cover(entries.colourMeaning, "craft-beadwork", "Beadwork laid out in finished colour patterns.")
+  ]);
+
+  // ---------------------------------------------------------------------
+  // Featured content
+  //
+  // The curation the console starts with. Two stories, one artisan, one
+  // community and one collection, ordered so `position` is visibly doing
+  // something rather than all being zero.
+  //
+  // The scheduled Kajiado story is promoted too, on purpose: it exercises the
+  // case where a promotion is set and correct, and the site is still not showing
+  // it yet. The Heritage Collection slot is switched off, which is how a curator
+  // retires a promotion without losing it.
+  // ---------------------------------------------------------------------
+  await db.insert(schema.featuredSlots).values([
+    {
+      id: uid(),
+      slot: "STORY",
+      entityId: entries.beadAnatomy,
+      note: "The piece everybody asks about first.",
+      position: 0,
+      active: true,
+      setBy: adminId,
+      createdAt: new Date("2026-01-23T10:00:00Z"),
+      updatedAt: new Date("2026-01-23T10:00:00Z")
+    },
+    {
+      id: uid(),
+      slot: "STORY",
+      entityId: entries.colourMeaning,
+      note: null,
+      position: 1,
+      active: true,
+      setBy: adminId,
+      createdAt: new Date("2026-03-07T10:00:00Z"),
+      updatedAt: new Date("2026-03-07T10:00:00Z")
+    },
+    {
+      id: uid(),
+      slot: "STORY",
+      entityId: entries.scheduledKajiado,
+      note: "Hold until the rains coverage can run.",
+      position: 2,
+      active: true,
+      setBy: adminId,
+      createdAt: new Date("2026-09-03T10:00:00Z"),
+      updatedAt: new Date("2026-09-03T10:00:00Z")
+    },
+    {
+      id: uid(),
+      slot: "ARTISAN",
+      entityId: artisans.naisula,
+      note: null,
+      position: 0,
+      active: true,
+      setBy: adminId,
+      createdAt: new Date("2026-02-01T10:00:00Z"),
+      updatedAt: new Date("2026-02-01T10:00:00Z")
+    },
+    {
+      id: uid(),
+      slot: "COMMUNITY",
+      entityId: communities.kajiado,
+      note: "Where the bursary fund is spent.",
+      position: 0,
+      active: true,
+      setBy: adminId,
+      createdAt: new Date("2026-02-01T10:00:00Z"),
+      updatedAt: new Date("2026-02-01T10:00:00Z")
+    },
+    {
+      id: uid(),
+      slot: "COLLECTION",
+      entityId: "Heritage Collection",
+      note: "Retiring this for the new season.",
+      position: 0,
+      // Switched off rather than removed: the curation is kept, the site shows
+      // nothing, and switching it back on is one click.
+      active: false,
+      setBy: adminId,
+      createdAt: new Date("2026-01-15T10:00:00Z"),
+      updatedAt: new Date("2026-04-02T10:00:00Z")
     }
   ]);
 

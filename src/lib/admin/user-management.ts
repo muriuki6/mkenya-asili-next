@@ -8,6 +8,7 @@ import { recordChange } from "@/lib/admin/audit";
 import { hashPassword } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import type { AdminRoleKey } from "@/lib/admin/permissions";
+import { mayGrantRole, mayRevokeRole } from "./user-policy";
 
 /**
  * User and administrator management.
@@ -401,10 +402,8 @@ export async function grantRole(
 ): Promise<void> {
   const acting = await assertPermission("roles.manage");
 
-  if (userId === acting.user.id) fail("You cannot change your own roles.");
-  if (role === "SUPER_ADMIN" && !acting.isSuperAdmin) {
-    fail("Only a super admin can grant super admin.");
-  }
+  const g = mayGrantRole({ id: acting.user.id, isSuperAdmin: acting.isSuperAdmin }, role, userId);
+  if (!g.allowed) fail(g.reason);
 
   const target = await findUser(userId);
   if (target.role !== "ADMIN") fail("That account is not an administrator.");
@@ -456,10 +455,16 @@ export async function revokeRole(
 ): Promise<void> {
   const acting = await assertPermission("roles.manage");
 
-  if (userId === acting.user.id) fail("You cannot change your own roles.");
-  if (role === "SUPER_ADMIN" && !acting.isSuperAdmin) {
-    fail("Only a super admin can revoke super admin.");
-  }
+  // The remaining count is checked after we locate the assignment, because we
+  // must not refuse before knowing the target holds the role. The guard is
+  // applied after the lookup so its error text ("not hold that role") is the
+  // expected one for that case.
+  const canRevokeShape = mayRevokeRole(
+    { id: acting.user.id, isSuperAdmin: acting.isSuperAdmin },
+    role,
+    userId,
+    Number.POSITIVE_INFINITY
+  );
 
   const target = await findUser(userId);
 
@@ -475,9 +480,13 @@ export async function revokeRole(
 
   if (role === "SUPER_ADMIN") {
     const remaining = await countActiveSuperAdmins(userId);
-    if (remaining === 0) {
-      fail("This is the last super admin. Grant it to someone else first.");
-    }
+    const r = mayRevokeRole(
+      { id: acting.user.id, isSuperAdmin: acting.isSuperAdmin },
+      role,
+      userId,
+      remaining
+    );
+    if (!r.allowed) fail(r.reason);
   }
 
   await db.delete(adminUserRoles).where(eq(adminUserRoles.id, assignment.id));

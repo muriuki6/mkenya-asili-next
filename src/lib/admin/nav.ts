@@ -104,10 +104,10 @@ export const ADMIN_NAV: AdminNavEntry[] = [
       },
       {
         label: "Stock",
-        status: "coming",
+        status: "live",
+        href: "/admin/inventory",
         permission: "inventory.view",
-        blurb: "Stock levels per design, low-stock thresholds, and the full adjustment history.",
-        note: "Phase 4"
+        blurb: "Stock levels per design, low-stock thresholds, and the full adjustment history."
       },
       {
         label: "Orders",
@@ -124,14 +124,14 @@ export const ADMIN_NAV: AdminNavEntry[] = [
     items: [
       {
         label: "Stories",
-        status: "coming",
+        status: "live",
         href: "/admin/content",
         permission: "content.view",
         blurb: "Stories, articles, culture, heritage and destinations."
       },
       {
         label: "Featured content",
-        status: "coming",
+        status: "live",
         href: "/admin/featured",
         permission: "featured.view",
         blurb: "What the homepage promotes, and in what order."
@@ -151,10 +151,10 @@ export const ADMIN_NAV: AdminNavEntry[] = [
       },
       {
         label: "Members",
-        status: "coming",
+        status: "live",
+        href: "/admin/members",
         permission: "members.view",
-        blurb: "People within each community and their consent status.",
-        note: "Phase 4"
+        blurb: "People within each community and their consent status."
       }
     ]
   },
@@ -164,6 +164,13 @@ export const ADMIN_NAV: AdminNavEntry[] = [
     status: "live",
     permission: "artisans.view",
     blurb: "Documented makers and their profiles."
+  },
+  {
+    label: "Artisan Applications",
+    href: "/admin/artisan-applications",
+    status: "live",
+    permission: "artisans.view",
+    blurb: "Review applications from artisans."
   },
   {
     label: "Impact",
@@ -221,11 +228,18 @@ export const ADMIN_NAV: AdminNavEntry[] = [
     blurb: "Which administrator holds which role, and who assigned it."
   },
   {
+    label: "Profile",
+    href: "/admin/profile",
+    status: "live",
+    permission: "profile.view",
+    blurb: "Your own account, your roles, and everything they permit."
+  },
+  {
     label: "Audit log",
-    status: "coming",
+    href: "/admin/audit",
+    status: "live",
     permission: "audit.view",
-    blurb: "Every recorded administrative action.",
-    note: "Phase 8"
+    blurb: "Every recorded administrative action."
   },
   {
     label: "Settings",

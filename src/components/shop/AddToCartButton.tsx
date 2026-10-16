@@ -45,7 +45,7 @@ export default function AddToCartButton({
       >
         {isPending ? "Adding..." : state === "added" ? "Added to cart ✓" : "Add to cart"}
       </Button>
-      {state === "error" && <p className="mt-1.5 text-meta text-clay">{error}</p>}
+      {state === "error" && <p className="mt-1.5 text-meta text-danger">{error}</p>}
     </div>
   );
 }

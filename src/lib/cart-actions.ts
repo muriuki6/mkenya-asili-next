@@ -16,6 +16,7 @@ export async function addToCart(braceletId: string) {
   }
 
   const ids = readCartIds();
+  // A bracelet is a unique one-off unit: it can appear at most once.
   if (!ids.includes(braceletId)) ids.push(braceletId);
   writeCartIds(ids);
   return { ok: true };
