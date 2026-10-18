@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bracelet — exact code from the artifact</title>
+<style>
+:root{
+  --umber:#17110E; --on-dark:#F6EEDC; --on-dark-muted:#BCAE9B;
+  --maroon:#7A0E1F; --gold:#C99B3A; --gold-hi:#E5B95A;
+  --surface:#FFFCF5; --text:#1E1612; --muted:#66584C; --line:rgba(30,22,18,.16);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--umber);font-family:system-ui,sans-serif;color:var(--on-dark)}
+.wrap{max-width:680px;margin:0 auto;padding:40px 20px}
+
+/* ---- stage ---- */
+.stage{position:relative;width:100%;max-width:680px;margin-inline:auto}
+.stage canvas{display:block;width:100%;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.stage canvas:active{cursor:grabbing}
+.phone{position:absolute;left:0;top:0;width:clamp(58px,13%,96px);height:auto;pointer-events:none;opacity:0;
+  transform:translate(-10%,170%) rotate(18deg);
+  transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .4s;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55))}
+.phone.in{opacity:1;transform:translate(-50%,30%) rotate(-5deg)}
+.phone.touch{transform:translate(-50%,26%) rotate(-5deg) scale(.97)}
+.phone .scr{fill:#241a14;transition:fill .5s}
+.phone .ui{opacity:0;transition:opacity .5s}
+.phone.touch .scr{fill:#7A0E1F}
+.phone.touch .ui{opacity:1}
+.stage-tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;margin-top:8px;font-size:.85rem;color:var(--on-dark-muted);text-align:center}
+.linkbtn{background:none;border:0;padding:8px 4px;color:var(--gold-hi);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.hint{transition:opacity .4s}
+.hint.off{opacity:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid transparent;font-weight:600;font-size:.95rem;cursor:pointer}
+.btn-gold{background:var(--gold-hi);color:#17110E}
+
+/* ---- passport reveal panel (what opens after the tap) ---- */
+.passport-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s ease}
+.passport-wrap.open{grid-template-rows:1fr}
+.passport-wrap>div{overflow:hidden;min-height:0}
+.passport{margin-top:22px;background:var(--surface);color:var(--text);border-radius:14px;border-left:6px solid var(--maroon);padding:20px 20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.passport header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.passport h2{font-size:1.5rem;line-height:1.15;margin:0}
+.passport .x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="bracelet" role="img" aria-label="A beaded bracelet with an NFC plate. Drag to turn it, tap the button below to see what happens when a phone touches it."></canvas>
+    <svg class="phone" id="phone" viewBox="0 0 90 170" aria-hidden="true">
+      <rect x="2" y="2" width="86" height="166" rx="16" fill="#0d0a09" stroke="#4a3d33" stroke-width="2"/>
+      <rect class="scr" x="8" y="10" width="74" height="150" rx="10"/>
+      <rect x="33" y="14" width="24" height="5" rx="2.5" fill="#0d0a09"/>
+      <g class="ui">
+        <rect x="16" y="34" width="58" height="8" rx="4" fill="#E5B95A"/>
+        <rect x="16" y="50" width="38" height="5" rx="2.5" fill="#F6EEDC" opacity=".6"/>
+        <rect x="16" y="66" width="58" height="44" rx="6" fill="#F6EEDC" opacity=".14"/>
+        <rect x="16" y="120" width="58" height="5" rx="2.5" fill="#F6EEDC" opacity=".45"/>
+        <rect x="16" y="130" width="46" height="5" rx="2.5" fill="#F6EEDC" opacity=".3"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="stage-tools">
+    <button class="btn btn-gold" id="tapBtn" type="button">Tap the bracelet</button>
+    <span class="hint" id="hint">Drag to turn it.</span>
+    <button class="linkbtn" id="weaveBtn" type="button">Weave a new pattern</button>
+  </div>
+
+  <div class="passport-wrap" id="passportWrap">
+    <div>
+      <section class="passport" id="passport" tabindex="-1">
+        <header>
+          <h2>Digital Passport</h2>
+          <button class="x" id="ppClose" type="button" aria-label="Close">&times;</button>
+        </header>
+        <p>This is where your real passport content goes — swap this block for your own markup.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var wait=function(ms){return new Promise(function(r){setTimeout(r,reduced?0:ms)})};
+var TAU=Math.PI*2;
+
+/* ============================================================
+   Everything below is copied unchanged from the published
+   artifact (https://claude.ai/artifact/7VJzs5Xg8Wiqc3FjRPSL4L).
+   ============================================================ */
+
+var COLS=66, ROWS=7, PL=6, MID=(ROWS-1)/2;
+var RGB={red:[196,38,46],white:[244,239,230],green:[31,122,76],gold:[214,162,58],blue:[38,80,154],black:[26,21,18]};
+
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+function weave(seed){
+  var rnd=mulberry(seed), g=[], c, r;
+  for(c=0;c<COLS;c++){g.push([]);for(r=0;r<ROWS;r++)g[c].push('black');}
+  for(r=0;r<ROWS;r++){g[0][r]='gold';g[PL-1][r]='gold';for(c=1;c<PL-1;c++)g[c][r]='black';}
+  var bases=['red','black','blue','green'], bi=Math.floor(rnd()*4);
+  c=PL;
+  var accents=['white','gold'];
+  while(c<COLS){
+    var sepc=rnd()<.5?'gold':'white';
+    for(r=0;r<ROWS;r++)g[c][r]=sepc;
+    c++;
+    if(c>=COLS-1)break;
+    var w=3+Math.floor(rnd()*4), base=bases[bi%4]; bi+=1+Math.floor(rnd()*2);
+    var motif=['solid','chevron','diamond','bars'][Math.floor(rnd()*4)];
+    var acc=accents[Math.floor(rnd()*2)];
+    for(var u=0;u<w&&c<COLS-1;u++,c++){
+      for(r=0;r<ROWS;r++){
+        var col=base, d=Math.abs(r-MID);
+        if(r===0||r===ROWS-1) col='white';
+        else if(motif==='chevron'){ if((u+d)%4===0) col='white'; }
+        else if(motif==='diamond'){ var cx=(w-1)/2, dist=Math.abs(u-cx)/Math.max(cx,1)+d/MID; col=dist<.55?'white':(dist<.95?acc:base); }
+        else if(motif==='bars'){ if(r%2===0) col=acc; }
+        g[c][r]=col;
+      }
+    }
+  }
+  for(r=0;r<ROWS;r++)g[COLS-1][r]='gold';
+  return g;
+}
+
+function Bracelet(cv){
+  this.cv=cv; this.ctx=cv.getContext('2d');
+  this.plateTarget=-(PL/2/COLS)*TAU;
+  this.rot=this.plateTarget+1.15;
+  this.vel=0; this.dragging=false; this.moved=0; this.lastX=0;
+  this.ptr={x:0,y:0,on:false};
+  this.ripples=[]; this.ease=null; this.locked=false; this.visible=true;
+  this.lastInteract=-9999; this.weaveT=performance.now();
+  this.seed=7; this.setGrid(weave(this.seed));
+  this.pulseUntil=0;
+  this.onDrag=function(){}; this.onTap=function(){};
+  this.resize(); this.bind(); this.last=performance.now();
+  var self=this; this.loop=function(t){self.frame(t)}; requestAnimationFrame(this.loop);
+}
+Bracelet.prototype.setGrid=function(g){
+  this.grid=g; this.rgb=g.map(function(col){return col.map(function(k){return RGB[k]})});
+};
+Bracelet.prototype.reweave=function(seed){this.seed=seed;this.setGrid(weave(seed));this.weaveT=performance.now();};
+Bracelet.prototype.resize=function(){
+  var w=this.cv.parentElement.clientWidth||320, h=Math.round(w*.68), dpr=Math.min(window.devicePixelRatio||1,2);
+  this.cv.width=Math.round(w*dpr); this.cv.height=Math.round(h*dpr); this.cv.style.height=h+'px';
+  this.ctx.setTransform(dpr,0,0,dpr,0,0);
+  this.W=w; this.H=h; this.R=w*.38; this.bead=TAU*this.R/COLS; this.rowH=this.bead*.95; this.bandH=ROWS*this.rowH; this.ry=this.R*.36;
+};
+Bracelet.prototype.plateScreen=function(){
+  var a=(PL/2)/COLS*TAU+this.rot;
+  return {x:this.W/2+this.R*Math.sin(a), y:this.H/2+this.ry*Math.cos(a), z:Math.cos(a)};
+};
+Bracelet.prototype.easeTo=function(target,dur){
+  var d=((target-this.rot+Math.PI)%TAU+TAU)%TAU-Math.PI, self=this;
+  this.vel=0;
+  return new Promise(function(res){
+    self.ease={from:self.rot,to:self.rot+d,t0:performance.now(),dur:reduced?1:dur,res:res};
+  });
+};
+Bracelet.prototype.pulse=function(){
+  var p=this.plateScreen(), now=performance.now();
+  for(var i=0;i<3;i++)this.ripples.push({x:p.x,y:p.y,t0:now+i*260});
+  this.pulseUntil=now+1800;
+};
+Bracelet.prototype.bind=function(){
+  var self=this, cv=this.cv;
+  cv.addEventListener('pointerdown',function(e){
+    self.dragging=true; self.moved=0; self.lastX=e.clientX; self.vel=0; self.ease=null;
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  cv.addEventListener('pointermove',function(e){
+    var r=cv.getBoundingClientRect();
+    self.ptr.x=(e.clientX-r.left)*(self.W/r.width); self.ptr.y=(e.clientY-r.top)*(self.H/r.height); self.ptr.on=true;
+    if(self.dragging&&!self.locked){
+      var dx=e.clientX-self.lastX; self.lastX=e.clientX; self.moved+=Math.abs(dx);
+      var da=dx/self.R; self.rot+=da; self.vel=da; self.lastInteract=performance.now();
+      if(self.moved>6)self.onDrag();
+    }
+  });
+  function up(e){
+    if(!self.dragging)return; self.dragging=false;
+    if(self.moved<6){
+      var r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*(self.W/r.width), y=(e.clientY-r.top)*(self.H/r.height), p=self.plateScreen();
+      if(p.z>0&&Math.abs(x-p.x)<self.W*.12&&Math.abs(y-p.y)<self.bandH/2+12)self.onTap();
+    }
+  }
+  cv.addEventListener('pointerup',up);
+  cv.addEventListener('pointercancel',function(){self.dragging=false;});
+  cv.addEventListener('pointerleave',function(){if(!self.dragging)self.ptr.on=false;});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(en){self.visible=en[0].isIntersecting;},{threshold:0}).observe(cv);
+  }
+  var ro; if('ResizeObserver' in window){ro=new ResizeObserver(function(){self.resize();});ro.observe(cv.parentElement);} else window.addEventListener('resize',function(){self.resize();});
+};
+Bracelet.prototype.frame=function(now){
+  requestAnimationFrame(this.loop);
+  var dt=Math.min(64,now-this.last); this.last=now;
+  if(!this.visible||document.hidden)return;
+  if(this.ease){
+    var p=Math.min(1,(now-this.ease.t0)/this.ease.dur), e=1-Math.pow(1-p,3);
+    this.rot=this.ease.from+(this.ease.to-this.ease.from)*e;
+    if(p>=1){var res=this.ease.res;this.ease=null;res();}
+  } else if(!this.dragging){
+    if(Math.abs(this.vel)>0.0002){this.rot+=this.vel;this.vel*=.94;}
+    else if(!this.locked&&!reduced&&now-this.lastInteract>1400){this.rot+=dt*0.00026;}
+  }
+  this.draw(now);
+};
+Bracelet.prototype.draw=function(now){
+  var ctx=this.ctx,W=this.W,H=this.H,R=this.R,rowH=this.rowH,bandH=this.bandH,ry=this.ry,bead=this.bead;
+  var cx=W/2, cy=H/2, self=this, c, r, i;
+  ctx.clearRect(0,0,W,H);
+  /* soft shadow */
+  ctx.save(); ctx.translate(cx,cy+ry+bandH*.62); ctx.scale(1,.2);
+  var sg=ctx.createRadialGradient(0,0,4,0,0,R*1.1); sg.addColorStop(0,'rgba(0,0,0,.5)'); sg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=sg; ctx.fillRect(-R*1.3,-R*1.3,R*2.6,R*2.6); ctx.restore();
+  this.ripples=this.ripples.filter(function(rp){return now-rp.t0<1800;});
+  var glowR2=2*Math.pow(R*.12,2), ptr=this.ptr, rips=this.ripples;
+  function glow(x,y){
+    var g=0;
+    if(ptr.on&&!self.locked){var dx=x-ptr.x,dy=y-ptr.y; g+=.4*Math.exp(-(dx*dx+dy*dy)/glowR2);}
+    for(var k=0;k<rips.length;k++){
+      var rp=rips[k], age=(now-rp.t0)/1800; if(age<0)continue;
+      var d=Math.sqrt((x-rp.x)*(x-rp.x)+(y-rp.y)*(y-rp.y)), rad=(now-rp.t0)*.36;
+      g+=.9*(1-age)*Math.exp(-Math.pow(d-rad,2)/(2*16*16));
+    }
+    return g;
+  }
+  var cols=[];
+  for(c=0;c<COLS;c++){var a=(c+.5)/COLS*TAU+this.rot;cols.push({c:c,s:Math.sin(a),z:Math.cos(a)});}
+  cols.sort(function(p,q){return p.z-q.z;});
+  for(i=0;i<cols.length;i++){
+    var col=cols[i], back=col.z<0, yOff=ry*col.z;
+    if(col.c<PL){
+      var aL=col.c/COLS*TAU+this.rot, aR=(col.c+1)/COLS*TAU+this.rot;
+      var xL=cx+R*Math.sin(aL), xR=cx+R*Math.sin(aR), yL=cy+ry*Math.cos(aL), yR=cy+ry*Math.cos(aR), hb=bandH/2;
+      var zc=Math.cos((aL+aR)/2), sh0=zc<0?.3+.2*(-zc):.55+.45*zc, rg=RGB[this.grid[col.c][0]];
+      var gl=glow((xL+xR)/2,(yL+yR)/2)*.5;
+      ctx.fillStyle='rgb('+Math.min(255,rg[0]*(sh0+gl)|0)+','+Math.min(255,rg[1]*(sh0+gl)|0)+','+Math.min(255,rg[2]*(sh0+gl)|0)+')';
+      ctx.strokeStyle=ctx.fillStyle; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(xL,yL-hb); ctx.lineTo(xR,yR-hb); ctx.lineTo(xR,yR+hb); ctx.lineTo(xL,yL+hb); ctx.closePath(); ctx.fill(); ctx.stroke();
+      continue;
+    }
+    var k=(now-this.weaveT-(col.c-PL)*13)/320; k=k<0?0:(k>1?1:1-Math.pow(1-k,3));
+    if(k<=0)continue;
+    var bx=cx+R*col.s, wx=Math.max(bead*.5*Math.abs(col.z),.6)*k, wy=rowH*.5*.94*k;
+    var base=back?.3+.24*(-col.z):.5+.5*col.z;
+    for(r=0;r<ROWS;r++){
+      var by=cy+yOff+(r-(ROWS-1)/2)*rowH, sh=base+glow(bx,by), rgb=this.rgb[col.c][r];
+      ctx.fillStyle='rgb('+Math.min(255,rgb[0]*sh|0)+','+Math.min(255,rgb[1]*sh|0)+','+Math.min(255,rgb[2]*sh|0)+')';
+      ctx.beginPath(); ctx.ellipse(bx,by,wx,wy,0,0,TAU); ctx.fill();
+      if(!back&&col.z>.15){
+        ctx.fillStyle='rgba(255,255,255,'+(.26*col.z*k)+')';
+        ctx.beginPath(); ctx.ellipse(bx-wx*.25,by-wy*.32,wx*.34,wy*.3,0,0,TAU); ctx.fill();
+      }
+    }
+  }
+  /* NFC glyph on the plate */
+  var ps=this.plateScreen();
+  if(ps.z>.2){
+    var boost=now<this.pulseUntil?1:0, s=rowH*.95;
+    ctx.save(); ctx.translate(ps.x,ps.y); ctx.scale(ps.z,1);
+    ctx.strokeStyle=boost?'#FFE3A0':'#E5B95A'; ctx.fillStyle=ctx.strokeStyle; ctx.lineWidth=Math.max(2,s*.16); ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(-s*1.1,0,s*.16,0,TAU); ctx.fill();
+    for(i=1;i<=3;i++){ctx.beginPath();ctx.arc(-s*1.1,0,s*(.5+i*.5),-.85,.85);ctx.stroke();}
+    ctx.restore();
+  }
+  /* ripples */
+  for(i=0;i<rips.length;i++){
+    var rp=rips[i], age=(now-rp.t0)/1800; if(age<0)continue;
+    var rad=(now-rp.t0)*.36;
+    ctx.strokeStyle='rgba(229,185,90,'+(.75*(1-age))+')'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(rp.x,rp.y,rad,rad*.72,0,0,TAU); ctx.stroke();
+  }
+};
+
+/* ---------- hero interactions (unchanged from the artifact) ---------- */
+(function(){
+  var cv=$('#bracelet'); if(!cv||!cv.getContext)return;
+  var br=new Bracelet(cv), phone=$('#phone'), wrapEl=$('#passportWrap'), pp=$('#passport'), tapBtn=$('#tapBtn'), hint=$('#hint');
+  var busy=false, open=false, seed=7;
+  br.onDrag=function(){hint.classList.add('off');};
+  async function tap(){
+    if(busy)return; busy=true; br.locked=true; tapBtn.setAttribute('aria-disabled','true');
+    cv.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
+    await br.easeTo(br.plateTarget,700);
+    var p=br.plateScreen(); phone.style.left=p.x+'px'; phone.style.top=p.y+'px';
+    phone.classList.add('in'); await wait(1000);
+    br.pulse(); if(navigator.vibrate){try{navigator.vibrate(30);}catch(e){}}
+    phone.classList.add('touch'); await wait(700);
+    wrapEl.classList.add('open'); open=true;
+    await wait(450);
+    pp.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
+    try{pp.focus({preventScroll:true});}catch(e){}
+  }
+  function close(){
+    wrapEl.classList.remove('open'); phone.classList.remove('touch'); phone.classList.remove('in');
+    open=false; busy=false; br.locked=false; tapBtn.removeAttribute('aria-disabled'); br.lastInteract=performance.now();
+    tapBtn.focus({preventScroll:true});
+  }
+  br.onTap=tap;
+  tapBtn.addEventListener('click',function(){ if(open){pp.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});pp.focus({preventScroll:true});} else tap(); });
+  $('#ppClose').addEventListener('click',close);
+  pp.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  $('#weaveBtn').addEventListener('click',function(){seed=seed*7+3; br.reweave(seed);});
+})();
+})();
+</script>
+</body>
+</html>
