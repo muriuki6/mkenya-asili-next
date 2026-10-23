@@ -38,7 +38,7 @@ export default function SplitCalculator({
   const community = Math.round((price - artisan - platform) * 100) / 100;
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+    <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
       <div>
         <div className="inline-flex border border-bone/25 p-0.5" role="group" aria-label="Currency">
           {(["USD", "KES"] as const).map((k) => (

@@ -2,22 +2,90 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
-import { profileSchema, passwordChangeSchema } from "@/lib/validation";
+import { profileUpdateSchema, passwordChangeSchema } from "@/lib/validation";
+import { readAvatarDataUrl } from "@/lib/avatar";
 import { getCurrentUser, hashPassword, verifyPassword } from "@/lib/auth";
+
+const bool = (fd: FormData, key: string) => fd.get(key) === "on";
+const text = (fd: FormData, key: string) => String(fd.get(key) ?? "");
+
+function back(error: string): never {
+  redirect(`/account/settings?error=${encodeURIComponent(error)}`);
+}
 
 export async function updateProfileAction(formData: FormData) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const parsed = profileSchema.safeParse({ name: String(formData.get("name") ?? "") });
-  if (!parsed.success) {
-    redirect(`/account/settings?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Invalid name")}`);
+  const parsed = profileUpdateSchema.safeParse({
+    name: text(formData, "name"),
+    displayName: text(formData, "displayName"),
+    handle: text(formData, "handle"),
+    bio: text(formData, "bio"),
+    location: text(formData, "location"),
+    county: text(formData, "county"),
+    phone: text(formData, "phone"),
+    socialInstagram: text(formData, "socialInstagram"),
+    socialX: text(formData, "socialX"),
+    socialTikTok: text(formData, "socialTikTok"),
+    socialWebsite: text(formData, "socialWebsite"),
+    preferredLanguage: text(formData, "preferredLanguage") || "en",
+    preferredCurrency: text(formData, "preferredCurrency") || "USD",
+    notifyEmail: bool(formData, "notifyEmail"),
+    notifySms: bool(formData, "notifySms"),
+    notifyOrderUpdates: bool(formData, "notifyOrderUpdates"),
+    notifyStories: bool(formData, "notifyStories"),
+    notifyCircle: bool(formData, "notifyCircle"),
+    showPublicPassport: bool(formData, "showPublicPassport"),
+    showBracelets: bool(formData, "showBracelets"),
+    showLocation: bool(formData, "showLocation")
+  });
+  if (!parsed.success) back(parsed.error.issues[0]?.message ?? "Check the form and try again.");
+  const data = parsed.data;
+
+  // A public passport needs an address to live at.
+  if (data.showPublicPassport && !data.handle) {
+    back("Choose a handle before turning on your public passport.");
   }
 
-  await db.update(users).set({ name: parsed.data.name }).where(eq(users.id, user.id));
+  if (data.handle) {
+    const [taken] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.handle, data.handle), ne(users.id, user.id)))
+      .limit(1);
+    if (taken) back("That handle is already taken. Try another.");
+  }
+
+  // Photo: undefined leaves it alone, null removes it, a data URL replaces it.
+  let avatarUrl: string | null | undefined;
+  const avatarData = text(formData, "avatarData");
+  if (text(formData, "removeAvatar") === "1") {
+    avatarUrl = null;
+  } else if (avatarData) {
+    const check = readAvatarDataUrl(avatarData);
+    if (!check.ok) back(check.error);
+    avatarUrl = avatarData;
+  }
+
+  try {
+    await db
+      .update(users)
+      .set({
+        ...data,
+        ...(avatarUrl !== undefined ? { avatarUrl } : {}),
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, user.id));
+  } catch (err) {
+    // Two people saving the same handle at once: the unique index decides.
+    if (String(err).includes("UNIQUE")) back("That handle is already taken. Try another.");
+    throw err;
+  }
+
   revalidatePath("/", "layout");
   redirect("/account/settings?success=profile");
 }

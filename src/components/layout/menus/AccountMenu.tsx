@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import clsx from "clsx";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 export type HeaderUser = {
   name: string;
   role: "CUSTOMER" | "ARTISAN" | "ADMIN";
+  avatarSrc?: string | null;
 };
 
 const LINKS = [
@@ -44,8 +46,6 @@ export function AccountMenu({
       : user.role === "ARTISAN"
         ? "Artisan dashboard"
         : "Your account";
-  const initial = user.name.trim().charAt(0).toUpperCase() || "·";
-
   return (
     <div className="shell flex justify-end">
       <div className="panel-lift my-3 w-full max-w-[20rem] border border-ink/12 bg-bone px-5 py-5">
@@ -54,12 +54,12 @@ export function AccountMenu({
           onClick={onNavigate}
           className="group flex items-center gap-3 rounded-[3px]"
         >
-          <span
-            aria-hidden="true"
-            className="grid h-9 w-9 flex-none place-items-center rounded-full bg-brand font-mono text-[0.75rem] font-medium text-bone transition-transform duration-300 ease-editorial group-hover:scale-105"
-          >
-            {initial}
-          </span>
+          <UserAvatar
+            name={user.name}
+            src={user.avatarSrc}
+            className="h-9 w-9 transition-transform duration-300 ease-editorial group-hover:scale-105"
+            initialsClassName="text-[0.75rem]"
+          />
           <span className="min-w-0">
             <span className="block truncate text-[0.9375rem] font-medium leading-tight text-ink">
               {user.name}

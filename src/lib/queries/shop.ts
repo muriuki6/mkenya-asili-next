@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, like, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
 import { bracelets, designs, artisanProfiles, communities } from "@/db/schema";
+import { publishedCollectionTitles } from "@/lib/queries/collections";
 
 export type ShopSort = "newest" | "price_asc" | "price_desc" | "name_asc";
 
@@ -9,6 +10,7 @@ export type ShopFilters = {
   search?: string;
   community?: string; // slug
   collection?: string;
+  category?: string; // designs.category
   sort?: ShopSort;
   page?: number;
   pageSize?: number;
@@ -26,6 +28,7 @@ function buildWhere(f: ShopFilters, communityId?: string) {
 
   if (communityId) clauses.push(eq(bracelets.communityId, communityId));
   if (f.collection) clauses.push(eq(bracelets.collection, f.collection));
+  if (f.category) clauses.push(eq(designs.category, f.category));
 
   if (f.search?.trim()) {
     const term = `%${f.search.trim()}%`;
@@ -105,9 +108,7 @@ export async function getShopListing(filters: ShopFilters) {
   return { items, totalCount, totalPages, page };
 }
 
+/** Collection names offered by the shop filter: the published, managed ones. */
 export async function getAllCollections(): Promise<string[]> {
-  const rows = await db
-    .selectDistinct({ collection: bracelets.collection })
-    .from(bracelets);
-  return rows.map((r) => r.collection);
+  return publishedCollectionTitles();
 }

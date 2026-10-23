@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
@@ -148,11 +149,12 @@ export default function HeaderBar({
         className={clsx(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-[400ms] ease-editorial",
           HEADER_H,
+          !isHome && "sm:top-8",
           overlay
             ? "border-b border-transparent text-bone on-dark"
             : clsx(
                 "border-b border-ink/10 text-ink backdrop-blur-md",
-                "bg-bone/80 supports-[backdrop-filter]:bg-bone/70",
+                "bg-bone/95 supports-[backdrop-filter]:bg-bone/90",
                 scrolled && "shadow-[0_20px_44px_-38px_rgb(20_18_15/0.55)]"
               )
         )}
@@ -199,7 +201,7 @@ export default function HeaderBar({
                     />
 
                     {item.menu === "collection" && (
-                      <HeaderPanel id={panelId!} label="The Collection" open={isOpen}>
+                      <HeaderPanel flush={isHome} id={panelId!} label="The Collection" open={isOpen}>
                         {data ? (
                           <CollectionMenu
                             collections={data.collections}
@@ -215,7 +217,7 @@ export default function HeaderBar({
                     )}
 
                     {item.menu === "communities" && (
-                      <HeaderPanel id={panelId!} label="Communities" open={isOpen}>
+                      <HeaderPanel flush={isHome} id={panelId!} label="Communities" open={isOpen}>
                         {data ? (
                           <CommunitiesMenu communities={data.communities} onNavigate={hide} />
                         ) : (
@@ -227,7 +229,7 @@ export default function HeaderBar({
                     )}
 
                     {item.menu === "impact" && (
-                      <HeaderPanel id={panelId!} label="Impact" open={isOpen}>
+                      <HeaderPanel flush={isHome} id={panelId!} label="Impact" open={isOpen}>
                         {data ? (
                           <ImpactMenu impact={data.impact} open={isOpen} onNavigate={hide} />
                         ) : (
@@ -245,6 +247,12 @@ export default function HeaderBar({
 
           {/* The cluster. Beads, not buttons — see `beadControl`. */}
           <div className={clsx("flex items-center gap-1 lg:ml-2", !overlay && "shrink-0")}>
+            <Link href="/search" aria-label="Search the collection" className={clsx("rounded-full max-[400px]:hidden", isHome && "hidden", beadControl(dark))}>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m20 20-4.2-4.2" />
+              </svg>
+            </Link>
             <Link
               href="/cart"
               aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
@@ -291,6 +299,7 @@ export default function HeaderBar({
               >
                 <AccountTrigger
                   name={user.name}
+                  avatarSrc={user.avatarSrc}
                   active={open === "account"}
                   dark={dark}
                   onClick={() => (open === "account" ? hide() : show("account"))}
@@ -371,17 +380,17 @@ export default function HeaderBar({
  */
 function AccountTrigger({
   name,
+  avatarSrc,
   active,
   dark,
   onClick
 }: {
   name: string;
+  avatarSrc?: string | null;
   active: boolean;
   dark: boolean;
   onClick: () => void;
 }) {
-  const initial = name.trim().charAt(0).toUpperCase() || "·";
-
   return (
     <button
       type="button"
@@ -395,17 +404,15 @@ function AccountTrigger({
         dark ? "hover:bg-bone/12" : "hover:bg-ink/8"
       )}
     >
-      <span
-        aria-hidden="true"
+      <UserAvatar
+        name={name}
+        src={avatarSrc}
         className={clsx(
-          "grid h-7 w-7 flex-none place-items-center rounded-full font-mono text-[0.6875rem] font-medium leading-none",
-          "transition-transform duration-[600ms] ease-editorial",
-          active ? "scale-105" : "group-hover:scale-105",
-          dark ? "bg-brand text-ink" : "bg-brand text-bone"
+          "h-7 w-7 transition-transform duration-[600ms] ease-editorial",
+          active ? "scale-105" : "group-hover:scale-105"
         )}
-      >
-        {initial}
-      </span>
+        initialsClassName="text-[0.6875rem]"
+      />
 
       <span
         className={clsx(

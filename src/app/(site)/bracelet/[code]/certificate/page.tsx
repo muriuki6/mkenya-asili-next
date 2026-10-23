@@ -68,7 +68,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
 
             <dl className="relative mt-6 border-t border-ink/15">
               <Row k="Bracelet ID" v={bracelet.code} mono />
-              <Row k="Collection" v={bracelet.collection} />
+              <Row k="Collection" v={bracelet.collection || "The Collection"} />
               <Row k="Artisan" v={bracelet.artisan.name} />
               <Row k="Community" v={bracelet.community.name} />
               <Row k="County" v={`${bracelet.community.county}, Kenya`} />

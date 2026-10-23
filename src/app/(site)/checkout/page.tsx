@@ -9,6 +9,8 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { formatUSD, formatKes, usdToKes } from "@/lib/money";
+import { availableMethods } from "@/lib/payments/config";
+import { PaymentMethodFields } from "@/components/shop/PaymentMethodFields";
 
 export const metadata: Metadata = { title: "Checkout" };
 
@@ -22,6 +24,8 @@ export default async function CheckoutPage({
   if (items.length === 0) redirect("/cart");
 
   const total = items.reduce((sum, i) => sum + i.priceUSD, 0);
+  const methods = availableMethods();
+  const live = methods.mpesa || methods.card;
 
   return (
     <Container className="pb-24 pt-12 lg:pt-16">
@@ -76,31 +80,36 @@ export default async function CheckoutPage({
               </Field>
             </div>
 
-            <Field
-              label="Receipt currency"
-              htmlFor="currency"
-              hint="How your receipt is written. Prices are held in USD and converted for display."
-            >
-              <Select id="currency" name="currency" defaultValue="USD">
-                <option value="USD">USD</option>
-                <option value="KES">KES</option>
-              </Select>
-            </Field>
+            {!live && (
+              <Field
+                label="Receipt currency"
+                htmlFor="currency"
+                hint="How your receipt is written. Prices are held in USD and converted for display."
+              >
+                <Select id="currency" name="currency" defaultValue="USD">
+                  <option value="USD">USD</option>
+                  <option value="KES">KES</option>
+                </Select>
+              </Field>
+            )}
           </div>
 
-          {/* Stated plainly, because a checkout that takes money with no gateway
-              must never let you think a card was charged. */}
-          <div className="mt-10 max-w-prose">
-            <Alert tone="info" title="How payment is taken">
-              No card is charged at this step. Placing an order records it as paid and reserves your
-              piece straight away — M-Pesa and card settlement are completed with you directly, and
-              the ledger split is written the moment the order is placed.
-            </Alert>
-          </div>
+          {live ? (
+            <PaymentMethodFields mpesa={methods.mpesa} card={methods.card} />
+          ) : (
+            /* Stated plainly, because a checkout that takes money with no gateway
+               must never let you think a card was charged. */
+            <div className="mt-10 max-w-prose">
+              <Alert tone="info" title="How payment is taken">
+                No online payment is connected on this site yet, so no card or M-Pesa charge is made at this step. Placing an
+                order records it and reserves your piece straight away; payment is arranged with you directly.
+              </Alert>
+            </div>
+          )}
 
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             <Button type="submit" size="lg">
-              Place order &middot; {formatUSD(total)}
+              {live ? `Pay ${formatKes(usdToKes(total))}` : `Place order · ${formatUSD(total)}`}
             </Button>
             <p className="text-[0.8125rem] leading-relaxed text-stone">
               By placing the order you accept our terms of sale and the documented split shown in

@@ -10,6 +10,8 @@ import { Field, Select } from "@/components/ui/Field";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { formatUSD, formatKes, formatDate } from "@/lib/money";
 import { requirePermission } from "@/lib/admin/actor";
+import { paymentsForOrder } from "@/lib/payments/service";
+import { fromMinor } from "@/lib/payments/money";
 import { Swatch } from "@/components/ui/Swatch";
 
 export const metadata: Metadata = { title: "Admin · Order" };
@@ -26,13 +28,14 @@ export default async function AdminOrderDetailPage({
   searchParams
 }: {
   params: { id: string };
-  searchParams: { success?: string };
+  searchParams: { success?: string; error?: string };
 }) {
   await requirePermission("orders.view", "/admin/orders");
   const data = await getAdminOrderDetail(params.id);
   if (!data) notFound();
 
   const { order, items, ledger } = data;
+  const pays = await paymentsForOrder(order.id);
   const byBucket = { ARTISAN: 0, PLATFORM: 0, COMMUNITY: 0 } as Record<string, number>;
   for (const l of ledger) byBucket[l.bucket] = (byBucket[l.bucket] ?? 0) + l.amountUSD;
 
@@ -51,6 +54,11 @@ export default async function AdminOrderDetailPage({
         </Chip>
       </div>
 
+      {searchParams.error && (
+        <div className="mt-6 max-w-prose">
+          <Alert tone="error">{searchParams.error}</Alert>
+        </div>
+      )}
       {searchParams.success && (
         <div className="mt-6 max-w-prose">
           <Alert tone="success">Status updated.</Alert>
@@ -98,6 +106,20 @@ export default async function AdminOrderDetailPage({
               <Button type="submit">Update status</Button>
             </div>
           </form>
+
+          <h3 className="mt-10 font-mono text-label uppercase tracking-wider text-stone">Payments</h3>
+          {pays.length === 0 ? (
+            <p className="mt-4 text-sm text-stone">No online payment recorded for this order.</p>
+          ) : (
+            <ul className="mt-4 space-y-2 text-sm">
+              {pays.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/admin/payments/${p.id}`} className="text-brand underline underline-offset-4">{p.method === "MPESA" ? "M-Pesa" : "Card"} · {p.status}</Link>{" "}
+                  <span className="text-stone">{p.currency} {fromMinor(p.amountMinor).toLocaleString("en-KE")}</span>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <h3 className="mt-10 font-mono text-label uppercase tracking-wider text-stone">
             Ledger split

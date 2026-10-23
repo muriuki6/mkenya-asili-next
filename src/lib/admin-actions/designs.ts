@@ -83,7 +83,8 @@ export async function createDesignAction(formData: FormData) {
   });
 
   revalidatePath("/admin/designs");
-  redirect("/admin/designs");
+  // Straight to the photographs: a design with none is shown as its drawn colourway.
+  redirect(`/admin/designs/${created.id}/edit?created=1#photographs`);
 }
 
 export async function updateDesignAction(formData: FormData) {

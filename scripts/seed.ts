@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { createClient } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
 import bcrypt from "bcryptjs";
 import fs from "fs";
 import path from "path";
@@ -8,9 +8,10 @@ import * as schema from "../src/db/schema";
 import { splitAmount } from "../src/lib/money";
 import photos from "../src/data/photos.json";
 
-const dbPath = (process.env.DATABASE_URL ?? "file:./dev.db").replace(/^file:/, "");
-const sqlite = new Database(path.resolve(process.cwd(), dbPath));
-sqlite.pragma("foreign_keys = ON");
+const dbUrl = process.env.DATABASE_URL ?? "file:./dev.db";
+const isFile = dbUrl.startsWith("file:");
+const dbPath = dbUrl.replace(/^file:/, "");
+const sqlite = createClient({ url: dbUrl, authToken: process.env.DATABASE_AUTH_TOKEN || undefined });
 const db = drizzle(sqlite, { schema });
 
 const uid = () => crypto.randomUUID();
@@ -42,12 +43,13 @@ async function main() {
     "sessions",
     "circle_memberships"
   ];
-  const existing = coreTables
-    .map((t) => ({
-      t,
-      c: (sqlite.prepare(`SELECT COUNT(*) c FROM ${t}`).get() as { c: number }).c
-    }))
-    .filter((r) => r.c > 0);
+  if (isFile) await sqlite.execute("PRAGMA foreign_keys = ON");
+  const counted: { t: string; c: number }[] = [];
+  for (const t of coreTables) {
+    const r = await sqlite.execute(`SELECT COUNT(*) AS c FROM ${t}`);
+    counted.push({ t, c: Number(r.rows[0]?.c ?? 0) });
+  }
+  const existing = counted.filter((r) => r.c > 0);
   const forced = process.argv.includes("--force") || process.env.SEED_FORCE === "1";
 
   if (existing.length > 0 && !forced) {
@@ -61,7 +63,7 @@ async function main() {
     process.exit(1);
   }
 
-  if (existing.length > 0) {
+  if (existing.length > 0 && isFile) {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     for (const name of [dbPath, `${dbPath}-wal`, `${dbPath}-shm`]) {
       try {
@@ -121,7 +123,7 @@ async function main() {
     "users"
   ];
   for (const table of tablesInDeleteOrder) {
-    sqlite.prepare(`DELETE FROM ${table}`).run();
+    await sqlite.execute(`DELETE FROM ${table}`);
   }
 
   // ---------------------------------------------------------------------

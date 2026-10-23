@@ -50,6 +50,27 @@
       "when": 1791013527384,
       "tag": "0006_same_wolfsbane",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1791125066012,
+      "tag": "0007_brainy_the_renegades",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1791143423008,
+      "tag": "0008_glamorous_glorian",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1792142555695,
+      "tag": "0009_sharp_valkyrie",
+      "breakpoints": true
     }
   ]
 }

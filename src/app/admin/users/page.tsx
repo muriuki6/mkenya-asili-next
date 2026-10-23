@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listUsers } from "@/lib/queries/admin";
 import { Chip } from "@/components/ui/SectionHeader";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDate } from "@/lib/money";
@@ -79,20 +80,20 @@ export default async function AdminUsersPage({
           />
         </div>
       ) : (
-        <ul className="mt-10 border-t border-ink/15">
+        <ul className="mt-8 space-y-3">
           {rows.map((u) => (
-            <li
-              key={u.id}
-              className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b border-ink/15 py-5"
-            >
-              <div className="min-w-0">
-                <Link
-                  href={`/admin/users/${u.id}`}
-                  className="text-[0.9375rem] text-ink underline-offset-4 hover:underline"
-                >
-                  {u.name}
-                </Link>
-                <p className="mt-0.5 text-[0.8125rem] text-stone">{u.email}</p>
+            <li key={u.id} className="admin-row">
+              <div className="flex min-w-0 items-center gap-3.5">
+                <UserAvatar name={u.name} src={u.avatarSrc} initialsOf={2} className="h-11 w-11" initialsClassName="text-[0.75rem]" />
+                <div className="min-w-0">
+                  <Link
+                    href={`/admin/users/${u.id}`}
+                    className="block truncate text-[0.9375rem] font-medium text-ink underline-offset-4 hover:underline"
+                  >
+                    {u.name}
+                  </Link>
+                  <p className="mt-0.5 truncate text-[0.8125rem] text-stone">{u.email}</p>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">

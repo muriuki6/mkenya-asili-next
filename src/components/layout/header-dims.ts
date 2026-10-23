@@ -9,7 +9,7 @@
 export const HEADER_H = "h-[64px] lg:h-[76px]";
 
 /** Where a panel dropped from the header has to begin. */
-export const HEADER_BOTTOM = "top-[64px] lg:top-[76px]";
+export const HEADER_BOTTOM = "top-[64px] sm:top-[96px] lg:top-[108px]";
 
 /** The space the document reserves for the fixed bar. */
-export const HEADER_INSET = "pt-[64px] lg:pt-[76px]";
+export const HEADER_INSET = "pt-[64px] sm:pt-[96px] lg:pt-[108px]";

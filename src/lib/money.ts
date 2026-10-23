@@ -20,6 +20,21 @@ export function formatKes(amount: number): string {
   }).format(amount).replace(/^/, "Ksh ");
 }
 
+/**
+ * What an order is stored as. `orders.total_amount` and `order_items.unit_price`
+ * are always in the order's own `currency`, because every screen formats them
+ * by that label. Catalogue prices are USD, so a KES receipt must be converted
+ * before it is written; the impact ledger stays in USD regardless.
+ */
+export function receiptAmount(usd: number, currency: "USD" | "KES"): number {
+  return currency === "KES" ? usdToKes(usd) : usd;
+}
+
+/** An order amount back in USD, for revenue totals that mix both currencies. */
+export function receiptToUsd(amount: number, currency: "USD" | "KES"): number {
+  return currency === "KES" ? Math.round((amount / USD_TO_KES_RATE) * 100) / 100 : amount;
+}
+
 export function availablePieceLabel(stock: number): string {
   if (stock <= 0) return "Sold out";
   return stock === 1 ? "One piece available" : `${stock} pieces available`;

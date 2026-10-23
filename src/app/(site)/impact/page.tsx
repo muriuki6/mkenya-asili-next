@@ -3,6 +3,7 @@ import { getImpactSummary, getInitiativesWithCommunity, getArtisanEarnings } fro
 import { Chip } from "@/components/ui/SectionHeader";
 import { Container, Section } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Photo } from "@/components/media/Photo";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CtaLink } from "@/components/ui/Button";
@@ -50,39 +51,64 @@ export default async function ImpactPage() {
   return (
     <>
       <PageHeader
-        eyebrow="The live ledger"
-        title="Where every shilling lands."
-        lede="Every figure on this page is computed live from the orders placed on this platform. Nothing here is written by hand, and nothing here is an estimate of what we hope to do."
-        tone="dark"
-        meta={
-          <>
-            {summary.braceletsSold} sold &middot; {summary.artisansSupported} makers &middot;{" "}
-            {summary.communitiesSupported} communities
-          </>
-        }
-      />
+        eyebrow="The impact"
+        title="From a community to a customer, and back to the community."
+        lede="Every purchase creates a ripple of change: supporting artisans, strengthening communities and preserving culture. Every figure on this page is computed live from the orders placed on this platform. Nothing is written by hand or estimated."
+        photo={<Photo name="hero-sunset-woman" ratio="panorama" priority sizes="(min-width: 1024px) 68vw, 100vw" className="!h-full !aspect-auto" imgClassName="object-cover object-right" />}
+      >
+        <dl className="paper-card mt-12 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-6 p-6 sm:grid-cols-4">
+          {[
+            { v: summary.communitiesSupported, l: "Communities supported" },
+            { v: summary.artisansSupported, l: "Artisans paid" },
+            { v: formatUSD(summary.grandTotal), l: "Total distributed" },
+            { v: summary.braceletsSold, l: "Pieces sold" }
+          ].map((s) => (
+            <div key={s.l}>
+              <dd className="font-display text-[clamp(1.6rem,1.2rem+1.4vw,2.4rem)] leading-none tabular-nums text-ink">{s.v}</dd>
+              <dt className="mt-2 font-mono text-label uppercase tracking-wider text-stone">{s.l}</dt>
+            </div>
+          ))}
+        </dl>
+      </PageHeader>
 
-      {/* ── Headline totals ── */}
-      <div className="border-b border-ink/15 bg-bone-dim">
-        <Container className="py-12">
-          <dl className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { v: formatUSD(summary.grandTotal), l: "Total distributed", hint: "Across every completed order" },
-              { v: summary.artisansSupported, l: "Artisans paid", hint: "Distinct makers with a sold piece" },
-              { v: summary.communitiesSupported, l: "Communities reached", hint: "With at least one sale" },
-              { v: summary.braceletsSold, l: "Pieces sold", hint: "Sold or activated" }
-            ].map((s) => (
-              <div key={s.l}>
-                <dd className="font-display text-[clamp(1.9rem,1.4rem+1.6vw,2.6rem)] leading-none tabular-nums text-ink">
-                  {s.v}
-                </dd>
-                <dt className="mt-3 font-mono text-label uppercase tracking-wider text-brand">{s.l}</dt>
-                <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-stone">{s.hint}</p>
-              </div>
-            ))}
-          </dl>
-        </Container>
-      </div>
+      {/* ── Recent impact activity: the community initiatives, newest first ── */}
+      {initiatives.length > 0 && (
+        <Section space="tight">
+          <Container>
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className="font-display text-title-sm text-ink">Recent impact activity</h2>
+              <a href="#initiatives" className="text-[0.85rem] font-semibold text-brand hover:text-brand-deep">View full ledger →</a>
+            </div>
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full min-w-[40rem] text-left">
+                <thead>
+                  <tr className="border-b border-ink/12">
+                    {["Date", "Community", "Activity", "Amount"].map((h) => (
+                      <th key={h} scope="col" className="pb-3 pr-4 font-mono text-label font-normal uppercase tracking-wider text-stone">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...initiatives]
+                    .sort((a, b) => +new Date(b.targetDate) - +new Date(a.targetDate))
+                    .slice(0, 6)
+                    .map((i) => (
+                      <tr key={i.id} className="border-b border-ink/10">
+                        <td className="whitespace-nowrap py-4 pr-4 text-[0.9rem] text-ink">
+                          <span aria-hidden="true" className="mr-3 inline-block h-2.5 w-2.5 rounded-full bg-brand align-middle" />
+                          {formatDate(i.targetDate)}
+                        </td>
+                        <td className="py-4 pr-4 text-[0.9rem] text-ink">{i.communityName}</td>
+                        <td className="py-4 pr-4 text-[0.9rem] text-ink/80">{i.title}</td>
+                        <td className="py-4 text-[0.9rem] font-medium tabular-nums text-ink">{formatUSD(i.amountUSD)}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </Container>
+        </Section>
+      )}
 
       {/* ── The split ── */}
       <Section>
@@ -154,7 +180,7 @@ export default async function ImpactPage() {
       </Section>
 
       {/* ── Community initiatives ── */}
-      <Section tone="ink">
+      <Section tone="ink" id="initiatives">
         <Container>
           <SectionHeader
             tone="dark"

@@ -4,14 +4,19 @@ import clsx from "clsx";
 import { createContext, useContext } from "react";
 
 const control =
-  "w-full min-h-[46px] rounded-[3px] border border-ink/20 bg-bone px-3.5 py-2 text-[0.9375rem] text-ink " +
+  "w-full min-h-[46px] rounded-[10px] border border-ink/20 bg-white px-3.5 py-2 text-[0.9375rem] text-ink " +
   "placeholder:text-stone transition-colors duration-150 hover:border-ink/35 " +
-  "focus:border-brand focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand " +
+  "focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 focus-visible:outline-none " +
   "disabled:cursor-not-allowed disabled:bg-bone-dim disabled:text-stone";
 
 /** Lets <Field> wire hint/error ids to whatever control it wraps, without every
  *  call site having to thread them through by hand. */
 const DescribedBy = createContext<string | undefined>(undefined);
+
+/** For custom controls that live inside a <Field> and need its hint/error ids. */
+export function useFieldDescribedBy() {
+  return useContext(DescribedBy);
+}
 
 function useDescribedBy(explicit?: string) {
   const fromField = useContext(DescribedBy);

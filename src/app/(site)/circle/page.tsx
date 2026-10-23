@@ -5,6 +5,7 @@ import { joinCircleAction } from "@/lib/auth-actions";
 import { Chip } from "@/components/ui/SectionHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Container, Section } from "@/components/ui/Container";
+import { Photo } from "@/components/media/Photo";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Button, LinkButton, CtaLink } from "@/components/ui/Button";
@@ -53,6 +54,7 @@ export default async function CirclePage() {
         title="The people who carry Kenyan culture."
         lede="Membership is voluntary and costs nothing. Points are earned by activating a bracelet, by sharing a passport, and by bringing someone new — and they are recorded against your account, not a mailing list."
         tone="dark"
+        backdrop={<Photo name="hero-sunset-woman" ratio="panorama" priority sizes="100vw" className="!h-full !aspect-auto" imgClassName="object-cover object-right" />}
         actions={
           !user ? (
             <>

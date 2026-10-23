@@ -1,12 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
 import Link from "next/link";
-import {
-  motion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { motion } from "framer-motion";
 import { Container, Section } from "@/components/ui/Container";
 import { formatUSD } from "@/lib/money";
 import { beadHex, isBeadColor } from "@/lib/bead-colors";
@@ -95,56 +90,76 @@ function Swatches({ colors }: { colors: string[] }) {
   );
 }
 
-/** A beat, revealed as it comes into the reading position. */
-function BeatBlock({ beat, n, onActive }: { beat: Beat; n: number; onActive: () => void }) {
+/** Documentary photographs for each card (supplied by the site owner). */
+const CARD_PHOTOS: Record<string, { src: string; alt: string; position?: string }> = {
+  maker: { src: "/img/record-maker.webp", alt: "A woman in beaded jewellery threading beads onto a piece of beadwork.", position: "72% 35%" },
+  craft: { src: "/img/record-pattern.webp", alt: "A beaded bracelet in red, blue, white and yellow on a wooden surface, with acacia trees behind.", position: "50% 55%" },
+  community: { src: "/img/record-leather.webp", alt: "A hand-finished red leather bag with beaded motifs on a workshop bench.", position: "50% 50%" },
+  story: { src: "/img/record-people.webp", alt: "Three people in red and blue shukas looking towards Mount Kilimanjaro.", position: "50% 45%" },
+  impact: { src: "", alt: "" }
+};
+
+function BeatCard({ beat, index }: { beat: Beat; index: number }) {
+  const photo = CARD_PHOTOS[beat.key];
+  const hasPhoto = Boolean(photo?.src);
   return (
-    <div className="scroll-mt-28 border-t border-ink/12 py-10 sm:py-12" id={`story-${beat.key}`}>
-      <motion.div
-        initial={{ opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        onViewportEnter={onActive}
-        transition={{ duration: 0.6, ease: EASE }}
-        className="relative pl-14 sm:pl-[4.5rem]"
-      >
-        <span className="absolute left-0 top-0 grid h-9 w-9 place-items-center rounded-full border border-brand-deep/40 bg-bone font-mono text-label tabular-nums text-brand-deep">
-          {String(n).padStart(2, "0")}
-        </span>
+    <motion.article
+      id={`story-${beat.key}`}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.6, ease: EASE, delay: (index % 2) * 0.08 }}
+      className={`paper-card scroll-mt-28 overflow-hidden ${hasPhoto ? "grid sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : "p-6 sm:p-8"}`}
+    >
+      {hasPhoto && (
+        <div className="relative min-h-[15rem] overflow-hidden bg-bone-deep sm:min-h-full">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photo!.src}
+            alt={photo!.alt}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-editorial hover:scale-[1.04]"
+            style={{ objectPosition: photo!.position }}
+          />
+        </div>
+      )}
+      <div className={hasPhoto ? "p-6 sm:p-7" : ""}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="font-mono text-label uppercase tracking-[0.16em] text-brand">{beat.label}</p>
-          <span aria-hidden="true" className="h-px w-8 bg-brand/60" />
+          <span aria-hidden="true" className="h-px w-6 bg-brand/50" />
           <p className="font-mono text-label uppercase tracking-wider text-stone">The bracelet record</p>
         </div>
-        <h3 className="mt-3 max-w-2xl font-display text-[clamp(1.65rem,1.35rem+1vw,2.35rem)] leading-[1.08] text-balance text-ink">
+        <h3 className="mt-3 font-display text-[clamp(1.4rem,1.15rem+0.8vw,1.95rem)] leading-[1.1] text-balance text-ink">
           {beat.title}
         </h3>
-        <p className="mt-4 max-w-2xl text-[1rem] leading-relaxed text-stone sm:text-[1.05rem]">{beat.body}</p>
+        <p className="mt-3 text-[0.9375rem] leading-relaxed text-stone">{beat.body}</p>
 
         {beat.swatches ? <Swatches colors={beat.swatches} /> : null}
 
         {beat.note ? (
-          <blockquote className="mt-6 max-w-2xl border-l-2 border-brand-deep/60 bg-bone-dim/60 px-5 py-4 font-display text-[1.12rem] leading-relaxed text-ink sm:px-6 sm:py-5 sm:text-[1.25rem]">
+          <blockquote className="mt-5 border-l-2 border-brand-deep/60 bg-bone-dim/60 px-4 py-3 font-display text-[1.02rem] leading-relaxed text-ink">
             {beat.note}
           </blockquote>
         ) : null}
 
         {beat.stats && (
-          <dl className={`mt-6 grid max-w-2xl grid-cols-2 gap-x-5 gap-y-5 border-y border-ink/10 py-5 ${beat.stats.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+          <dl className={`mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/10 pt-4 ${beat.stats.length === 3 ? "sm:grid-cols-3" : ""}`}>
             {beat.stats.map((stat) => (
               <div key={stat.label}>
                 <dt className="font-mono text-label uppercase tracking-wider text-stone">{stat.label}</dt>
-                <dd className="mt-1.5 font-display text-[1.55rem] leading-tight tabular-nums text-ink">{stat.value}</dd>
+                <dd className="mt-1 font-display text-[1.3rem] leading-tight tabular-nums text-ink">{stat.value}</dd>
               </div>
             ))}
           </dl>
         )}
 
         {beat.rows.length > 0 && (
-          <dl className="mt-6 grid max-w-2xl gap-x-6 sm:grid-cols-2">
+          <dl className="mt-4 grid gap-x-5 sm:grid-cols-2">
             {beat.rows.map((row) => (
-              <div key={row.k} className="border-t border-ink/10 py-3">
+              <div key={row.k} className="border-t border-ink/10 py-2.5">
                 <dt className="font-mono text-label uppercase tracking-wider text-stone">{row.k}</dt>
-                <dd className={`mt-1.5 text-[0.9375rem] leading-relaxed text-ink ${row.mono === false ? "" : "font-mono tabular-nums"}`}>
+                <dd className={`mt-1 text-[0.875rem] leading-relaxed text-ink ${row.mono === false ? "" : "font-mono tabular-nums"}`}>
                   {row.v}
                 </dd>
               </div>
@@ -155,30 +170,26 @@ function BeatBlock({ beat, n, onActive }: { beat: Beat; n: number; onActive: () 
         {beat.link && (
           <Link
             href={beat.link.href}
-            className="mt-6 inline-flex min-h-11 items-center gap-3 border-b border-brand/30 pr-1 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:border-brand hover:text-ink"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 border-b border-brand/30 pr-1 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:border-brand hover:text-ink"
           >
             {beat.link.label}
             <span aria-hidden="true">↗</span>
           </Link>
         )}
-      </motion.div>
-    </div>
+      </div>
+    </motion.article>
   );
 }
 
 /**
- * One bracelet's story, told end to end as the reader scrolls.
+ * One bracelet's story, told end to end as a grid of record cards.
  *
- * A sticky column of documentary photographs cross-fades between beats on the
- * left; the beats themselves run down the right. Every line is a record from
- * this piece's own passport — the artisan's profile, the design's documented
- * meaning, the community, the story unlocks and the sale ledger. Nothing here
- * is written for effect, and if a record is missing its beat says so instead
- * of filling the gap.
- *
- * On narrow screens the sticky column is dropped and the beats read as an
- * ordinary vertical section; the photographs become a single static plate
- * above them.
+ * Every line is a record from this piece's own passport: the artisan's profile,
+ * the design's documented meaning, the community, the story unlocks and the
+ * sale ledger. If a record is missing its card says so instead of filling the
+ * gap. The photographs are documentary, supplied by the site owner, and carry
+ * neutral descriptions: they illustrate the craft and place, they are not
+ * presented as portraits of the named artisan.
  */
 export default function StoryScroll(props: StoryScrollProps) {
   const {
@@ -195,18 +206,8 @@ export default function StoryScroll(props: StoryScrollProps) {
     community,
     storyCount,
     journeyCount,
-    ledger,
-    photos
+    ledger
   } = props;
-
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 78%", "end 62%"]
-  });
-  const [active, setActive] = useState(0);
-
-  const railFill = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
   const beats: Beat[] = [
     {
@@ -300,20 +301,12 @@ export default function StoryScroll(props: StoryScrollProps) {
       link: { href: "/impact", label: "See the whole ledger" }
     }
   ];
-  const renderBeat = (index: number) => (
-    <BeatBlock
-      key={beats[index].key}
-      beat={beats[index]}
-      n={index + 1}
-      onActive={() => setActive(index)}
-    />
-  );
 
   return (
     <Section id="story" labelledBy="story-title" className="overflow-hidden">
       <Container>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24">
-          <div className="lg:col-span-2">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
             <p className="eyebrow flex items-center gap-3">
               <span aria-hidden="true" className="h-px w-8 bg-brand/40" />
               One piece, end to end
@@ -328,67 +321,32 @@ export default function StoryScroll(props: StoryScrollProps) {
           </div>
         </div>
 
-        <div ref={ref} className="mt-10 lg:mt-0">
-          <div className="grid items-center gap-8 border-b border-ink/12 pb-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:pb-12 xl:gap-20">
-            {photos[0] && (
-              <figure className="relative aspect-[16/11] overflow-hidden bg-bone-deep lg:aspect-[4/5]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photos[0].src}
-                  alt={photos[0].alt}
-                  width={photos[0].width}
-                  height={photos[0].height}
-                  loading="eager"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-                <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-ink/75 to-transparent p-4 pt-12 text-[0.6875rem] leading-snug text-bone/80">
-                  <span>{photos[0].place}</span>
-                  {photos[0].author && <span className="text-right text-bone/60">{photos[0].author}</span>}
-                </figcaption>
-              </figure>
-            )}
-            <div>
-              {renderBeat(0)}
-              <div className="mt-5 flex items-center gap-4 px-14 sm:px-[4.5rem]">
-                <div aria-hidden="true" className="relative h-px flex-1 bg-ink/12">
-                  <motion.div style={{ width: railFill }} className="absolute inset-y-0 left-0 bg-brand" />
-                </div>
-                <p className="shrink-0 font-mono text-label uppercase tracking-wider text-brand">
-                  {String(active + 1).padStart(2, "0")} / {String(beats.length).padStart(2, "0")}
-                  <span className="sr-only"> — {beats[active]?.label}</span>
-                </p>
-              </div>
-            </div>
-          </div>
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          {beats.slice(0, 4).map((beat, i) => (
+            <BeatCard key={beat.key} beat={beat} index={i} />
+          ))}
+        </div>
+        <div className="mt-6">
+          <BeatCard beat={beats[4]} index={0} />
+        </div>
 
-          <div className="grid gap-x-12 lg:grid-cols-2 xl:gap-x-20">
-            {renderBeat(1)}
-            {renderBeat(2)}
-          </div>
-          <div className="grid gap-x-12 lg:grid-cols-2 xl:gap-x-20">
-            {renderBeat(3)}
-            {renderBeat(4)}
-          </div>
-
-          <div className="border-t border-ink/12 py-12 sm:py-14">
-            <p className="max-w-lg text-lead text-ink">
-              The maker, pattern, place, passport and ledger stay connected to every piece.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-5">
-              <Link
-                href="/shop"
-                className="inline-flex min-h-[48px] items-center gap-3 rounded-[3px] bg-ink px-6 text-[0.9375rem] font-medium text-bone transition-colors hover:bg-ink-soft"
-              >
-                Browse the collection
-                <svg width="16" height="9" viewBox="0 0 18 10" fill="none" aria-hidden="true">
-                  <path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" strokeWidth="1.4" />
-                </svg>
-              </Link>
-              <Link href="/impact" className="link-quiet text-[0.9375rem]">
-                Read the impact ledger
-              </Link>
-            </div>
+        <div className="py-12 sm:py-14">
+          <p className="max-w-lg text-lead text-ink">
+            The maker, pattern, place, passport and ledger stay connected to every piece.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-5">
+            <Link
+              href="/shop"
+              className="inline-flex min-h-[48px] items-center gap-3 rounded-[3px] bg-ink px-6 text-[0.9375rem] font-medium text-bone transition-colors hover:bg-ink-soft"
+            >
+              Browse the collection
+              <svg width="16" height="9" viewBox="0 0 18 10" fill="none" aria-hidden="true">
+                <path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+            </Link>
+            <Link href="/impact" className="link-quiet text-[0.9375rem]">
+              Read the impact ledger
+            </Link>
           </div>
         </div>
       </Container>

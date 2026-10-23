@@ -1,3 +1,4 @@
+import { assignableNames } from "@/lib/queries/collections";
 import type { Metadata } from "next";
 import { createBraceletAction } from "@/lib/admin-actions/bracelets";
 import { getDesignOptions, getArtisanOptions, getCommunityOptions } from "@/lib/queries/admin";
@@ -16,7 +17,7 @@ export default async function NewBraceletPage({ searchParams }: { searchParams: 
   return (
     <div>
       <h1 className="text-2xl font-bold">New bracelet</h1>
-      <BraceletForm action={createBraceletAction} designs={designs} artisans={artisans} communities={communities} error={searchParams.error} />
+      <BraceletForm collections={await assignableNames("collection")} action={createBraceletAction} designs={designs} artisans={artisans} communities={communities} error={searchParams.error} />
     </div>
   );
 }

@@ -33,7 +33,7 @@ export default function ImpactInitiativeForm({
     : "";
 
   return (
-    <form action={action} className="mt-8 max-w-2xl space-y-6">
+    <form action={action} className="admin-form mt-8 space-y-6">
       {error && <Alert tone="error">{error}</Alert>}
       {initiative?.id && <input type="hidden" name="id" value={initiative.id} />}
 

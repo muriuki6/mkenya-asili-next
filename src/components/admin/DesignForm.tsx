@@ -20,16 +20,19 @@ export default function DesignForm({
   design,
   communities,
   artisans,
+  categories,
   error
 }: {
   action: (formData: FormData) => void;
   design?: Design;
   communities: { id: string; name: string }[];
   artisans: { id: string; name: string }[];
+  /** Managed category names. When given, category is chosen rather than typed. */
+  categories?: string[];
   error?: string;
 }) {
   return (
-    <form action={action} className="mt-6 max-w-xl space-y-5">
+    <form action={action} className="admin-form mt-6 space-y-5">
       {error && <Alert tone="error">{error}</Alert>}
       {design?.id && <input type="hidden" name="id" value={design.id} />}
       <Field label="Name" htmlFor="name">
@@ -50,7 +53,14 @@ export default function DesignForm({
         </Field>
       </div>
       <Field label="Category" htmlFor="category">
-        <TextInput id="category" name="category" required defaultValue={design?.category ?? "Bracelets"} />
+        {categories && categories.length > 0 ? (
+          <Select id="category" name="category" required defaultValue={design?.category ?? categories[0]}>
+            {design?.category && !categories.includes(design.category) && <option value={design.category}>{design.category}</option>}
+            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+          </Select>
+        ) : (
+          <TextInput id="category" name="category" required defaultValue={design?.category ?? "Bracelets"} />
+        )}
       </Field>
       <Field label="Bead colours" htmlFor="colors" hint="Comma-separated: red, white, green, gold, blue, black">
         <TextInput id="colors" name="colors" required defaultValue={design?.colors} placeholder="red,white,green,gold" />

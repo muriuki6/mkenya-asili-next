@@ -1,51 +1,58 @@
-// Central database client. Keep driver initialization lazy: opening the local
-// WAL database can fail on Vercel's read-only function filesystem before a
-// page has a chance to isolate an optional database-backed section.
+// Central database client (libSQL / SQLite protocol).
+//
+//   Local development:  DATABASE_URL=file:./dev.db        (a file on disk)
+//   Production/Vercel:  DATABASE_URL=libsql://<db>.turso.io  + DATABASE_AUTH_TOKEN=<token>
+//
+// Vercel's filesystem is read-only/ephemeral, so a local file cannot be the
+// production database. The client is created lazily so a missing/bad
+// configuration fails at first query, not at import time.
 import "server-only";
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { createClient, type Client } from "@libsql/client";
+import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "./schema";
-import path from "path";
 
-type SqliteDatabase = import("better-sqlite3").Database;
-type DrizzleDatabase = ReturnType<typeof drizzle<typeof schema>>;
+type DrizzleDatabase = LibSQLDatabase<typeof schema>;
 
 declare global {
   // eslint-disable-next-line no-var
-  var __maSqlite: SqliteDatabase | undefined;
+  var __maLibsql: Client | undefined;
   // eslint-disable-next-line no-var
   var __maDrizzle: DrizzleDatabase | undefined;
 }
 
-const dbPath =
-  process.env.DATABASE_URL?.replace(/^file:/, "") ??
-  path.join(process.cwd(), "dev.db");
+export function databaseUrl(): string {
+  const url = process.env.DATABASE_URL;
+  if (url) return url;
+  if (process.env.VERCEL === "1") {
+    throw new Error(
+      "DATABASE_URL is not set. On Vercel set DATABASE_URL to your Turso URL (libsql://…) and DATABASE_AUTH_TOKEN."
+    );
+  }
+  return "file:./dev.db";
+}
+
+/** True when the database is a local file (backups/file tools apply). */
+export function isLocalFileDb(): boolean {
+  return databaseUrl().startsWith("file:");
+}
 
 function getDatabase(): DrizzleDatabase {
   if (global.__maDrizzle) return global.__maDrizzle;
-
-  if (process.env.VERCEL === "1") {
+  const url = databaseUrl();
+  if (process.env.VERCEL === "1" && url.startsWith("file:")) {
     throw new Error(
-      "Database access is not configured for Vercel: this app uses a local better-sqlite3 file, which is not a durable writable database in Vercel Functions. Migrate the Drizzle schema to a hosted database and configure its connection before enabling database-backed routes."
+      "DATABASE_URL points at a local file, which Vercel cannot persist. Use a hosted libSQL/Turso URL (libsql://…)."
     );
   }
-
-  const sqlite = global.__maSqlite ?? new Database(dbPath);
-
-  // WAL needs writable sidecar files. Vercel's deployment bundle is read-only,
-  // so don't try to change the bundled snapshot's journal mode at startup.
-  if (process.env.VERCEL !== "1") sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("foreign_keys = ON");
-
-  global.__maSqlite = sqlite;
-  global.__maDrizzle = drizzle(sqlite, { schema });
+  const client =
+    global.__maLibsql ?? createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN || undefined });
+  global.__maLibsql = client;
+  global.__maDrizzle = drizzle(client, { schema });
   return global.__maDrizzle;
 }
 
 export type DB = DrizzleDatabase;
 
-// Accessing `db` does not open SQLite; the first query initializes it. That
-// lets pages catch a database failure at the boundary of optional live data.
 export const db = new Proxy({} as DB, {
   get(_target, property) {
     const client = getDatabase();

@@ -1,4 +1,5 @@
-import { usdToKes } from "@/lib/money";
+import { avatarSrc } from "@/lib/avatar";
+import { usdToKes, USD_TO_KES_RATE } from "@/lib/money";
 import "server-only";
 import { and, eq, like, or, desc, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -31,7 +32,7 @@ export async function getAdminDashboardStats() {
     await Promise.all([
       db.select({ userCount: sql<number>`count(*)` }).from(users),
       db.select({ orderCount: sql<number>`count(*)` }).from(orders),
-      db.select({ revenueUSD: sql<number>`coalesce(sum(${orders.totalAmount}), 0)` }).from(orders).where(and(eq(orders.currency, "USD"), inArray(orders.status, ["PAID", "FULFILLED"]))),
+      db.select({ revenueUSD: sql<number>`coalesce(sum(case when ${orders.currency} = 'KES' then ${orders.totalAmount} / ${USD_TO_KES_RATE} else ${orders.totalAmount} end), 0)` }).from(orders).where(inArray(orders.status, ["PAID", "FULFILLED"])),
 
       db
         .select({ inStock: sql<number>`count(*)` })
@@ -121,8 +122,17 @@ export async function getAdminDashboardStats() {
 // Communities
 // ---------------------------------------------------------------------
 
-export async function listCommunities(search: string | undefined, page: number) {
-  const where = search ? like(communities.name, `%${search}%`) : undefined;
+export async function listCommunities(
+  search: string | undefined,
+  page: number,
+  filters: { county?: string; status?: "ACTIVE" | "FUTURE" } = {}
+) {
+  const clauses = [
+    search ? like(communities.name, `%${search}%`) : undefined,
+    filters.county ? eq(communities.county, filters.county) : undefined,
+    filters.status ? eq(communities.status, filters.status) : undefined
+  ].filter((c): c is NonNullable<typeof c> => !!c);
+  const where = clauses.length ? and(...clauses) : undefined;
   const rows = await db
     .select({
       id: communities.id,
@@ -148,7 +158,12 @@ export async function listCommunities(search: string | undefined, page: number) 
     .select({ count: sql<number>`count(*)` })
     .from(communities)
     .where(where);
-  return { rows, ...paginate(page, Number(count)) };
+  return { rows, total: Number(count), ...paginate(page, Number(count)) };
+}
+
+export async function listCommunityCounties() {
+  const rows = await db.selectDistinct({ county: communities.county }).from(communities).orderBy(communities.county);
+  return rows.map((r) => r.county).filter(Boolean);
 }
 
 export async function getCommunity(id: string) {
@@ -300,7 +315,14 @@ export async function isSlugTaken(
 // Orders
 // ---------------------------------------------------------------------
 
-export async function listOrders(page: number) {
+export async function getOrderStatusCounts() {
+  const rows = await db.select({ status: orders.status, n: sql<number>`count(*)` }).from(orders).groupBy(orders.status);
+  const c = { PENDING: 0, PAID: 0, FULFILLED: 0, CANCELLED: 0, total: 0 };
+  for (const r of rows) { c[r.status as keyof typeof c] = Number(r.n); c.total += Number(r.n); }
+  return c;
+}
+
+export async function listOrders(page: number, status?: "PENDING" | "PAID" | "FULFILLED" | "CANCELLED") {
   const rows = await db
     .select({
       id: orders.id,
@@ -313,6 +335,7 @@ export async function listOrders(page: number) {
     })
     .from(orders)
     .innerJoin(users, eq(orders.userId, users.id))
+    .where(status ? eq(orders.status, status) : undefined)
     .orderBy(desc(orders.createdAt))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
@@ -325,7 +348,7 @@ export async function listOrders(page: number) {
     .orderBy(desc(orderItems.createdAt)) : [];
   const visualByOrder = new Map<string, { designName: string; colors: string }>();
   for (const item of visualRows) if (!visualByOrder.has(item.orderId)) visualByOrder.set(item.orderId, item);
-  const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(orders);
+  const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(orders).where(status ? eq(orders.status, status) : undefined);
   return { rows: rows.map((order) => ({ ...order, productVisual: visualByOrder.get(order.id) ?? null })), ...paginate(page, Number(count)) };
 }
 
@@ -420,7 +443,9 @@ export async function listUsers(search: string | undefined, page: number) {
       status: users.status,
       isVerified: users.isVerified,
       disabledAt: users.disabledAt,
-      createdAt: users.createdAt
+      createdAt: users.createdAt,
+      hasAvatar: sql<number>`${users.avatarUrl} is not null`,
+      updatedAt: users.updatedAt
     })
     .from(users)
     .where(where)
@@ -428,7 +453,13 @@ export async function listUsers(search: string | undefined, page: number) {
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
   const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(users).where(where);
-  return { rows, ...paginate(page, Number(count)) };
+  return {
+    rows: rows.map(({ hasAvatar, updatedAt, ...r }) => ({
+      ...r,
+      avatarSrc: avatarSrc({ id: r.id, avatarUrl: hasAvatar ? "x" : null, updatedAt })
+    })),
+    ...paginate(page, Number(count))
+  };
 }
 
 /**

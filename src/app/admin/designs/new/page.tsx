@@ -1,3 +1,4 @@
+import { assignableNames } from "@/lib/queries/collections";
 import type { Metadata } from "next";
 import { createDesignAction } from "@/lib/admin-actions/designs";
 import { getCommunityOptions, getArtisanOptions } from "@/lib/queries/admin";
@@ -12,7 +13,7 @@ export default async function NewDesignPage({ searchParams }: { searchParams: { 
   return (
     <div>
       <h1 className="text-2xl font-bold">New design</h1>
-      <DesignForm action={createDesignAction} communities={communities} artisans={artisans} error={searchParams.error} />
+      <DesignForm categories={await assignableNames("category")} action={createDesignAction} communities={communities} artisans={artisans} error={searchParams.error} />
     </div>
   );
 }

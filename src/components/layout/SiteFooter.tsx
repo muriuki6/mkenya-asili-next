@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { FOOTER_NAV } from "@/lib/nav";
 import { Seal, Wordmark } from "@/components/ui/Seal";
+import { CookieSettingsButton } from "@/components/consent/ConsentBanner";
+import { hasContactDetails } from "@/lib/site";
 
 /**
  * The footer carries three jobs: the way back into every section, the standing of
@@ -61,10 +63,16 @@ export default function SiteFooter() {
               the named makers.
             </p>
           </div>
-          <p className="font-mono text-label uppercase tracking-wider text-bone/60 sm:text-right">
-            Nairobi · Kenya
-            <span className="mt-1 block">© {new Date().getFullYear()} Mkenya Asili</span>
-          </p>
+          <div className="font-mono text-label uppercase tracking-wider text-bone/60 sm:text-right">
+            <nav aria-label="Legal" className="mb-3 flex flex-wrap gap-x-5 gap-y-2 sm:justify-end">
+              <Link href="/privacy" className="hover:text-bone">Privacy</Link>
+              <Link href="/terms" className="hover:text-bone">Terms</Link>
+              <Link href="/cookies" className="hover:text-bone">Cookies</Link>
+              {hasContactDetails && <Link href="/contact" className="hover:text-bone">Contact</Link>}
+              <CookieSettingsButton className="uppercase tracking-wider hover:text-bone" />
+            </nav>
+            <p>Nairobi · Kenya<span className="mt-1 block">© {new Date().getFullYear()} Mkenya Asili</span></p>
+          </div>
         </div>
       </div>
     </footer>

@@ -13,14 +13,15 @@ type Variant = "solid" | "accent" | "outline" | "quiet" | "onDark" | "onDarkOutl
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "group/btn relative inline-flex items-center justify-center gap-2.5 rounded-[3px] font-medium " +
-  "transition-[background-color,color,border-color,transform] duration-200 ease-editorial " +
+  "group/btn relative inline-flex items-center justify-center gap-2.5 rounded-[10px] font-medium " +
+  "transition-[background-color,color,border-color,transform,box-shadow] duration-200 ease-editorial " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-bone " +
   "disabled:pointer-events-none disabled:opacity-45 active:translate-y-px";
 
 const variants: Record<Variant, string> = {
-  solid: "bg-brand text-bone hover:bg-brand-deep",
+  solid: "bg-brand text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset] hover:bg-brand-deep",
   accent: "bg-brand-deep text-bone hover:bg-ink/95",
-  outline: "border border-hair/25 text-ink hover:border-ink hover:bg-ink hover:text-bone",
+  outline: "border border-line bg-white text-ink hover:border-brand/60 hover:text-brand-deep",
   quiet: "text-ink underline decoration-1 underline-offset-[6px] decoration-stone-faint/70 hover:decoration-ink",
   onDark: "bg-bone text-ink hover:bg-brand hover:text-ink",
   onDarkOutline: "border border-bone/35 text-bone hover:border-bone hover:bg-bone/10",
@@ -28,7 +29,7 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "min-h-[38px] px-4 text-[0.8125rem]",
+  sm: "min-h-[40px] px-4 text-[0.8125rem]",
   md: "min-h-[46px] px-5 text-[0.875rem]",
   lg: "min-h-[54px] px-7 text-[0.9375rem]"
 };

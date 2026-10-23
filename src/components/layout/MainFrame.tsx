@@ -17,7 +17,7 @@ export function MainFrame({ children }: { children: React.ReactNode }) {
   return (
     <main
       id="main"
-      className={clsx("flex-1", !overlaysHeader && "pt-[64px] lg:pt-[76px]")}
+      className={clsx("flex-1", !overlaysHeader && "pt-[64px] sm:pt-[96px] lg:pt-[108px]")}
     >
       {children}
     </main>

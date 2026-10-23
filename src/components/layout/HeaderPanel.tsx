@@ -41,6 +41,7 @@ export function HeaderPanel({
   label,
   open,
   align = "band",
+  flush = false,
   children
 }: {
   id: string;
@@ -48,6 +49,8 @@ export function HeaderPanel({
   label: string;
   open: boolean;
   align?: "band" | "card";
+  /** True on the home page, where there is no announcement bar above the header. */
+  flush?: boolean;
   children: React.ReactNode;
 }) {
   const mounted = usePresence(open, 260);
@@ -60,8 +63,10 @@ export function HeaderPanel({
       aria-label={label}
       className={clsx(
         "fixed inset-x-0 z-40 origin-top",
-        HEADER_BOTTOM,
-        "max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain lg:max-h-[calc(100dvh-76px)]",
+        flush ? "top-[64px] lg:top-[76px]" : HEADER_BOTTOM,
+        flush
+          ? "max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain lg:max-h-[calc(100dvh-76px)]"
+          : "max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain sm:max-h-[calc(100dvh-96px)] lg:max-h-[calc(100dvh-108px)]",
         "transition-[opacity,transform] duration-[300ms] ease-editorial",
         open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0",
         align === "band" && "panel-lift border-b border-ink/10 bg-bone"

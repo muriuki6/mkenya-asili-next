@@ -36,7 +36,7 @@ type SectionProps = {
 };
 
 const TONES: Record<Tone, string> = {
-  bone: "bg-bone text-ink",
+  bone: "bg-transparent text-ink",
   ink: "bg-ink text-bone on-dark",
   brand: "bg-brand text-bone on-dark"
 };

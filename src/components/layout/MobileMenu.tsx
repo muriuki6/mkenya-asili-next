@@ -102,9 +102,9 @@ export function MobileMenu({
         aria-modal={open ? true : undefined}
         aria-label="Site menu"
         className={clsx(
-          "absolute inset-y-0 right-0 flex w-full max-w-[27rem] flex-col bg-bone shadow-[-24px_0_70px_-40px_rgb(20_18_15/0.6)]",
+          "absolute inset-y-0 right-0 flex w-full max-w-[27rem] flex-col bg-bone",
           "transition-transform duration-[420ms] ease-editorial will-change-transform",
-          open ? "translate-x-0" : "translate-x-full"
+          open ? "translate-x-0 shadow-[-24px_0_70px_-40px_rgb(20_18_15/0.6)]" : "translate-x-full"
         )}
       >
         <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4">

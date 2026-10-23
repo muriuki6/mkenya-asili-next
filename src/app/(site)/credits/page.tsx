@@ -37,7 +37,7 @@ export default function CreditsPage() {
       <PageHeader
         eyebrow="Attribution"
         title="Where the photographs come from."
-        lede="Every image on this site is openly licensed photography of Kenya, downloaded from Wikimedia Commons, re-encoded to WebP, and credited to the person who took it. The register below is the licence record."
+        lede="Most images on this site are openly licensed photography of Kenya, downloaded from Wikimedia Commons, re-encoded to WebP, and credited to the person who took it. A few product and atmosphere images were supplied by Mkenya Asili itself and are marked as such. The register below is the licence record."
         meta={<>{entries.length} photographs &middot; {authors.length} photographers</>}
       />
 

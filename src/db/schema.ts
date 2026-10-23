@@ -267,6 +267,73 @@ export const designs = sqliteTable(
   })
 );
 
+/**
+ * Photographs of a design.
+ *
+ * One row per image, ordered by `position`; the lowest position is the primary
+ * image used on cards and as the first gallery frame, so "make primary" is just
+ * a reorder and there is never a second flag to disagree with it.
+ *
+ * Pixels are stored as base64 text, the same portable approach as profile
+ * pictures, and served by `/api/product-image/[id]` with long-lived caching.
+ * `thumb` is a small copy made in the browser at upload time so listings and
+ * the gallery strip never download the full-size file.
+ */
+export const designImages = sqliteTable(
+  "design_images",
+  {
+    id: id(),
+    designId: text("design_id")
+      .notNull()
+      .references(() => designs.id, { onDelete: "cascade" }),
+    mime: text("mime").notNull().default("image/jpeg"),
+    data: text("data").notNull(),
+    thumb: text("thumb").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    alt: text("alt").notNull().default(""),
+    position: integer("position").notNull().default(0),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    designIdx: index("design_images_design_idx").on(t.designId, t.position)
+  })
+);
+
+/**
+ * Managed collections and categories.
+ *
+ * Both are names a piece or design already carries (`bracelets.collection`,
+ * `designs.category`), so the shop filters keep working unchanged: these tables
+ * add what a bare label cannot hold, which is a description, a cover, an order,
+ * and whether the public can see it. A rename rewrites the labels in the same
+ * transaction. The cover is a product photograph chosen from the catalogue, so
+ * there is no second place images are uploaded; when none is chosen the page
+ * falls back to the first photographed design inside it.
+ */
+export const collections = sqliteTable("collections", {
+  id: id(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull().unique(),
+  description: text("description").notNull().default(""),
+  status: text("status").notNull().default("DRAFT").$type<"DRAFT" | "PUBLISHED" | "ARCHIVED">(),
+  featured: integer("featured", { mode: "boolean" }).notNull().default(false),
+  position: integer("position").notNull().default(0),
+  coverImageId: text("cover_image_id").references(() => designImages.id, { onDelete: "set null" }),
+  createdAt: createdAt()
+});
+
+export const categories = sqliteTable("categories", {
+  id: id(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull().unique(),
+  description: text("description").notNull().default(""),
+  status: text("status").notNull().default("DRAFT").$type<"DRAFT" | "PUBLISHED" | "ARCHIVED">(),
+  position: integer("position").notNull().default(0),
+  coverImageId: text("cover_image_id").references(() => designImages.id, { onDelete: "set null" }),
+  createdAt: createdAt()
+});
+
 // ---------------------------------------------------------------------------
 // Bracelets
 // ---------------------------------------------------------------------------
@@ -1445,3 +1512,121 @@ export const userAddresses = sqliteTable(
   })
 );
 
+
+// ---------------------------------------------------------------------------
+// Payments
+//
+// Added by migration 0009 (owner-approved, purely additive: four new tables,
+// nothing existing altered). An order keeps its four statuses; its PAYMENT state
+// lives here. An order becomes PAID only when a payment for it is SUCCEEDED,
+// and a payment becomes SUCCEEDED only when the provider confirms it
+// server-to-server (src/lib/payments/settle.ts). Amounts are integer minor
+// units (cents).
+// ---------------------------------------------------------------------------
+
+export type PaymentStatusValue =
+  | "INITIATED"
+  | "PENDING"
+  | "SUCCEEDED"
+  | "FAILED"
+  | "CANCELLED"
+  | "EXPIRED"
+  | "REFUND_PENDING"
+  | "REFUNDED"
+  | "PARTIALLY_REFUNDED"
+  | "DISPUTED";
+
+/** provider: 'mpesa' | 'pesapal'   method: 'MPESA' | 'CARD' */
+export const payments = sqliteTable(
+  "payments",
+  {
+    id: id(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => orders.id),
+    provider: text("provider").notNull(),
+    method: text("method").notNull(),
+    status: text("status").notNull().default("INITIATED").$type<PaymentStatusValue>(),
+    amountMinor: integer("amount_minor").notNull(),
+    currency: text("currency").notNull(),
+    /** KES per USD, locked when the order was priced. Null when the order was priced in KES directly. */
+    fxRateToKes: real("fx_rate_to_kes"),
+    /** CheckoutRequestID (M-Pesa) or order_tracking_id (Pesapal). */
+    providerRef: text("provider_ref"),
+    receipt: text("receipt"),
+    /** e.g. 2547••••5678 — the full number is never stored. */
+    payerMasked: text("payer_masked"),
+    idempotencyKey: text("idempotency_key").notNull(),
+    failureReason: text("failure_reason"),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (t) => ({
+    providerRefIdx: uniqueIndex("payments_provider_ref_idx").on(t.provider, t.providerRef),
+    idempotencyIdx: uniqueIndex("payments_idempotency_idx").on(t.idempotencyKey),
+    orderIdx: index("payments_order_idx").on(t.orderId),
+    statusIdx: index("payments_status_idx").on(t.status)
+  })
+);
+
+/** Append-only history of every payment status change. */
+export const paymentEvents = sqliteTable(
+  "payment_events",
+  {
+    id: id(),
+    paymentId: text("payment_id")
+      .notNull()
+      .references(() => payments.id),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status").notNull(),
+    /** 'provider-query' | 'callback' | 'return' | 'admin-reverify' | 'expiry' | 'initiate' */
+    source: text("source").notNull(),
+    detail: text("detail"),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    paymentIdx: index("payment_events_payment_idx").on(t.paymentId)
+  })
+);
+
+/** Replay protection: each provider notification is recorded once. */
+export const webhookReceipts = sqliteTable(
+  "webhook_receipts",
+  {
+    id: id(),
+    provider: text("provider").notNull(),
+    eventKey: text("event_key").notNull(),
+    receivedAt: integer("received_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (t) => ({
+    keyIdx: uniqueIndex("webhook_receipts_key_idx").on(t.provider, t.eventKey)
+  })
+);
+
+/** A refund RECORD. Money is paid out with the provider or bank; this row is the accountable trace. */
+export const refunds = sqliteTable(
+  "refunds",
+  {
+    id: id(),
+    paymentId: text("payment_id")
+      .notNull()
+      .references(() => payments.id),
+    amountMinor: integer("amount_minor").notNull(),
+    status: text("status").notNull().default("COMPLETED").$type<"REQUESTED" | "PROCESSING" | "COMPLETED" | "FAILED">(),
+    reason: text("reason").notNull(),
+    requestedBy: text("requested_by").notNull(),
+    /** M-Pesa reversal / bank / provider reference of the payout. */
+    providerRef: text("provider_ref"),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (t) => ({
+    paymentIdx: index("refunds_payment_idx").on(t.paymentId)
+  })
+);

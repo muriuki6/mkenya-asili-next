@@ -9,8 +9,11 @@ import { Container, Section } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { CtaLink } from "@/components/ui/Button";
 import { formatUSD, formatKes, usdToKes, availablePieceLabel } from "@/lib/money";
+import { ProductGallery } from "@/components/shop/ProductGallery";
+import { getDesignImages } from "@/lib/queries/design-images";
 import AddToCartButton from "@/components/shop/AddToCartButton";
 import { WishlistButton } from "@/components/shop/WishlistButton";
+import { StickyBuyBar } from "@/components/shop/StickyBuyBar";
 
 export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
   const bracelet = await getBraceletByCode(params.code);
@@ -25,6 +28,7 @@ export default async function ProductDetailPage({ params }: { params: { code: st
   const bracelet = await getBraceletByCode(params.code);
   if (!bracelet) notFound();
 
+  const images = await getDesignImages(bracelet.design.id);
   const colors = bracelet.design.colors.split(",").map((c) => c.trim());
   const stock = bracelet.status === "IN_STOCK" ? 1 : 0;
   const inStock = stock > 0;
@@ -63,25 +67,16 @@ export default async function ProductDetailPage({ params }: { params: { code: st
         <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
           {/* the object */}
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <div className="media relative aspect-[4/3] bg-bone-dim">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/img/NFC%20bracelet.jpg"
-                alt="Hand-strung Kenyan beaded bracelet with its NFC passport tag"
-                fetchPriority="high"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute bottom-4 right-4 grid h-24 w-24 place-items-center rounded-full border border-ink/10 bg-bone shadow-xl sm:h-28 sm:w-28">
-                <Swatch colors={bracelet.design.colors} size={82} beads={28} label={`Exact registered colourway: ${colors.join(", ")}`} />
-              </div>
-              <p className="absolute bottom-4 left-4 max-w-[16rem] bg-ink/75 px-3 py-2 font-mono text-label uppercase tracking-wider text-bone">Collection photograph · exact colourway at right</p>
-              <div className="absolute left-4 top-4 rounded-full bg-bone/95 px-3 py-1.5 font-mono text-label tabular-nums text-ink">
-                {String(stock).padStart(2, "0")} / 01
-              </div>
-            </div>
+            <ProductGallery
+              images={images}
+              name={bracelet.design.name}
+              colors={bracelet.design.colors}
+              colorLabel={`Exact registered colourway: ${colors.join(", ")}`}
+              badge={`${String(stock).padStart(2, "0")} / 01`}
+            />
             <div className="flex items-center justify-between border-b border-ink/12 px-1 py-3.5">
               <span className="font-mono text-label uppercase tracking-wider text-stone">
-                {bracelet.collection}
+                {bracelet.collection || "The Collection"}
               </span>
               <span className="font-mono text-label uppercase tracking-wider text-stone">Unique, one-off work</span>
             </div>
@@ -90,7 +85,7 @@ export default async function ProductDetailPage({ params }: { params: { code: st
               {bracelet.code}
             </p>
             <p className="mt-3 text-meta leading-relaxed text-stone">
-              The photograph shows a bracelet from the collection. The swatch records the exact colours
+              {images.length > 0 ? "Photographs of this design. " : ""}The swatch records the exact colours
               registered to this one-off piece.
             </p>
           </div>
@@ -113,11 +108,13 @@ export default async function ProductDetailPage({ params }: { params: { code: st
                   {availablePieceLabel(stock)}
                 </p>
               </div>
-              <div className="w-full sm:w-auto sm:min-w-[220px] space-y-2">
+              <div id="buy" className="w-full scroll-mt-24 sm:w-auto sm:min-w-[220px] space-y-2">
                 <AddToCartButton braceletId={bracelet.id} disabled={!inStock} />
                 <WishlistButton designId={bracelet.design.id} />
               </div>
             </div>
+
+            <StickyBuyBar targetId="buy" name={bracelet.design.name} price={formatUSD(bracelet.priceUSD)} available={inStock} />
 
             <div className="mt-8 border-t border-ink/15 pt-8">
               <p className="eyebrow">The maker</p>

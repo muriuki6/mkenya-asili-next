@@ -128,7 +128,7 @@ export default function HeroTap({ featured }: { featured: FeaturedBraceletData }
               <DataRow k="Artisan" v={featured.artisanName} mono={false} />
               <DataRow k="Community" v={featured.communityName} mono={false} />
               <DataRow k="Origin" v={`${featured.county}, Kenya`} mono={false} />
-              <DataRow k="Collection" v={featured.collection} mono={false} />
+              <DataRow k="Collection" v={featured.collection || "The Collection"} mono={false} />
               <DataRow k="Registered" v={featured.createdLabel} />
             </dl>
 

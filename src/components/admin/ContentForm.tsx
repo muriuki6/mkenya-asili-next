@@ -43,7 +43,7 @@ export default function ContentForm({
   submitLabel: string;
 }) {
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} className="admin-form space-y-6">
       {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
 
       <Field label="Title" htmlFor="title" hint="What the entry is called, and what search will find it by.">

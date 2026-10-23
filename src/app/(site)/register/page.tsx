@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { registerAction } from "@/lib/auth-actions";
 import { Field, TextInput } from "@/components/ui/Field";
 import { Alert } from "@/components/ui/Alert";
+import { AuthShell, AuthSwitch } from "@/components/auth/AuthShell";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 
 export const metadata: Metadata = { title: "Create an account" };
 
@@ -11,35 +12,36 @@ export default function RegisterPage({
 }: {
   searchParams: { error?: string; next?: string };
 }) {
+  const loginHref = `/login${searchParams.next ? `?next=${encodeURIComponent(searchParams.next)}` : ""}`;
   return (
-    <div className="shell py-14 max-w-md">
-      <h1 className="text-3xl font-bold">Create an account</h1>
-      <p className="mt-1 text-stone text-sm">
-        Already have one?{" "}
-        <Link href={`/login${searchParams.next ? `?next=${searchParams.next}` : ""}`} className="text-brand font-semibold">
-          Sign in
-        </Link>
-      </p>
-
+    <AuthShell
+      variant="split"
+      eyebrow="Create an account"
+      title={<>Become part<br />of Mkenya Asili.</>}
+      lede="Join to track your bracelets, keep a wishlist and be part of the Asili Circle."
+      photo="craft-bracelet"
+      caption="Join a community that creates lasting change. Authentic crafts. Real people. A stronger tomorrow."
+    >
       {searchParams.error && (
-        <div className="mt-5"><Alert tone="error">{searchParams.error}</Alert></div>
+        <div className="mb-5"><Alert tone="error">{searchParams.error}</Alert></div>
       )}
 
-      <form action={registerAction} className="mt-6 space-y-5">
+      <form action={registerAction} className="auth-fields space-y-5">
         <input type="hidden" name="next" value={searchParams.next ?? "/account"} />
-        <Field label="Full name" htmlFor="name">
-          <TextInput id="name" name="name" required autoComplete="name" />
+        <Field label="Full name *" htmlFor="name">
+          <TextInput id="name" name="name" required autoComplete="name" placeholder="e.g. John Mwangi" className="min-h-[48px]" />
         </Field>
-        <Field label="Email" htmlFor="email">
-          <TextInput id="email" name="email" type="email" required autoComplete="email" />
+        <Field label="Email address *" htmlFor="email">
+          <TextInput id="email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="min-h-[48px]" />
         </Field>
-        <Field label="Password" htmlFor="password" hint="At least 8 characters.">
-          <TextInput id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
+        <Field label="Password *" htmlFor="password" hint="At least 8 characters.">
+          <PasswordInput id="password" name="password" minLength={8} autoComplete="new-password" placeholder="Create a strong password" />
         </Field>
-        <button type="submit" className="w-full min-h-[48px] rounded-full bg-brand text-bone font-semibold">
+        <button type="submit" className="min-h-[50px] w-full rounded-full bg-brand font-semibold text-bone transition-colors duration-200 hover:bg-brand-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
           Create account
         </button>
       </form>
-    </div>
+      <AuthSwitch prompt="Already have an account?" href={loginHref} label="Sign in" />
+    </AuthShell>
   );
 }

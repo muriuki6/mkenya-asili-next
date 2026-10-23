@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { orders } from "@/db/schema";
+import { orders, payments } from "@/db/schema";
 import { assertPermission, auditActor } from "@/lib/admin/actor";
 import { recordChange } from "@/lib/admin/audit";
 
@@ -39,6 +39,17 @@ export async function updateOrderStatusAction(formData: FormData) {
     .where(eq(orders.id, parsed.data.id))
     .limit(1);
   if (!before) redirect(`/admin/orders?error=That+order+no+longer+exists.`);
+
+  // Payment guard. An order with online payments can only be PAID/FULFILLED
+  // if the provider confirmed a payment, and its status is frozen while a
+  // payment is still in flight. Orders with no payment rows (legacy, arranged
+  // directly) behave as before.
+  const pays = await db.select({ status: payments.status }).from(payments).where(eq(payments.orderId, parsed.data.id));
+  if (pays.length > 0 && parsed.data.status !== before.status) {
+    const back = (m: string) => redirect(`/admin/orders/${parsed.data.id}?error=${encodeURIComponent(m)}`);
+    if (pays.some((p) => p.status === "PENDING" || p.status === "INITIATED")) back("A payment is still in progress for this order. Wait for the provider’s answer.");
+    if ((parsed.data.status === "PAID" || parsed.data.status === "FULFILLED") && !pays.some((p) => p.status === "SUCCEEDED")) back("No confirmed payment exists for this order, so it cannot be marked paid or fulfilled.");
+  }
 
   await db.update(orders).set({ status: parsed.data.status }).where(eq(orders.id, parsed.data.id));
 

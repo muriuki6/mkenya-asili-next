@@ -128,6 +128,10 @@ describe("admin navigation describes the console that exists", () => {
     "/admin/content/new",
     "/admin/content/[id]",
     "/admin/content/[id]/edit",
+    "/admin/collections/new",
+    "/admin/collections/[id]/edit",
+    "/admin/categories/new",
+    "/admin/categories/[id]/edit",
     "/admin/designs/new",
     "/admin/designs/[id]/edit",
     "/admin/bracelets/new",
@@ -144,7 +148,14 @@ describe("admin navigation describes the console that exists", () => {
     "/admin/admins/new",
     "/admin/admins/[id]",
     "/admin/orders/[id]",
-    "/admin/users/[id]"
+    "/admin/payments/[id]",
+    "/admin/users/[id]",
+    // Database Management is one rail entry; its tabs are reached from inside it.
+    "/admin/database/explorer",
+    "/admin/database/sql",
+    "/admin/database/backups",
+    "/admin/database/activity",
+    "/admin/database/import-export"
   ]);
 
   test("every list-level page is either in the rail or explicitly excused", () => {
@@ -195,7 +206,10 @@ describe("admin components only link to pages that exist", () => {
       // would be a real bug, so it is deliberately not excused.
       test(`${rel} → ${href} exists`, () => {
         assert.ok(
-          existsSync(pageFor(href)) || href === "/admin",
+          existsSync(pageFor(href)) ||
+            // A route handler (an API endpoint a component calls) is a valid target too.
+            existsSync(pageFor(href).replace(/page\.tsx$/, "route.ts")) ||
+            href === "/admin",
           `${rel} links to ${href}, which has no page`
         );
       });

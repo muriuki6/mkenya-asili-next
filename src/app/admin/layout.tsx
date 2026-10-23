@@ -3,6 +3,7 @@ import { desc, count, gte } from "drizzle-orm";
 import { db } from "@/db/client";
 import { adminAuditLog } from "@/db/schema";
 import { requireAdmin, recordAdminAccess } from "@/lib/admin/actor";
+import { logoutAction } from "@/lib/auth-actions";
 import { AdminShell } from "@/components/admin/AdminShell";
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     .where(gte(adminAuditLog.createdAt, new Date(Date.now() - RECENT_WINDOW_MS)));
 
   return (
-    <AdminShell roles={actor.roles} adminName={actor.user.name} notificationCount={Number(recent.n)}>
+    <AdminShell roles={actor.roles} adminName={actor.user.name} adminAvatar={actor.user.avatarSrc ?? null} notificationCount={Number(recent.n)} onSignOut={logoutAction}>
       {children}
     </AdminShell>
   );

@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { adminBreadcrumbs, ADMIN_NAV, liveAdminHref } from "@/lib/admin/nav";
 import type { AdminRoleKey } from "@/lib/admin/permissions";
 import { can } from "@/lib/admin/permissions";
+import { UserAvatar } from "@/components/ui/UserAvatar";
+import { AdminIcon } from "./AdminIcon";
+import { AdminSearch } from "./AdminCommandPalette";
 
 /**
- * The admin bar: breadcrumbs, the way back to the site, and the mobile toggle.
+ * The admin bar: search, notifications, the account menu — and, beneath it, the
+ * breadcrumb trail.
  *
  * Breadcrumbs are derived from the same navigation tree the sidebar renders, so
  * the two cannot disagree — a page cannot claim to be somewhere the navigation
@@ -18,98 +22,180 @@ import { can } from "@/lib/admin/permissions";
 export function AdminTopbar({
   roles,
   onOpenNav,
-  notificationCount
+  notificationCount,
+  adminName,
+  adminAvatar,
+  onSignOut
 }: {
   roles: readonly AdminRoleKey[];
   onOpenNav: () => void;
   notificationCount: number;
+  adminName: string;
+  adminAvatar?: string | null;
+  onSignOut: () => void | Promise<void>;
 }) {
   const pathname = usePathname();
   const crumbs = adminBreadcrumbs(ADMIN_NAV, pathname);
   const current = liveAdminHref(ADMIN_NAV, pathname);
   const canSeeAudit = can(roles, "audit.view");
 
+  // The profile page reads "Admin › Your access › Profile".
+  const trail =
+    current === "/admin/profile"
+      ? [{ label: "Admin", href: "/admin" }, { label: "Your access" }, { label: "Profile" }]
+      : crumbs;
+
   return (
-    <header className="sticky top-0 z-30 border-b border-ink/12 bg-bone/90 backdrop-blur-md supports-[backdrop-filter]:bg-bone/75">
-      <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
+    <header className="admin-topbar">
+      <div className="flex items-center gap-3 sm:gap-4">
         <button
           type="button"
           onClick={onOpenNav}
           aria-controls="admin-nav"
           aria-label="Open navigation"
-          className="-ml-2 grid h-9 w-9 flex-none place-items-center rounded-[3px] text-stone transition-colors hover:bg-ink/5 hover:text-ink xl:hidden"
+          className="-ml-1 grid h-11 w-11 flex-none place-items-center rounded-full bg-white text-ink shadow-sm ring-1 ring-ink/10 transition-colors hover:text-brand xl:hidden"
         >
-          <svg width="16" height="12" viewBox="0 0 15 11" aria-hidden="true">
-            <path d="M0 1h15M0 5.5h15M0 10h15" stroke="currentColor" strokeWidth="1.4" />
+          <svg width="18" height="13" viewBox="0 0 15 11" aria-hidden="true">
+            <path d="M0 1h15M0 5.500h15M0 10h15" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" />
           </svg>
         </button>
 
-        <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-          <ol className="flex min-w-0 items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-stone">
-            {crumbs.map((c, i) => {
-              const last = i === crumbs.length - 1;
-              return (
-                <li key={`${c.label}-${i}`} className="flex min-w-0 items-center gap-1.5">
-                  {i > 0 && (
-                    <span aria-hidden="true" className="text-ink/20">
-                      /
-                    </span>
-                  )}
-                  {last || !c.href ? (
-                    <span aria-current={last ? "page" : undefined} className="truncate text-ink">
-                      {c.label}
-                    </span>
-                  ) : (
-                    <Link href={c.href} className="truncate transition-colors hover:text-ink">
-                      {c.label}
-                    </Link>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
+        <div className="min-w-0 flex-1">
+          <AdminSearch roles={roles} />
+        </div>
 
-        <div className="flex flex-none items-center gap-1">
-          {/* The audit log is the console's own notification channel for now:
-              anything that happened since you last looked. Counting the entries
-              newer than the visit is honest about what it is, and it disappears
-              once a real notification system lands rather than pretending. */}
+        <div className="flex flex-none items-center gap-2 sm:gap-3">
           {canSeeAudit && (
             <Link
               href="/admin/audit"
               className={clsx(
-                "relative grid h-9 w-9 place-items-center rounded-[3px] transition-colors duration-200",
-                current === "/admin/audit" ? "bg-ink/[0.06] text-ink" : "text-stone hover:bg-ink/5 hover:text-ink"
+                "relative grid h-11 w-11 place-items-center rounded-full transition-colors duration-200",
+                current === "/admin/audit" ? "bg-brand/10 text-brand" : "text-ink hover:bg-white hover:text-brand"
               )}
               aria-label={notificationCount > 0 ? `Audit log, ${notificationCount} recent entries` : "Audit log"}
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-                <path d="M5 4h14v16l-2.5-1.6L14 20l-2-1.6L10 20l-2.5-1.6L5 20V4Z" />
-                <path d="M9 9h6M9 12.5h6" />
-              </svg>
+              <AdminIcon name="bell" className="h-[1.45rem] w-[1.45rem]" />
               {notificationCount > 0 && (
-                <span
-                  className="absolute -right-0.5 -top-0.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-brand px-1 font-mono text-[0.5rem] font-medium leading-none text-ink"
-                >
+                <span className="absolute right-0 top-0 grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full bg-brand px-1 text-[0.65rem] font-bold leading-none text-white ring-2 ring-[#fbf1ee]">
                   {notificationCount > 9 ? "9+" : notificationCount}
                 </span>
               )}
             </Link>
           )}
-
-          <a
-            href="/"
-            className="ml-1 hidden min-h-[36px] items-center gap-2 rounded-[3px] border border-ink/15 px-3 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-stone transition-colors duration-200 hover:border-ink hover:text-ink sm:inline-flex"
-          >
-            View site
-            <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true">
-              <path d="M1 8L8 1M3 1h5v5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-            </svg>
-          </a>
+          <AccountDropdown name={adminName} avatar={adminAvatar} onSignOut={onSignOut} />
         </div>
       </div>
+
+      <nav aria-label="Breadcrumb" className="mt-5">
+        <ol className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[0.95rem] text-ink/70">
+          <li className="flex items-center">
+            <Link href="/admin" aria-label="Admin home" className="grid h-8 w-8 place-items-center text-ink transition-colors hover:text-brand">
+              <svg viewBox="0 0 24 24" className="h-[1.2rem] w-[1.2rem]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+                <path d="M3.500 11 12 3.800 20.500 11" />
+                <path d="M5.500 9.500V20h4.500v-5.500h4V20h4.500V9.500" />
+              </svg>
+            </Link>
+            <span aria-hidden="true" className="ml-3 h-5 w-px bg-ink/20" />
+          </li>
+          {trail.map((c, i) => {
+            const last = i === trail.length - 1;
+            return (
+              <li key={`${c.label}-${i}`} className="flex min-w-0 items-center gap-2">
+                {i > 0 && <AdminIcon name="chevronRight" className="h-3 w-3 text-ink/40" />}
+                {last || !c.href ? (
+                  <span aria-current={last ? "page" : undefined} className={clsx("truncate", last ? "font-semibold text-brand" : "")}>
+                    {c.label}
+                  </span>
+                ) : (
+                  <Link href={c.href} className="truncate transition-colors hover:text-brand">
+                    {c.label}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
     </header>
+  );
+}
+
+/** Avatar + chevron, opening the few things an administrator reaches for. */
+function AccountDropdown({
+  name,
+  avatar,
+  onSignOut
+}: {
+  name: string;
+  avatar?: string | null;
+  onSignOut: () => void | Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const item =
+    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9rem] text-ink/85 transition-colors hover:bg-brand/10 hover:text-brand";
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Account menu"
+        className="flex items-center gap-2 rounded-full p-0.5 pr-1 transition-colors hover:bg-white"
+      >
+        <UserAvatar
+          name={name}
+          src={avatar}
+          initialsOf={2}
+          className="h-11 w-11 border-2 border-white shadow-sm"
+          initialsClassName="text-sm font-semibold"
+        />
+        <AdminIcon name="chevronDown" className={clsx("hidden h-3.5 w-3.5 text-ink/70 transition-transform sm:block", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-[calc(100%+0.6rem)] z-50 w-60 rounded-2xl bg-white p-2 shadow-[0_28px_60px_-24px_rgb(60_20_20/0.45)] ring-1 ring-ink/10">
+          <p className="truncate px-3 pb-2 pt-1.5 text-[0.8rem] font-semibold text-ink">{name}</p>
+          <Link role="menuitem" href="/admin/profile" onClick={() => setOpen(false)} className={item}>
+            <AdminIcon name="shield" className="h-4 w-4 text-brand" /> Your access
+          </Link>
+          <Link role="menuitem" href="/account/settings" onClick={() => setOpen(false)} className={item}>
+            <AdminIcon name="gear" className="h-4 w-4 text-brand" /> Account settings
+          </Link>
+          <a role="menuitem" href="/" className={item}>
+            <AdminIcon name="external" className="h-4 w-4 text-brand" /> View site
+          </a>
+          <div className="my-1 h-px bg-ink/10" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              void onSignOut();
+            }}
+            className={item}
+          >
+            <AdminIcon name="logout" className="h-4 w-4 text-brand" /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -130,7 +216,7 @@ export function AdminPageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ink/15 pb-5">
+    <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         <h1 className="font-display text-[1.6rem] leading-tight text-ink">{title}</h1>
         {description && (

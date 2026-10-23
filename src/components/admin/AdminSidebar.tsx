@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { UserAvatar } from "@/components/ui/UserAvatar";
+import { AdminIcon } from "./AdminIcon";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { ADMIN_NAV, isGroup, isLink, type AdminNavEntry } from "@/lib/admin/nav";
@@ -30,11 +31,13 @@ import { can, type AdminRoleKey, type Permission } from "@/lib/admin/permissions
 export function AdminSidebar({
   roles,
   adminName,
+  adminAvatar,
   mobileOpen,
   onCloseMobile
 }: {
   roles: readonly AdminRoleKey[];
   adminName: string;
+  adminAvatar?: string | null;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }) {
@@ -56,40 +59,38 @@ export function AdminSidebar({
       <aside
         id="admin-nav"
         className={clsx(
-          "admin-rail fixed inset-y-0 left-0 z-50 flex w-[17rem] flex-col border-r border-ink/12 bg-bone",
+          "admin-rail fixed inset-y-0 left-0 z-50 flex w-[20rem] flex-col",
           "transition-transform duration-300 ease-editorial xl:sticky xl:top-0 xl:z-auto xl:h-dvh xl:translate-x-0 xl:shadow-none",
           mobileOpen ? "translate-x-0 shadow-[0_0_60px_-10px_rgb(20_18_15/0.4)]" : "-translate-x-full"
         )}
       >
-        <div className="flex items-center justify-between border-b border-ink/12 px-5 py-4">
+        <div className="admin-rail-head flex items-center justify-between px-5 pb-3 pt-6">
           <Link
             href="/admin"
             onClick={onCloseMobile}
-            className="group flex items-center gap-2.5 rounded-[3px]"
+            className="group flex items-center gap-3 rounded-full"
           >
-            <svg width="22" height="22" viewBox="0 0 48 48" fill="none" aria-hidden="true" className="text-brand-tint">
-              <circle cx="24" cy="24" r="22.2" stroke="currentColor" strokeWidth="1" opacity="0.5" />
-              <g className="origin-center transition-transform duration-[1600ms] ease-editorial group-hover:rotate-[24deg]">
-                {Array.from({ length: 16 }, (_, i) => (
-                  <circle
-                    key={i}
-                    cx="24"
-                    cy="24"
-                    r="2.05"
-                    fill="currentColor"
-                    transform={`rotate(${(i * 360) / 16} 24 24) translate(0 -15.6)`}
-                  />
-                ))}
-              </g>
-              <path d="M17.4 27.6V20.4l6.6 4.3 6.6-4.3v7.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="square" />
-            </svg>
+            <span className="admin-logo-disc grid h-[3.25rem] w-[3.25rem] flex-none place-items-center rounded-full">
+              <svg width="30" height="30" viewBox="0 0 48 48" fill="none" aria-hidden="true" className="text-white">
+                <g className="origin-center transition-transform duration-[1600ms] ease-editorial group-hover:rotate-[24deg]">
+                  {Array.from({ length: 14 }, (_, i) => (
+                    <circle
+                      key={i}
+                      cx="24"
+                      cy="24"
+                      r="1.9"
+                      fill="currentColor"
+                      opacity={i % 2 ? 0.55 : 1}
+                      transform={`rotate(${(i * 360) / 14} 24 24) translate(0 -19)`}
+                    />
+                  ))}
+                </g>
+                <path d="M15.500 31V17.500l8.500 8 8.500-8V31" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
             <span className="flex flex-col">
-              <span className="font-display text-[0.95rem] font-semibold leading-none text-bone">
-                Mkenya Asili
-              </span>
-              {/* ochre-light, not ochre-deep: this label is 8px and sits on
-                  charcoal, where the ink weight of ochre fails AA. */}
-              <span className="mt-1 font-mono text-[0.5rem] uppercase leading-none tracking-[0.18em] text-brand-tint">
+              <span className="text-[1.3rem] font-bold leading-none tracking-tight text-white">Mkenya Asili</span>
+              <span className="mt-1.5 text-[0.78rem] font-medium uppercase leading-none tracking-[0.14em] text-white/70">
                 Admin
               </span>
             </span>
@@ -99,7 +100,7 @@ export function AdminSidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation"
-            className="-mr-2 grid h-9 w-9 place-items-center rounded-[3px] text-stone transition-colors hover:bg-ink/5 hover:text-ink xl:hidden"
+            className="-mr-2 grid h-9 w-9 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white xl:hidden"
           >
             <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
               <path d="M1 1l13 13M14 1L1 14" stroke="currentColor" strokeWidth="1.4" />
@@ -107,7 +108,7 @@ export function AdminSidebar({
           </button>
         </div>
 
-        <nav aria-label="Admin sections" className="rail flex-1 overflow-y-auto overscroll-contain px-3 py-4">
+        <nav aria-label="Admin sections" className="rail flex-1 overflow-y-auto overscroll-contain px-3.5 py-3">
           <ul>
             {ADMIN_NAV.filter((e) => allowed(e.permission)).map((entry) => (
               <AdminEntry
@@ -122,12 +123,10 @@ export function AdminSidebar({
         </nav>
 
         {/* The account, pinned to the foot of the rail. */}
-        <div className="border-t border-ink/12 px-3 py-3">
-          <AdminAccountCard roles={roles} name={adminName} />
+        <div className="px-3.5 pb-4 pt-2">
+          <AdminAccountCard roles={roles} name={adminName} avatar={adminAvatar} />
         </div>
 
-        {/* The same stitched seam the public header is sewn with. */}
-        <span aria-hidden="true" className="bead-thread block h-[2px] w-full text-ink/20" />
       </aside>
     </>
   );
@@ -156,8 +155,8 @@ function AdminEntry({
       <li className="mb-1">
         <p
           className={clsx(
-            "px-3 pb-1.5 pt-3 font-mono text-[0.5625rem] uppercase tracking-[0.16em]",
-            open ? "text-ink" : "text-stone"
+            "admin-rail-group",
+            open && "is-open"
           )}
         >
           {entry.label}
@@ -166,7 +165,7 @@ function AdminEntry({
           {visible.map((item) => (
             <li key={item.label}>
               {item.status === "live" && item.href ? (
-                <NavLinkItem href={item.href} label={item.label} active={pathname.startsWith(item.href)} onNavigate={onNavigate} />
+                <NavLinkItem href={item.href} label={item.label} active={pathname === item.href || pathname.startsWith(`${item.href}/`)} onNavigate={onNavigate} />
               ) : (
                 <UnavailableItem label={item.label} blurb={item.blurb} note={item.note} />
               )}
@@ -179,7 +178,8 @@ function AdminEntry({
 
   // A single destination, or an area that does not exist yet.
   if (isLink(entry) && entry.status === "live") {
-    const active = pathname === entry.href || pathname.startsWith(`${entry.href}/`);
+    const active =
+      entry.href === "/admin" ? pathname === "/admin" : pathname === entry.href || pathname.startsWith(`${entry.href}/`);
     return (
       <li className="mb-1">
         <NavLinkItem href={entry.href} label={entry.label} active={active} onNavigate={onNavigate} />
@@ -216,25 +216,13 @@ function NavLinkItem({
       href={href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={clsx(
-        "admin-nav-link group flex items-center gap-2.5 rounded-md py-2 pl-3 pr-2 text-[0.8125rem] transition-all duration-200",
-        active
-          ? "bg-ink/[0.055] font-medium text-ink"
-          : "text-stone hover:bg-ink/[0.04] hover:text-ink"
-      )}
+      className="admin-nav-link group flex items-center gap-4 rounded-2xl px-4 py-[0.72rem] text-[1.1rem] font-medium transition-all duration-200"
     >
-      <span aria-hidden="true" className={clsx("grid h-5 w-5 flex-none place-items-center rounded text-[0.68rem] transition-colors", active ? "bg-brand/10 text-brand" : "text-stone group-hover:bg-ink/5 group-hover:text-ink")}>{NAV_MARKS[label] ?? "·"}</span>
+      <AdminIcon label={label} className="h-[1.75rem] w-[1.75rem] flex-none" />
       {label}
     </Link>
   );
 }
-
-const NAV_MARKS: Record<string, string> = {
-  Dashboard: "⌂", Designs: "◇", Pieces: "◈", Stock: "▥", Orders: "↗", Stories: "▤",
-  "Featured content": "✦", Communities: "◎", Members: "◉", Artisans: "✳", Impact: "↗",
-  Queue: "◌", Passports: "▱", Analytics: "⌁", Users: "♙", Staff: "♧", "Roles & access": "⊞",
-  Profile: "◑", "Audit log": "≡", General: "⚙"
-};
 
 /**
  * An area that is specified but not built.
@@ -256,13 +244,13 @@ function UnavailableItem({
 }) {
   return (
     <span
-      className="flex cursor-not-allowed items-baseline gap-2 rounded-[3px] py-1.5 pl-3 pr-2 text-[0.8125rem] text-stone/80"
+      className="admin-nav-soon flex cursor-not-allowed items-center gap-4 rounded-2xl px-4 py-[0.65rem] text-[1.05rem]"
       title={blurb}
     >
-      <span aria-hidden="true" className="h-1 w-1 flex-none translate-y-[-1px] rounded-full bg-ink/12" />
+      <AdminIcon label={label} className="h-[1.75rem] w-[1.75rem] flex-none" />
       {label}
       {note && (
-        <span className="ml-auto font-mono text-[0.5rem] uppercase tracking-[0.12em] text-ink/25">
+        <span className="ml-auto text-[0.55rem] font-semibold uppercase tracking-[0.12em] opacity-60">
           {note}
         </span>
       )}
@@ -271,33 +259,26 @@ function UnavailableItem({
   );
 }
 
-function AdminAccountCard({ roles, name }: { roles: readonly AdminRoleKey[]; name: string }) {
+function AdminAccountCard({ roles, name, avatar }: { roles: readonly AdminRoleKey[]; name: string; avatar?: string | null }) {
   return (
     <Link
       href="/admin/profile"
-      className="group flex items-center gap-2.5 rounded-[3px] px-2 py-2 transition-colors duration-150 hover:bg-ink/[0.04]"
+      className="admin-account-card group flex items-center gap-3 rounded-2xl p-3 transition-colors duration-150"
     >
-      <span
-        aria-hidden="true"
-        className="grid h-9 w-9 flex-none place-items-center rounded-full border border-brand-tint/40 bg-brand-deep font-display text-sm text-brand-tint"
-      >
-        {name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
-      </span>
+      <UserAvatar
+        name={name}
+        src={avatar}
+        initialsOf={2}
+        className="h-11 w-11 border-2 border-white/25 bg-brand-deep transition-transform duration-200 group-hover:scale-105"
+        initialsClassName="text-sm font-semibold text-white"
+      />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[0.8125rem] leading-tight text-bone">{name}</span>
-        <span className="mt-0.5 block truncate font-mono text-[0.5rem] uppercase tracking-[0.12em] text-brand-tint">
-          {roles.includes("SUPER_ADMIN") ? "SUPER ADMIN" : roles.length === 1 ? roles[0].replace(/_/g, " ") : `${roles.length} roles`}
+        <span className="block truncate text-[1.05rem] font-semibold leading-tight text-white">{name}</span>
+        <span className="mt-1 block truncate text-[0.75rem] font-medium uppercase tracking-[0.1em] text-white/65">
+          {roles.includes("SUPER_ADMIN") ? "Super admin" : roles.length === 1 ? roles[0].replace(/_/g, " ") : `${roles.length} roles`}
         </span>
       </span>
-      <svg
-        width="8"
-        height="8"
-        viewBox="0 0 8 8"
-        aria-hidden="true"
-        className="flex-none text-stone transition-transform duration-200 group-hover:translate-x-0.5"
-      >
-        <path d="M1 2.5 4 5.5l3-3" fill="none" stroke="currentColor" strokeWidth="1.3" transform="rotate(-90 4 4)" />
-      </svg>
+      <AdminIcon name="chevronRight" className="h-4 w-4 flex-none text-white/70 transition-transform duration-200 group-hover:translate-x-0.5" />
     </Link>
   );
 }

@@ -16,25 +16,30 @@ export type ShopCardItem = {
   collection: string;
 };
 
-/** A collection item, led by a real bracelet photograph and its exact swatch. */
-export function ProductCard({ item, priorityLabel }: { item: ShopCardItem; priorityLabel?: boolean }) {
+/** A collection item: its primary photograph when it has one, otherwise its drawn colourway. */
+export function ProductCard({ item, priorityLabel, image }: { item: ShopCardItem; priorityLabel?: boolean; image?: { id: string; alt: string } | null }) {
   return (
-    <Link href={`/shop/${item.code}`} className="group flex flex-col">
-      <div className="media relative aspect-[5/4] bg-bone-dim">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/img/NFC%20bracelet.jpg"
-          alt="Hand-strung Kenyan bead bracelet with an NFC tag"
-          loading={priorityLabel ? "eager" : "lazy"}
-          decoding="async"
-          className="h-full w-full object-cover object-center transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.035]"
-        />
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-ink/75 via-ink/25 to-transparent p-4 pt-12">
-          <span className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-bone/80">Collection photograph</span>
-          <span className="grid h-[4.25rem] w-[4.25rem] flex-none place-items-center rounded-full border border-bone/70 bg-bone shadow-lg">
-            <Swatch colors={item.designColors} size={54} beads={20} />
-          </span>
-        </div>
+    <Link href={`/shop/${item.code}`} className="group -m-2 flex flex-col rounded-[14px] p-2 transition-[transform,box-shadow,background-color] duration-300 ease-editorial hover:-translate-y-1 hover:bg-bone hover:shadow-[0_22px_40px_-28px_rgb(20_18_15/0.55)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+      <div className="media relative aspect-[5/4] overflow-hidden rounded-[10px] bg-bone-dim">
+        {image ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/api/product-image/${image.id}?size=thumb`}
+              alt={image.alt}
+              loading={priorityLabel ? "eager" : "lazy"}
+              decoding="async"
+              className="h-full w-full object-cover object-center transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.035]"
+            />
+            <span className="absolute bottom-3 right-3 grid h-[4.25rem] w-[4.25rem] flex-none place-items-center rounded-full border border-bone/70 bg-bone shadow-lg">
+              <Swatch colors={item.designColors} size={54} beads={20} />
+            </span>
+          </>
+        ) : (
+          <div className="grid h-full w-full place-items-center">
+            <Swatch colors={item.designColors} size={150} beads={30} label={`Colourway of ${item.designName}`} />
+          </div>
+        )}
         <span className="absolute left-3 top-3 rounded-full bg-bone/95 px-3 py-1.5 font-mono text-label tabular-nums text-ink">
           {String(item.stock).padStart(2, "0")}/01
         </span>

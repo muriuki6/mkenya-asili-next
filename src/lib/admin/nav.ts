@@ -96,6 +96,20 @@ export const ADMIN_NAV: AdminNavEntry[] = [
         blurb: "Patterns, colourways and what they mean."
       },
       {
+        label: "Collections",
+        status: "live",
+        href: "/admin/collections",
+        permission: "collections.view",
+        blurb: "Named groups of designs with a cover, a description and a visibility."
+      },
+      {
+        label: "Categories",
+        status: "live",
+        href: "/admin/categories",
+        permission: "categories.view",
+        blurb: "The kind of piece a design is, used to filter the shop."
+      },
+      {
         label: "Pieces",
         status: "live",
         href: "/admin/bracelets",
@@ -115,6 +129,13 @@ export const ADMIN_NAV: AdminNavEntry[] = [
         href: "/admin/orders",
         permission: "orders.view",
         blurb: "Sales, fulfilment and the ledger split."
+      },
+      {
+        label: "Payments",
+        status: "live",
+        href: "/admin/payments",
+        permission: "payments.view",
+        blurb: "M-Pesa and card payments, their history, and re-checks with the provider."
       }
     ]
   },
@@ -240,6 +261,13 @@ export const ADMIN_NAV: AdminNavEntry[] = [
     status: "live",
     permission: "audit.view",
     blurb: "Every recorded administrative action."
+  },
+  {
+    label: "Database Management",
+    href: "/admin/database",
+    status: "live",
+    permission: "database.view",
+    blurb: "Inspect the database, run read-only queries and manage backups."
   },
   {
     label: "Settings",

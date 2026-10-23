@@ -22,7 +22,7 @@ export default function CommunityForm({
   error?: string;
 }) {
   return (
-    <form action={action} className="mt-6 max-w-xl space-y-5">
+    <form action={action} className="admin-form mt-6 space-y-5">
       {error && <Alert tone="error">{error}</Alert>}
       {community?.id && <input type="hidden" name="id" value={community.id} />}
       <Field label="Name" htmlFor="name">

@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/Button";
+import { Photo } from "@/components/media/Photo";
 import { formatDate } from "@/lib/money";
 
 export const metadata: Metadata = {
@@ -34,6 +35,7 @@ export default async function PassportsPage({
   return (
     <>
       <PageHeader
+        photo={<Photo name="craft-hands-beading" ratio="panorama" priority sizes="(min-width: 1024px) 68vw, 100vw" className="!h-full !aspect-auto" imgClassName="object-cover object-center" />}
         eyebrow="The register"
         title="Every passport we have issued."
         lede="A passport is the record of a piece: who made it, which community it belongs to, what its pattern means, and that it is genuine. This register lists every activated bracelet in the order they were activated."
@@ -49,31 +51,46 @@ export default async function PassportsPage({
             <>Register opens with the first activation</>
           )
         }
+        aside={
+          <div className="relative">
+            <Photo
+              name="craft-bracelet"
+              ratio="wide"
+              priority
+              sizes="(min-width: 1024px) 42vw, 92vw"
+              className="rounded-[14px] shadow-[0_30px_60px_-40px_rgb(20_18_15/0.6)]"
+            />
+            {registry.items[0] && (
+              <Link
+                href={`/bracelet/${registry.items[0].code}`}
+                className="absolute -bottom-6 left-4 right-4 rounded-[12px] border border-ink/12 bg-bone/95 p-4 shadow-[0_20px_40px_-26px_rgb(20_18_15/0.6)] backdrop-blur-sm transition-transform duration-300 hover:-translate-y-1 sm:left-auto sm:right-6 sm:w-72 motion-reduce:hover:translate-y-0"
+              >
+                <p className="font-mono text-label uppercase tracking-wider text-brand">Latest passport · {registry.items[0].code}</p>
+                <p className="mt-1.5 font-display text-[1.15rem] leading-tight text-ink">{registry.items[0].design.name}</p>
+                <p className="mt-1 text-[0.8125rem] text-stone">
+                  {registry.items[0].artisan.name} · {registry.items[0].community.name}
+                </p>
+              </Link>
+            )}
+          </div>
+        }
       />
 
       {/* Privacy, stated on the page itself rather than buried. A register is
           only worth publishing if it is clear what it does not contain. */}
-      <div className="border-y border-ink/12 bg-bone-dim">
-        <Container className="py-6">
-          <p className="max-w-prose text-meta leading-relaxed text-stone">
-            <span className="font-mono uppercase tracking-wider text-brand">What this is</span> — a
-            public record of pieces and their makers.{" "}
-            <span className="font-mono uppercase tracking-wider text-brand">What it is not</span> —{" "}
-            buyers are never named here, and neither are orders, addresses or journeys. The register
-            queries no owner data at all, so there is nothing on this page to leak.
-          </p>
-        </Container>
-      </div>
+      <Container>
+        <div className="grid gap-4 rounded-2xl border border-[rgb(236_221_215)] bg-white p-5 text-[0.875rem] leading-relaxed text-stone shadow-[0_20px_40px_-34px_rgb(120_40_40/0.4)] sm:grid-cols-2 sm:p-6">
+          <p><strong className="font-semibold text-ink">What this is.</strong> A public record of pieces and their makers.</p>
+          <p><strong className="font-semibold text-ink">What it is not.</strong> Buyers are never named here, and neither are orders, addresses or journeys. The register queries no owner data at all, so there is nothing on this page to leak.</p>
+        </div>
+      </Container>
 
       <Section space="tight">
         <Container>
           <form method="get" action="/passports" className="flex flex-wrap items-end gap-4">
             <div className="min-w-[14rem] flex-1">
-              <label
-                htmlFor="search"
-                className="font-mono text-label uppercase tracking-wider text-stone"
-              >
-                Find a passport
+              <label htmlFor="search" className="font-display text-[1.5rem] text-ink">
+                Search the passport register
               </label>
               <input
                 id="search"
@@ -81,22 +98,19 @@ export default async function PassportsPage({
                 name="search"
                 defaultValue={searchParams.search ?? ""}
                 placeholder="Code, design, maker, community or county"
-                className="mt-2 min-h-[46px] w-full border border-hair/40 bg-bone px-4 text-[0.9375rem] text-ink placeholder:text-stone focus:border-ink focus:outline-none"
+                className="mt-4 min-h-[52px] w-full rounded-xl border border-ink/15 bg-white px-4 text-[0.9375rem] text-ink placeholder:text-stone focus:border-brand focus:outline-none"
               />
             </div>
 
             <div className="min-w-[12rem]">
-              <label
-                htmlFor="community"
-                className="font-mono text-label uppercase tracking-wider text-stone"
-              >
-                Community
+              <label htmlFor="community" className="block font-display text-[1.5rem] text-transparent select-none" aria-hidden="false">
+                <span className="sr-only">Community</span>&nbsp;
               </label>
               <select
                 id="community"
                 name="community"
                 defaultValue={community ?? ""}
-                className="mt-2 min-h-[46px] w-full appearance-none border border-hair/40 bg-bone px-4 text-[0.9375rem] text-ink focus:border-ink focus:outline-none"
+                className="mt-4 min-h-[52px] w-full appearance-none rounded-xl border border-ink/15 bg-white px-4 text-[0.9375rem] text-ink focus:border-brand focus:outline-none"
               >
                 <option value="">All communities</option>
                 {communities.map((c) => (
@@ -109,7 +123,7 @@ export default async function PassportsPage({
 
             <button
               type="submit"
-              className="min-h-[46px] bg-ink px-6 text-[0.875rem] font-medium text-bone transition-colors duration-200 hover:bg-brand"
+              className="min-h-[48px] rounded-full bg-brand px-7 text-[0.875rem] font-medium text-bone transition-colors duration-200 hover:bg-brand-deep"
             >
               Search
             </button>
@@ -140,12 +154,12 @@ export default async function PassportsPage({
             </div>
           ) : (
             <>
-              <ul className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {registry.items.map((p) => (
                   <li key={p.id}>
                     <Link
                       href={`/bracelet/${p.code}`}
-                      className="group flex h-full flex-col border-t border-ink/15 pt-7"
+                      className="group flex h-full flex-col rounded-[14px] border border-ink/12 bg-bone p-6 transition-[transform,box-shadow,border-color] duration-300 ease-editorial hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_26px_44px_-30px_rgb(20_18_15/0.55)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:hover:translate-y-0"
                     >
                       <div className="flex items-start justify-between gap-5">
                         <div>

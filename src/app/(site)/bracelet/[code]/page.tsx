@@ -115,7 +115,7 @@ export default async function BraceletPassportPage({ params }: { params: { code:
               </h2>
               <dl className="mt-5 border-t border-ink/15">
                 <DataRow k="Bracelet ID" v={bracelet.code} />
-                <DataRow k="Collection" v={bracelet.collection} mono={false} />
+                <DataRow k="Collection" v={bracelet.collection || "The Collection"} mono={false} />
                 <DataRow k="Edition" v={`${bracelet.editionNumber} of ${bracelet.editionSize}`} />
                 <DataRow k="Origin" v={`${bracelet.community.county}, Kenya`} mono={false} />
                 <DataRow k="Artisan" v={bracelet.artisan.name} mono={false} />

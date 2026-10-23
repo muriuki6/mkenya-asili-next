@@ -27,7 +27,7 @@ export default function ArtisanForm({
   error?: string;
 }) {
   return (
-    <form action={action} className="mt-6 max-w-xl space-y-5">
+    <form action={action} className="admin-form mt-6 space-y-5">
       {error && <Alert tone="error">{error}</Alert>}
       {artisan?.id && <input type="hidden" name="id" value={artisan.id} />}
       <Field label="Community" htmlFor="communityId">

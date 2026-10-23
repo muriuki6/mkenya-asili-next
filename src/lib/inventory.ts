@@ -27,15 +27,6 @@ async function requireInventoryAdmin() {
   return assertPermission("inventory.manage");
 }
 
-/** The design's unsold pieces, oldest edition number first, for a deterministic pick. */
-async function availablePieces(designId: string) {
-  return db
-    .select({ id: bracelets.id, code: bracelets.code, editionNumber: bracelets.editionNumber })
-    .from(bracelets)
-    .where(and(eq(bracelets.designId, designId), eq(bracelets.status, "IN_STOCK")))
-    .orderBy(bracelets.editionNumber);
-}
-
 async function currentQty(tx: Pick<typeof db, "select">, designId: string) {
   const [row] = await tx
     .select({ n: sql<number>`count(*)` })
@@ -56,18 +47,32 @@ async function currentQty(tx: Pick<typeof db, "select">, designId: string) {
  * screen. Inventing rows here would produce pieces with no code, no artisan and
  * no tag, which is precisely the fiction this platform is not built on.
  */
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/** The IN_STOCK count, read inside a transaction. */
+async function qtyIn(tx: Tx, designId: string): Promise<number> {
+  const [row] = await tx
+    .select({ n: sql<number>`count(*)` })
+    .from(bracelets)
+    .where(and(eq(bracelets.designId, designId), eq(bracelets.status, "IN_STOCK")));
+  return Number(row?.n ?? 0);
+}
+
+/*
+ * Both operations below run their writes in one transaction. The permission
+ * check happens first and the audit entry is written after commit.
+ */
 export async function releaseStock(designId: string, count: number, reason: string) {
   if (!Number.isInteger(count) || count <= 0) {
     throw new InventoryError("Choose how many pieces to release.");
   }
+  const actor = await requireInventoryAdmin();
 
-  return db.transaction(async (tx) => {
-    const actor = await requireInventoryAdmin();
-
+  const result = await db.transaction(async (tx) => {
     const [design] = await tx.select({ id: designs.id, name: designs.name }).from(designs).where(eq(designs.id, designId)).limit(1);
     if (!design) throw new InventoryError("That design no longer exists.");
 
-    const previousQty = await currentQty(tx as never, designId);
+    const previousQty = await qtyIn(tx, designId);
 
     // Releasable = exists, but not currently sellable. Deliberately excludes
     // ACTIVATED pieces: once a piece has a passport opened against it, taking it
@@ -86,36 +91,36 @@ export async function releaseStock(designId: string, count: number, reason: stri
     }
 
     for (const piece of releasable) {
-      await tx
-        .update(bracelets)
-        .set({ status: "IN_STOCK", ownerId: null })
-        .where(eq(bracelets.id, piece.id));
+      await tx.update(bracelets).set({ status: "IN_STOCK", ownerId: null }).where(eq(bracelets.id, piece.id));
     }
 
     const newQty = previousQty + releasable.length;
-    await tx.insert(inventoryMovements).values({
-      designId,
-      change: releasable.length,
-      previousQty,
-      newQty,
-      source: "ADJUSTMENT",
-      reason,
-      adminId: actor.user.id,
-      adminName: actor.user.name
-    });
-
-    await recordAudit({
-      actorId: actor.user.id,
-      actorName: actor.user.name,
-      action: "inventory.release",
-      resource: "design",
-      resourceId: designId,
-      oldValue: { inStock: previousQty },
-      newValue: { inStock: newQty, codes: releasable.map((p) => p.code), reason }
-    });
+    await tx.insert(inventoryMovements)
+      .values({
+        designId,
+        change: releasable.length,
+        previousQty,
+        newQty,
+        source: "ADJUSTMENT",
+        reason,
+        adminId: actor.user.id,
+        adminName: actor.user.name
+      });
 
     return { newQty, previousQty, codes: releasable.map((p) => p.code) };
   });
+
+  await recordAudit({
+    actorId: actor.user.id,
+    actorName: actor.user.name,
+    action: "inventory.release",
+    resource: "design",
+    resourceId: designId,
+    oldValue: { inStock: result.previousQty },
+    newValue: { inStock: result.newQty, codes: result.codes, reason }
+  });
+
+  return result;
 }
 
 /**
@@ -130,21 +135,24 @@ export async function withdrawStock(designId: string, count: number, reason: str
   if (!Number.isInteger(count) || count <= 0) {
     throw new InventoryError("Choose how many pieces to withdraw.");
   }
+  const actor = await requireInventoryAdmin();
 
-  return db.transaction(async (tx) => {
-    const actor = await requireInventoryAdmin();
-
+  const result = await db.transaction(async (tx) => {
     const [design] = await tx.select({ id: designs.id }).from(designs).where(eq(designs.id, designId)).limit(1);
     if (!design) throw new InventoryError("That design no longer exists.");
 
-    const previousQty = await currentQty(tx as never, designId);
+    const previousQty = await qtyIn(tx, designId);
     if (previousQty < count) {
       throw new InventoryError(`Only ${previousQty} piece${previousQty === 1 ? "" : "s"} of this design are in stock.`);
     }
 
     // Oldest first, so withdrawing N pieces is stable and explainable.
-    const available = await availablePieces(designId);
-    const taken = available.slice(0, count);
+    const taken = await tx
+      .select({ id: bracelets.id, code: bracelets.code, editionNumber: bracelets.editionNumber })
+      .from(bracelets)
+      .where(and(eq(bracelets.designId, designId), eq(bracelets.status, "IN_STOCK")))
+      .orderBy(bracelets.editionNumber)
+      .limit(count);
 
     for (const piece of taken) {
       await tx
@@ -154,29 +162,32 @@ export async function withdrawStock(designId: string, count: number, reason: str
     }
 
     const newQty = previousQty - taken.length;
-    await tx.insert(inventoryMovements).values({
-      designId,
-      change: -taken.length,
-      previousQty,
-      newQty,
-      source: "ADJUSTMENT",
-      reason,
-      adminId: actor.user.id,
-      adminName: actor.user.name
-    });
-
-    await recordAudit({
-      actorId: actor.user.id,
-      actorName: actor.user.name,
-      action: "inventory.withdraw",
-      resource: "design",
-      resourceId: designId,
-      oldValue: { inStock: previousQty },
-      newValue: { inStock: newQty, codes: taken.map((p) => p.code), reason }
-    });
+    await tx.insert(inventoryMovements)
+      .values({
+        designId,
+        change: -taken.length,
+        previousQty,
+        newQty,
+        source: "ADJUSTMENT",
+        reason,
+        adminId: actor.user.id,
+        adminName: actor.user.name
+      });
 
     return { newQty, previousQty, codes: taken.map((p) => p.code) };
   });
+
+  await recordAudit({
+    actorId: actor.user.id,
+    actorName: actor.user.name,
+    action: "inventory.withdraw",
+    resource: "design",
+    resourceId: designId,
+    oldValue: { inStock: result.previousQty },
+    newValue: { inStock: result.newQty, codes: result.codes, reason }
+  });
+
+  return result;
 }
 
 /**

@@ -13,6 +13,7 @@ import { CtaLink } from "@/components/ui/Button";
 import { Photo } from "@/components/media/Photo";
 import { photo, COMMUNITY_PHOTOS } from "@/lib/media";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { getPrimaryImagesBySlug } from "@/lib/queries/design-images";
 import { Stat } from "@/components/ui/Stat";
 import HeroTap from "@/components/home/HeroTap";
 import StoryScroll from "@/components/home/StoryScroll";
@@ -69,6 +70,28 @@ const SAFEGUARDS = [
   "Commercial permissions"
 ];
 
+const ico = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+function RowIcon({ name }: { name: "book" | "tag" | "calendar" | "star" | "rocket" | "trend" | "globe" | "monitor" }) {
+  const paths: Record<string, React.ReactNode> = {
+    book: <><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5Z" /><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5Z" /></>,
+    tag: <><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.2 7.2a1 1 0 0 1-1.4 0Z" /><circle cx="8" cy="8" r="1.4" /></>,
+    calendar: <><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
+    star: <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8Z" />,
+    rocket: <><path d="M14 4c3.6 0 6 2.4 6 6-2.2 3.6-5 6-8.5 7l-4.5-4.5C7.9 9 10.4 6.2 14 4Z" /><circle cx="14.5" cy="9.5" r="1.5" /><path d="M7 14c-2 .3-3 1.7-3.5 4.5 2.8-.5 4.2-1.5 4.5-3.5M9 18.5c-.2 2-.8 3-1.8 3" /></>,
+    trend: <><path d="M3 18 9.5 11.5l4 4L21 7" /><path d="M15 7h6v6" /></>,
+    globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" /></>,
+    monitor: <><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M9 20h6M12 16v4" /></>
+  };
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...ico}>
+      {paths[name]}
+    </svg>
+  );
+}
+
+const CIRCLE_ICONS = ["book", "tag", "calendar", "star"] as const;
+const ROADMAP_ICONS = ["rocket", "trend", "globe", "monitor"] as const;
+
 const CIRCLE_POINTS = [
   "Cultural stories and artisan features",
   "Product launches and limited editions",
@@ -79,6 +102,7 @@ const CIRCLE_POINTS = [
 export default async function HomePage() {
   let featured: Awaited<ReturnType<typeof getFeaturedBracelet>> = null;
   let newest: Awaited<ReturnType<typeof getShopListing>>["items"] = [];
+  let primaryImages: Awaited<ReturnType<typeof getPrimaryImagesBySlug>> = new Map();
   let communities: Awaited<ReturnType<typeof getAllCommunities>> = [];
   let impact: Awaited<ReturnType<typeof getImpactSummary>> | null = null;
   let prices: Awaited<ReturnType<typeof getPriceRange>> | null = null;
@@ -94,6 +118,7 @@ export default async function HomePage() {
     ]);
     featured = featuredRow;
     newest = listing.items;
+    primaryImages = await getPrimaryImagesBySlug(newest.map((it) => it.designSlug));
     communities = communityRows;
     impact = impactSummary;
     prices = priceRange;
@@ -233,7 +258,7 @@ export default async function HomePage() {
                       designColors: featured.designColors,
                       artisanName: featured.artisanName,
                       communityName: featured.communityName,
-                      collection: featured.collection,
+                      collection: featured.collection || "The Collection",
                       editionNumber: featured.editionNumber,
                       editionSize: featured.editionSize,
                       county: featured.county,
@@ -272,7 +297,7 @@ export default async function HomePage() {
           designStory={featured.designStory}
           designSymbolic={featured.designSymbolic}
           designTradition={featured.designTradition}
-          collection={featured.collection}
+          collection={featured.collection || "The Collection"}
           editionNumber={featured.editionNumber}
           editionSize={featured.editionSize}
           artisan={story.artisan}
@@ -291,7 +316,7 @@ export default async function HomePage() {
               author: "",
               license: ""
             },
-            photo("craft-beadwork"),
+            photo("craft-hands-beading"),
             photo(COMMUNITY_PHOTOS[story.community?.slug ?? ""] ?? "craft-cloth"),
             photo("place-market"),
             photo("person-village")
@@ -302,7 +327,7 @@ export default async function HomePage() {
       {/* ═══════════════ THE ARGUMENT ═══════════════ */}
       <Section id="why" labelledBy="why-title">
         <Container>
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <p className="eyebrow flex items-center gap-3">
                 <span aria-hidden="true" className="h-px w-8 bg-brand/40" />
@@ -321,7 +346,7 @@ export default async function HomePage() {
                 <p className="font-mono text-label uppercase tracking-wider text-stone">
                   The usual way
                 </p>
-                <p className="font-display text-title-sm text-stone">
+                <p className="flex flex-wrap font-display text-title-sm text-stone">
                   {["Product", "Image", "Price", "Checkout"].map((w, i) => (
                     <span key={w}>
                       {i > 0 && <span className="mx-2 text-stone/50">&rarr;</span>}
@@ -403,7 +428,7 @@ export default async function HomePage() {
             />
             <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
               {newest.map((item) => (
-                <ProductCard key={item.code} item={item} />
+                <ProductCard key={item.code} item={item} image={primaryImages.get(item.designSlug) ?? null} />
               ))}
             </div>
           </Container>
@@ -563,60 +588,78 @@ export default async function HomePage() {
                 title="Join the Asili Circle, if you want to."
                 lede="After the tap, a customer can choose to belong to a community of people who carry Kenyan culture with them."
               />
-              <ul className="mt-10 border-t border-ink/15">
-                {CIRCLE_POINTS.map((p) => (
-                  <li
-                    key={p}
-                    className="flex items-center gap-4 border-b border-ink/15 py-4 font-display text-[1.2rem] text-ink"
-                  >
-                    <Arrow className="text-brand" />
-                    {p}
+              <ul className="mt-8 space-y-2.5">
+                {CIRCLE_POINTS.map((p, i) => (
+                  <li key={p}>
+                    <Link
+                      href="/circle"
+                      className="paper-card group flex items-center gap-4 px-3 py-2.5 text-[0.95rem] text-ink transition-colors hover:border-brand/40"
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-tint/60 text-brand">
+                        <RowIcon name={CIRCLE_ICONS[i % CIRCLE_ICONS.length]} />
+                      </span>
+                      <span className="flex-1">{p}</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="mr-2 text-stone transition-transform group-hover:translate-x-0.5" {...ico}>
+                        <path d="m9 6 6 6-6 6" />
+                      </svg>
+                    </Link>
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 max-w-md text-[0.9375rem] leading-relaxed text-stone">
+              <p className="mt-6 max-w-xs border-l-2 border-brand/50 pl-4 text-[0.875rem] leading-relaxed text-stone">
                 Participation is voluntary. Nobody is added by buying a bracelet.
               </p>
-              <div className="mt-8">
-                <CtaLink href="/circle">Explore the Circle</CtaLink>
-              </div>
+              <Link href="/circle" className="mt-5 inline-flex items-center gap-2 border-b border-brand/40 pb-0.5 text-[0.875rem] font-medium text-brand transition-colors hover:border-brand hover:text-ink">
+                Explore the Circle <span aria-hidden="true">&rarr;</span>
+              </Link>
             </div>
 
             <figure>
-              <div className="border border-ink/15 bg-bone-dim p-6 sm:p-8">
+              <div className="paper-card relative overflow-hidden p-4 sm:p-6">
                 <svg
-                  viewBox="0 0 520 230"
+                  viewBox="0 0 520 260"
                   role="img"
-                  aria-label="A recorded journey: made in Samburu, activated in Nairobi, worn in Manchester."
-                  className="h-auto w-full"
+                  aria-label="A recorded journey: made in Samburu, activated in Nairobi, on to Mombasa, now in Manchester."
+                  className="-mx-4 -mb-4 h-auto w-[calc(100%+2rem)] max-w-none sm:-mx-6 sm:-mb-6 sm:w-[calc(100%+3rem)]"
                 >
+                  {/* distant hills and an acacia, drawn in sand tones */}
+                  <path d="M0 215 C60 170 110 165 170 200 C230 150 300 140 360 190 C410 165 470 170 520 205 V260 H0Z" fill="#EFE3D2" />
+                  <path d="M0 232 C80 205 150 210 220 228 C300 200 400 205 520 232 V260 H0Z" fill="#E8D8C2" />
+                  <g fill="#D9C4A5" opacity="0.9">
+                    <rect x="446" y="188" width="4" height="30" />
+                    <path d="M414 192c10-14 50-14 70 0-20-5-50-5-70 0Z" />
+                    <path d="M424 184c10-12 40-12 56 0-16-4-40-4-56 0Z" />
+                  </g>
                   <path
-                    d="M60 160 C120 120 160 120 215 128 C310 142 360 60 430 62"
+                    d="M72 168 C110 150 140 142 190 144 C250 146 270 118 305 108 C350 96 395 70 455 60"
                     fill="none"
                     stroke="rgb(var(--brand-rgb))"
                     strokeWidth="1.6"
-                    strokeDasharray="2 7"
+                    strokeDasharray="1.5 6"
                     strokeLinecap="round"
                   />
-                  <circle cx="60" cy="160" r="6" fill="rgb(var(--danger-rgb))" />
-                  <circle cx="215" cy="128" r="6" fill="rgb(var(--brand-deep-rgb))" />
-                  <circle cx="430" cy="62" r="6" fill="rgb(var(--brand-rgb))" />
+                  {[
+                    [72, 168],
+                    [190, 144],
+                    [305, 108],
+                    [455, 60]
+                  ].map(([x, y]) => (
+                    <g key={x} transform={`translate(${x} ${y})`}>
+                      <path d="M0 0C-7-9-9-14-9-19a9 9 0 0 1 18 0c0 5-2 10-9 19Z" fill="rgb(var(--brand-deep-rgb))" />
+                      <circle cy="-19" r="3.4" fill="#FAF7F1" />
+                    </g>
+                  ))}
                   <g
                     fontFamily="var(--font-mono), monospace"
-                    fontSize="11.5"
+                    fontSize="10.5"
                     letterSpacing="1.2"
                     fill="rgb(var(--stone-rgb))"
                     textAnchor="middle"
                   >
-                    <text x="60" y="194">
-                      MADE IN SAMBURU
-                    </text>
-                    <text x="215" y="162">
-                      ACTIVATED IN NAIROBI
-                    </text>
-                    <text x="430" y="98">
-                      WORN IN MANCHESTER
-                    </text>
+                    <text x="72" y="196">MADE IN</text><text x="72" y="210">SAMBURU</text>
+                    <text x="190" y="172">ACTIVATED IN</text><text x="190" y="186">NAIROBI</text>
+                    <text x="305" y="136">ON TO</text><text x="305" y="150">MOMBASA</text>
+                    <text x="455" y="88">NOW IN</text><text x="455" y="102">MANCHESTER</text>
                   </g>
                 </svg>
               </div>
@@ -630,29 +673,37 @@ export default async function HomePage() {
       </Section>
 
       {/* ═══════════════ ROADMAP ═══════════════ */}
-      <Section tone="brand">
+      <Section>
         <Container>
           <SectionHeader
-            tone="dark"
-            eyebrow="Where this is going"
+            eyebrow="Our journey"
             title="The bracelet is the first product, not the last."
             lede="A single object that carries identity, provenance and proof. The same record works for leather, textiles, art and home goods."
           />
-          <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {ROADMAP.map((r, i) => (
-              <li key={r.name} className="border-t border-bone/25 pt-5">
-                <span className="font-mono text-label tabular-nums text-brand-tint">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-3 font-display text-title-sm text-bone">{r.name}</h3>
-                <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-bone/60">{r.text}</p>
+              <li key={r.name} className="paper-card relative flex flex-col p-6">
+                <div className="flex items-start justify-between">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-bone-dim font-mono text-label tabular-nums text-stone">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-brand"><RowIcon name={ROADMAP_ICONS[i % ROADMAP_ICONS.length]} /></span>
+                </div>
+                <h3 className="mt-5 font-display text-title-sm text-ink">{r.name}</h3>
+                <p className="mt-2.5 flex-1 text-[0.9375rem] leading-relaxed text-stone">{r.text}</p>
+                <div className="mt-6 flex items-center justify-between">
+                  <span aria-hidden="true" className="h-px w-8 bg-brand/60" />
+                  <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full border border-brand/40 text-brand">
+                    <svg width="12" height="12" viewBox="0 0 24 24" {...ico}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                  </span>
+                </div>
               </li>
             ))}
           </ol>
 
-          <p className="mt-20 max-w-3xl border-t border-bone/20 pt-12 font-display text-[clamp(1.6rem,1.1rem+2vw,2.6rem)] leading-[1.12] text-bone">
+          <p className="mt-16 max-w-3xl border-t border-ink/10 pt-10 font-display text-[clamp(1.6rem,1.1rem+2vw,2.6rem)] leading-[1.12] text-ink">
             Every product carries a story.{" "}
-            <span className="text-brand-tint">The story belongs to the people who lived it.</span>
+            <span className="text-brand">The story belongs to the people who lived it.</span>
           </p>
         </Container>
       </Section>

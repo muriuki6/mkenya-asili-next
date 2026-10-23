@@ -29,6 +29,13 @@ export const PERMISSIONS = [
   // bundled into a content or shop role by accident.
   ["audit", "view"],
 
+  // Database management. `view` covers the overview, the explorer, read-only
+  // SQL and exports; `backup` is the power to write and download backup files.
+  // Neither is held by any role but SUPER_ADMIN (via "*"), and there is
+  // deliberately no write permission: the console cannot modify data at all.
+  ["database", "view"],
+  ["database", "backup"],
+
   // Shop
   ["products", "view"],
   ["products", "create"],
@@ -47,6 +54,13 @@ export const PERMISSIONS = [
   ["inventory", "manage"],
   ["orders", "view"],
   ["orders", "update"],
+
+  // Payments. `view` reads payments and their history; `verify` asks the
+  // provider what really happened (it can never force a success); `refund`
+  // records money returned to a customer and is SUPER_ADMIN only.
+  ["payments", "view"],
+  ["payments", "verify"],
+  ["payments", "refund"],
 
   // Content
   //
@@ -187,7 +201,9 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, PermissionSet> = {
     "inventory.view",
     "inventory.manage",
     "orders.view",
-    "orders.update"
+    "orders.update",
+    "payments.view",
+    "payments.verify"
   ],
 
   CONTENT_ADMIN: [
@@ -244,6 +260,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, PermissionSet> = {
     "users.update",
     "orders.view",
     "orders.update",
+    "payments.view",
     "passports.view"
   ],
 

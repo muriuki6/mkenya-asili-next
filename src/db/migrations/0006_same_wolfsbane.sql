@@ -46,4 +46,4 @@ ALTER TABLE `users` ADD `show_location` integer DEFAULT true NOT NULL;--> statem
 ALTER TABLE `users` ADD `job_title` text;--> statement-breakpoint
 ALTER TABLE `users` ADD `staff_bio` text;--> statement-breakpoint
 CREATE INDEX `user_addresses_user_idx` ON `user_addresses` (`user_id`);--> statement-breakpoint
-CREATE UNIQUE INDEX `users_handle_idx` ON `users` (`handle`);--> statement-breakpoint
+CREATE UNIQUE INDEX `users_handle_idx` ON `users` (`handle`);

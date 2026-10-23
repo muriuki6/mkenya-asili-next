@@ -3,6 +3,7 @@ import Link from "next/link";
 import { listAdmins } from "@/lib/admin/user-management";
 import { requirePermission, actorCan } from "@/lib/admin/actor";
 import { Chip } from "@/components/ui/SectionHeader";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDate } from "@/lib/money";
 
@@ -49,16 +50,15 @@ export default async function AdminStaffPage() {
           />
         </div>
       ) : (
-        <ul className="mt-10 border-t border-ink/15">
+        <ul className="mt-8 space-y-3">
           {rows.map((a) => (
-            <li
-              key={a.id}
-              className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b border-ink/15 py-5"
-            >
+            <li key={a.id} className="admin-row">
+              <div className="flex min-w-0 items-start gap-3.5">
+              <UserAvatar name={a.name} src={a.avatarSrc} initialsOf={2} className="h-11 w-11" initialsClassName="text-[0.75rem]" />
               <div className="min-w-0">
                 <Link
                   href={`/admin/admins/${a.id}`}
-                  className="text-[0.9375rem] text-ink underline-offset-4 hover:underline"
+                  className="block truncate text-[0.9375rem] font-medium text-ink underline-offset-4 hover:underline"
                 >
                   {a.name}
                 </Link>
@@ -74,6 +74,7 @@ export default async function AdminStaffPage() {
                     ))
                   )}
                 </div>
+              </div>
               </div>
 
               <div className="flex items-center gap-4">

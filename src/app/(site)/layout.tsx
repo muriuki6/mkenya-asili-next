@@ -5,9 +5,14 @@ import { db } from "@/db/client";
 import { notifications as notificationsTable } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { fontVariables } from "@/lib/fonts";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
+import { SiteBackdrop } from "@/components/layout/SiteBackdrop";
 import { MainFrame } from "@/components/layout/MainFrame";
+import { ConsentBanner } from "@/components/consent/ConsentBanner";
+import { Analytics } from "@/components/consent/Analytics";
+import { ANALYTICS, hasOptionalScripts } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -84,9 +89,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         Skip to content
       </a>
 
+      <SiteBackdrop />
+      <AnnouncementBar />
       <SiteHeader user={user} cartCount={cartCount} unreadCount={unreadCount} />
       <MainFrame>{children}</MainFrame>
       <SiteFooter />
+      <ConsentBanner enabled={hasOptionalScripts} />
+      <Analytics gaId={ANALYTICS.gaId} plausibleDomain={ANALYTICS.plausibleDomain} />
     </>
   );
 }

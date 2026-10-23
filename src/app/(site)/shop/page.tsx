@@ -3,6 +3,8 @@ import { db } from "@/db/client";
 import { communities as communitiesTable } from "@/db/schema";
 import { getShopListing, getAllCollections, type ShopSort } from "@/lib/queries/shop";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { getPrimaryImagesBySlug } from "@/lib/queries/design-images";
+import { publishedCategoryNames } from "@/lib/queries/collections";
 import { ShopFilterBar } from "@/components/shop/ShopFilterBar";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -20,36 +22,39 @@ const VALID_SORTS: ShopSort[] = ["newest", "price_asc", "price_desc", "name_asc"
 export default async function ShopPage({
   searchParams
 }: {
-  searchParams: { q?: string; community?: string; collection?: string; sort?: string; page?: string };
+  searchParams: { q?: string; community?: string; collection?: string; category?: string; sort?: string; page?: string };
 }) {
   const sort = VALID_SORTS.includes(searchParams.sort as ShopSort)
     ? (searchParams.sort as ShopSort)
     : "newest";
   const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
 
-  const [{ items, totalPages, totalCount }, communities, collections] = await Promise.all([
+  const [{ items, totalPages, totalCount }, communities, collections, categories] = await Promise.all([
     getShopListing({
       search: searchParams.q,
       community: searchParams.community,
       collection: searchParams.collection,
+      category: searchParams.category,
       sort,
       page
     }),
     db.select({ slug: communitiesTable.slug, name: communitiesTable.name }).from(communitiesTable),
-    getAllCollections()
+    getAllCollections(),
+    publishedCategoryNames()
   ]);
+  const primaryImages = await getPrimaryImagesBySlug(items.map((it) => it.designSlug));
 
   return (
     <>
       <section className="relative isolate overflow-hidden bg-ink text-bone">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/img/NFC%20bracelet.jpg"
-          alt="A hand-strung beaded bracelet with its NFC passport tag"
+          src="/img/feat-beadwork-set.webp"
+          alt="Hand-beaded earrings, a collar necklace, bracelets and a handbag against the Kenyan savanna"
           fetchPriority="high"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/20" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1a0a0c]/95 via-[#2a0e12]/70 to-[#2a0e12]/10" />
         <Container className="grid min-h-[430px] items-end gap-10 pb-12 pt-32 sm:min-h-[500px] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pb-16">
           <div className="max-w-2xl">
             <p className="eyebrow-inv flex items-center gap-3">
@@ -57,7 +62,7 @@ export default async function ShopPage({
               One of a kind · Made in Kenya
             </p>
             <h1 className="mt-6 max-w-2xl font-display text-[clamp(2.6rem,1.8rem+4vw,5rem)] leading-[0.98] text-bone">
-              The Collection
+              The <em className="italic text-brand-tint">Collection</em>
             </h1>
             <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-bone/75 sm:text-lg">
               Each bracelet is made once, carries a digital passport, and names the maker and community behind it.
@@ -91,10 +96,12 @@ export default async function ShopPage({
         <ShopFilterBar
           communities={communities}
           collections={collections}
+          categories={categories}
           current={{
             search: searchParams.q,
             community: searchParams.community,
             collection: searchParams.collection,
+            category: searchParams.category,
             sort
           }}
         />
@@ -109,7 +116,7 @@ export default async function ShopPage({
           ) : (
             <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((item) => (
-                <ProductCard key={item.code} item={item} />
+                <ProductCard key={item.code} item={item} image={primaryImages.get(item.designSlug) ?? null} />
               ))}
             </div>
           )}

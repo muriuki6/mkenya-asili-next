@@ -50,7 +50,7 @@ export function HeaderLogo({
         <span
           className={clsx(
             "mt-1 font-mono text-[0.5625rem] uppercase leading-none transition-[letter-spacing,color,opacity] duration-500 ease-editorial",
-            "tracking-[0.19em] group-hover/logo:tracking-[0.235em]",
+            "tracking-[0.19em] group-hover/logo:tracking-[0.235em] max-[340px]:hidden",
             tone === "dark" ? "text-brand-tint/85" : "text-brand/80"
           )}
         >

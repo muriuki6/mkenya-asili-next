@@ -13,7 +13,7 @@ import { Chip } from "@/components/ui/SectionHeader";
 import { Alert } from "@/components/ui/Alert";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
-import { Stat } from "@/components/ui/Stat";
+import { StatTile } from "@/components/admin/StatTile";
 import StockAdjustmentForm from "@/components/admin/StockAdjustmentForm";
 import MovementTable from "@/components/admin/MovementTable";
 import { Swatch } from "@/components/ui/Swatch";
@@ -88,10 +88,11 @@ export default async function AdminInventoryPage({
         </p>
       </div>
 
-      <div className="mt-8 grid gap-px border border-ink/15 bg-ink/15 sm:grid-cols-3">
-        <Stat value={summary.inStock} label="In stock" note={`${summary.total} designs`} />
-        <Stat value={summary.low} label="Low" note="at or under threshold" />
-        <Stat value={summary.out} label="Out of stock" note="no unsold pieces" />
+      <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile icon="box" value={summary.total} label="Total designs" />
+        <StatTile icon="circleCheck" tone="ok" value={summary.inStock} label="In stock" />
+        <StatTile icon="warn" tone="warn" value={summary.low} label="Low stock" note="at or under threshold" />
+        <StatTile icon="circleX" tone="danger" value={summary.out} label="Out of stock" note="no unsold pieces" />
       </div>
 
       {searchParams.error && (
@@ -115,8 +116,8 @@ export default async function AdminInventoryPage({
               aria-current={active ? "page" : undefined}
               className={
                 active
-                  ? "border border-ink bg-ink px-3.5 py-1.5 font-mono text-label uppercase tracking-wider text-bone"
-                  : "border border-ink/20 px-3.5 py-1.5 font-mono text-label uppercase tracking-wider text-stone transition-colors hover:border-ink hover:text-ink"
+                  ? "min-h-[40px] rounded-full border border-brand bg-brand px-4 py-2 text-[0.8125rem] font-medium text-white"
+                  : "min-h-[40px] rounded-full border border-line bg-white px-4 py-2 text-[0.8125rem] font-medium text-ink/80 transition-colors hover:border-brand/50 hover:text-brand-deep"
               }
             >
               {f.label}

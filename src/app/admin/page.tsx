@@ -74,10 +74,10 @@ export default async function AdminDashboardPage() {
 
       <section className="mt-8" aria-label="Platform overview">
         <div className="mb-3 flex items-end justify-between"><div><p className="eyebrow">At a glance</p><h2 className="mt-1 font-display text-2xl">The work, today</h2></div><span className="font-mono text-[0.62rem] uppercase tracking-wider text-stone">Live database totals</span></div>
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4 xl:grid-cols-8">
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4 2xl:grid-cols-8">
           {metrics.map(([label, key, number, tone]) => <div key={key} className="admin-metric admin-card group p-4 transition duration-200 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_12px_30px_-22px_rgb(0_0_0/0.35)]">
             <div className="flex items-center justify-between"><span className="font-mono text-[0.59rem] tracking-[0.16em] text-stone">{number}</span><span className={`h-1.5 w-1.5 rounded-full transition group-hover:scale-125 ${INDICATOR[tone]}`} /></div>
-            <dd className="mt-3 font-display text-[1.8rem] leading-none tabular-nums text-ink">{key === "revenueUSD" ? formatUSD(s.revenueUSD) : key === "revenueKES" ? formatKes(usdToKes(s.revenueUSD)) : s[key]}</dd><dt className="mt-2 text-xs text-stone">{label}</dt>
+            <dd className={`mt-3 whitespace-nowrap font-display leading-none tabular-nums text-ink ${key.startsWith("revenue") ? "text-[1.35rem]" : "text-[1.8rem]"}`}>{key === "revenueUSD" ? formatUSD(s.revenueUSD) : key === "revenueKES" ? formatKes(usdToKes(s.revenueUSD)) : s[key]}</dd><dt className="mt-2 text-xs text-stone">{label}</dt>
           </div>)}
         </dl>
       </section>

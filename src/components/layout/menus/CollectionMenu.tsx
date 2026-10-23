@@ -44,6 +44,11 @@ export function CollectionMenu({
               Every piece
             </PanelLink>
           </li>
+          <li>
+            <PanelLink href="/collections" onNavigate={onNavigate}>
+              All collections
+            </PanelLink>
+          </li>
           {collections.map((c) => (
             <li key={c}>
               <PanelLink href={`/shop?collection=${encodeURIComponent(c)}`} onNavigate={onNavigate}>

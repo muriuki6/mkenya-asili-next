@@ -20,6 +20,7 @@ export default function BraceletForm({
   designs,
   artisans,
   communities,
+  collections,
   error
 }: {
   action: (formData: FormData) => void;
@@ -27,10 +28,12 @@ export default function BraceletForm({
   designs: { id: string; name: string }[];
   artisans: { id: string; name: string }[];
   communities: { id: string; name: string }[];
+  /** Managed collection names. When given, the collection is chosen rather than typed. */
+  collections?: string[];
   error?: string;
 }) {
   return (
-    <form action={action} className="mt-6 max-w-xl space-y-5">
+    <form action={action} className="admin-form mt-6 space-y-5">
       {error && <Alert tone="error">{error}</Alert>}
       {bracelet?.id && <input type="hidden" name="id" value={bracelet.id} />}
       <Field label="Code" htmlFor="code" hint="Unique, e.g. MB013">
@@ -57,7 +60,14 @@ export default function BraceletForm({
         </Field>
       </div>
       <Field label="Collection" htmlFor="collection">
-        <TextInput id="collection" name="collection" required defaultValue={bracelet?.collection ?? "Heritage Collection"} />
+        {collections && collections.length > 0 ? (
+          <Select id="collection" name="collection" required defaultValue={bracelet?.collection ?? collections[0]}>
+            {bracelet?.collection && !collections.includes(bracelet.collection) && <option value={bracelet.collection}>{bracelet.collection}</option>}
+            {collections.map((c) => <option key={c} value={c}>{c}</option>)}
+          </Select>
+        ) : (
+          <TextInput id="collection" name="collection" required defaultValue={bracelet?.collection ?? "Heritage Collection"} />
+        )}
       </Field>
       <div className="grid sm:grid-cols-2 gap-5">
         <Field label="Edition number" htmlFor="editionNumber">

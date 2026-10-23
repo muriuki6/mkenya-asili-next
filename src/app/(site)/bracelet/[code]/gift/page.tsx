@@ -90,7 +90,7 @@ export default async function GiftStoryPage({ params }: { params: { code: string
                 {bracelet.design.name}
               </dd>
               <dd className="mt-1 text-[0.875rem] text-bone/55">
-                Edition {bracelet.editionNumber} of {bracelet.editionSize} &middot; {bracelet.collection}
+                Edition {bracelet.editionNumber} of {bracelet.editionSize} &middot; {bracelet.collection || "The Collection"}
               </dd>
             </div>
           </dl>

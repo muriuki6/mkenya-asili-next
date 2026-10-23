@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HANDLE_PATTERN, RESERVED_HANDLES, normalizePhone } from "./profile-meta";
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name").max(100),
@@ -22,6 +23,80 @@ export const resetPasswordSchema = z.object({
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name").max(100)
+});
+
+const optionalText = (max: number, label: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} must be ${max} characters or fewer`)
+    // eslint-disable-next-line no-control-regex
+    .transform((v) => v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""))
+    .transform((v) => (v === "" ? null : v));
+
+const socialHandle = (label: string) =>
+  z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/^@/, ""))
+    .refine((v) => v === "" || /^[A-Za-z0-9._]{1,30}$/.test(v), `${label}: use letters, numbers, dots or underscores`)
+    .transform((v) => (v === "" ? null : v));
+
+/** Everything the settings form can change. Email and role are never in here. */
+export const profileUpdateSchema = z.object({
+  name: z.string().trim().min(2, "Enter your full name").max(100),
+  displayName: optionalText(60, "Display name"),
+  handle: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine(
+      (v) => v === "" || (HANDLE_PATTERN.test(v) && !RESERVED_HANDLES.has(v)),
+      "Handles are 3 to 30 characters: lowercase letters, numbers and hyphens, and not a reserved word"
+    )
+    .transform((v) => (v === "" ? null : v)),
+  bio: optionalText(280, "Your story"),
+  location: optionalText(80, "Place"),
+  county: optionalText(60, "County"),
+  phone: z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      if (v === "") return null;
+      const n = normalizePhone(v);
+      if (!n) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Enter a valid phone number, e.g. 0712 345 678 or +254712345678" });
+        return z.NEVER;
+      }
+      return n;
+    }),
+  socialInstagram: socialHandle("Instagram"),
+  socialX: socialHandle("X"),
+  socialTikTok: socialHandle("TikTok"),
+  socialWebsite: z
+    .string()
+    .trim()
+    .max(200, "Website must be 200 characters or fewer")
+    .transform((v) => (v === "" ? "" : /^https?:\/\//i.test(v) ? v : `https://${v}`))
+    .refine((v) => {
+      if (v === "") return true;
+      try {
+        return ["http:", "https:"].includes(new URL(v).protocol);
+      } catch {
+        return false;
+      }
+    }, "Enter a valid website address")
+    .transform((v) => (v === "" ? null : v)),
+  preferredLanguage: z.enum(["en", "sw"]),
+  preferredCurrency: z.enum(["USD", "KES"]),
+  notifyEmail: z.boolean(),
+  notifySms: z.boolean(),
+  notifyOrderUpdates: z.boolean(),
+  notifyStories: z.boolean(),
+  notifyCircle: z.boolean(),
+  showPublicPassport: z.boolean(),
+  showBracelets: z.boolean(),
+  showLocation: z.boolean()
 });
 
 export const passwordChangeSchema = z

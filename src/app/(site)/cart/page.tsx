@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCartItems } from "@/lib/cart";
+import { getDesignImages } from "@/lib/queries/design-images";
+import { Photo } from "@/components/media/Photo";
 import { Swatch } from "@/components/ui/Swatch";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -15,6 +16,12 @@ export default async function CartPage() {
   const items = await getCartItems();
   const total = items.reduce((sum, i) => sum + i.priceUSD, 0);
   const count = items.length;
+  // Each item shows its own primary photograph; the drawn colourway is only the fallback.
+  const photos = new Map<string, { id: string; alt: string } | null>();
+  for (const designId of new Set(items.map((i) => i.designId))) {
+    const imgs = await getDesignImages(designId);
+    photos.set(designId, imgs[0] ? { id: imgs[0].id, alt: imgs[0].alt } : null);
+  }
 
   return (
     <>
@@ -23,30 +30,58 @@ export default async function CartPage() {
         title={count > 0 ? `${count} ${count === 1 ? "piece" : "pieces"}, reserved for you.` : "Nothing in your cart yet."}
         lede="Each bracelet in here is a unique, one-off piece. Nothing is restocked, so an item in your cart is an item that will not come back."
         meta={count > 0 ? <>{formatUSD(total)} before shipping</> : undefined}
+        aside={
+          count === 0 ? (
+            <Photo
+              name="craft-basket"
+              ratio="wide"
+              priority
+              sizes="(min-width: 1024px) 42vw, 92vw"
+              className="rounded-[14px] shadow-[0_30px_60px_-40px_rgb(20_18_15/0.6)]"
+            />
+          ) : undefined
+        }
+        actions={count === 0 ? <LinkButton href="/shop" size="lg">Browse the collection</LinkButton> : undefined}
       />
 
       <Container className="pb-24">
         {items.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState
-              title="Your cart is empty"
-              body="Browse the collection to find a piece with a story that speaks to you."
-              action={<LinkButton href="/shop" size="lg">Browse the collection</LinkButton>}
-            />
-          </div>
+          <ul className="mt-2 grid gap-6 border-t border-ink/12 pt-10 sm:grid-cols-3">
+            {[
+              { t: "One of a kind", b: "Every bracelet is made once. Nothing is restocked." },
+              { t: "A passport with every piece", b: "Its maker, community and pattern meaning, on record." },
+              { t: "Named makers", b: "Sixty percent of each sale goes to the artisan." }
+            ].map((x) => (
+              <li key={x.t} className="flex items-start gap-4">
+                <span aria-hidden="true" className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full border border-brand/30 bg-brand/5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-brand" />
+                </span>
+                <div>
+                  <p className="font-display text-[1.05rem] text-ink">{x.t}</p>
+                  <p className="mt-1 text-[0.875rem] leading-relaxed text-stone">{x.b}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         ) : (
           <div className="mt-4 grid gap-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
             <section aria-label="Items in your cart">
-              <ul className="border-t border-ink/15">
+              <ul className="space-y-4">
                 {items.map((item) => (
                   <li
                     key={item.id}
-                    className="flex flex-wrap items-start gap-x-7 gap-y-4 border-b border-ink/15 py-8 sm:flex-nowrap"
+                    className="flex flex-wrap items-start gap-x-6 gap-y-4 rounded-[14px] border border-ink/12 bg-bone p-5 transition-shadow duration-300 hover:shadow-[0_22px_40px_-30px_rgb(20_18_15/0.5)] sm:flex-nowrap sm:p-6"
                   >
                     <div className="relative h-[88px] w-[112px] flex-none overflow-hidden bg-bone-dim">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/img/NFC%20bracelet.jpg" alt="Hand-strung beaded NFC bracelet from the collection" loading="lazy" className="h-full w-full object-cover" />
-                      <span className="absolute bottom-1 right-1 grid h-10 w-10 place-items-center rounded-full border border-bone/70 bg-bone shadow"><Swatch colors={item.designColors} size={34} beads={14} /></span>
+                      {photos.get(item.designId) ? (
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/api/product-image/${photos.get(item.designId)!.id}?size=thumb`} alt={photos.get(item.designId)!.alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                          <span className="absolute bottom-1 right-1 grid h-10 w-10 place-items-center rounded-full border border-bone/70 bg-bone shadow"><Swatch colors={item.designColors} size={34} beads={14} /></span>
+                        </>
+                      ) : (
+                        <div className="grid h-full w-full place-items-center"><Swatch colors={item.designColors} size={72} beads={22} label={`Colourway of ${item.designName}`} /></div>
+                      )}
                     </div>
 
                     <div className="min-w-0 flex-1">
@@ -97,7 +132,7 @@ export default async function CartPage() {
 
             {/* ── Summary ── */}
             <aside className="lg:sticky lg:top-28 lg:self-start">
-              <div className="border-t border-ink/15 pt-6">
+              <div className="rounded-[14px] border border-ink/12 bg-bone p-6 shadow-[0_22px_40px_-34px_rgb(20_18_15/0.45)]">
                 <h2 className="font-mono text-label uppercase tracking-wider text-stone">
                   Summary
                 </h2>

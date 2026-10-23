@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import Link from "next/link";
 import { MEMBER_ROLE_LABELS, listMembers } from "@/lib/admin/members";
 import { actorCan, requirePermission } from "@/lib/admin/actor";
@@ -11,7 +12,8 @@ import { getCommunityOptions } from "@/lib/queries/admin";
 import { AdminPageHeader } from "@/components/admin/AdminChrome";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { Alert } from "@/components/ui/Alert";
-import { Badge } from "@/components/ui/Badge";
+import { FilterBar, FilterSelect } from "@/components/admin/FilterBar";
+import { AdminIcon } from "@/components/admin/AdminIcon";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { formatDate } from "@/lib/money";
@@ -87,9 +89,9 @@ export default async function AdminMembersPage({
           canManage ? (
             <Link
               href={communityId ? `/admin/members/new?community=${communityId}` : "/admin/members/new"}
-              className="min-h-[42px] rounded-[3px] bg-ink px-5 py-2.5 text-[0.875rem] font-medium text-bone transition-opacity hover:opacity-90"
+              className="admin-btn !min-h-[3rem]"
             >
-              Add member
+              <span aria-hidden="true" className="text-lg leading-none">+</span> Add member
             </Link>
           ) : undefined
         }
@@ -109,79 +111,38 @@ export default async function AdminMembersPage({
       {/* Both numbers, always. A community's size and its publishable size are
           different facts and the screen shows each where it cannot be mistaken
           for the other. */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Link href={filterHref({ consent: undefined, community: undefined, q: undefined, page: undefined })}>
-          <Badge tone={filtered ? "quiet" : "brand"}>All {counts.total}</Badge>
-        </Link>
-        <Link href={filterHref({ consent: "given" })}>
-          <Badge tone={consent === "given" ? "brand" : "quiet"}>
-            Consented {counts.given}
-          </Badge>
-        </Link>
-        <Link href={filterHref({ consent: "withheld" })}>
-          <Badge tone={consent === "withheld" ? "ink" : "quiet"}>
-            Not consented {counts.withheld}
-          </Badge>
-        </Link>
-        {counts.linked > 0 && <Badge tone="quiet">{counts.linked} with an account</Badge>}
+      <div className="mt-6 flex flex-wrap items-center gap-2.5">
+        {[
+          { label: "All", n: counts.total, on: !consent && !communityId && !searchParams.q, href: filterHref({ consent: undefined, community: undefined, q: undefined, page: undefined }) },
+          { label: "Consented", n: counts.given, on: consent === "given", href: filterHref({ consent: "given", page: undefined }) },
+          { label: "Not consented", n: counts.withheld, on: consent === "withheld", href: filterHref({ consent: "withheld", page: undefined }) }
+        ].map((t) => (
+          <Link key={t.label} href={t.href} aria-current={t.on ? "true" : undefined} className={`admin-pill ${t.on ? "is-on" : ""}`}>
+            {t.label} <span className="tabular-nums">{t.n}</span>
+          </Link>
+        ))}
+        {counts.linked > 0 && <span className="admin-pill is-quiet">{counts.linked} with an account</span>}
       </div>
 
-      <form method="get" action="/admin/members" className="mt-5 flex flex-wrap items-end gap-3">
-        <div className="min-w-[14rem] flex-1">
-          <label
-            htmlFor="q"
-            className="mb-1.5 block font-mono text-label uppercase tracking-wider text-stone"
-          >
-            Search
-          </label>
-          <input
-            id="q"
-            name="q"
-            defaultValue={searchParams.q}
-            placeholder="Name or email"
-            className="min-h-[46px] w-full rounded-[3px] border border-ink/20 bg-bone px-3.5 py-2 text-[0.9375rem] text-ink placeholder:text-stone focus:border-brand focus:outline-none"
-          />
-        </div>
-        <div className="min-w-[12rem]">
-          <label
-            htmlFor="community"
-            className="mb-1.5 block font-mono text-label uppercase tracking-wider text-stone"
-          >
-            Community
-          </label>
-          <select
-            id="community"
+      <div className="mt-5">
+        <FilterBar action="/admin/members" q={searchParams.q} placeholder="Search members…">
+          <FilterSelect
             name="community"
-            defaultValue={communityId ?? ""}
-            className="min-h-[46px] w-full rounded-[3px] border border-ink/20 bg-bone px-3 py-2 text-[0.9375rem] text-ink focus:border-brand focus:outline-none"
-          >
-            <option value="">Every community</option>
-            {communities.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        {consent && <input type="hidden" name="consent" value={consent} />}
-        <button
-          type="submit"
-          className="min-h-[46px] rounded-[3px] border border-ink/25 px-5 font-mono text-label uppercase tracking-wider text-ink transition-colors hover:border-ink/60"
-        >
-          Filter
-        </button>
-        {filtered && (
-          <Link
-            href="/admin/members"
-            className="min-h-[46px] py-3 text-[0.875rem] text-stone underline underline-offset-4 hover:text-ink"
-          >
-            Clear
-          </Link>
-        )}
-      </form>
+            label="Community"
+            value={communityId}
+            options={[{ value: "", label: "Every community" }, ...communities.map((c) => ({ value: c.id, label: c.name }))]}
+          />
+          {consent && <input type="hidden" name="consent" value={consent} />}
+          {filtered && (
+            <Link href="/admin/members" className="px-2 text-[0.9rem] font-medium text-brand underline underline-offset-4">
+              Clear
+            </Link>
+          )}
+        </FilterBar>
+      </div>
 
       {communityName && (
-        <p className="mt-4 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-stone">
+        <p className="mt-4 text-[0.85rem] text-ink/60">
           Showing members of {communityName}
         </p>
       )}
@@ -189,7 +150,7 @@ export default async function AdminMembersPage({
       {/* The badges above are the size of the community. This is the size of the
           answer, which is a different number whenever anything is filtered. */}
       {filtered && rows.length > 0 && (
-        <p className="mt-2 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-stone">
+        <p className="mt-2 text-[0.85rem] text-ink/60">
           {filteredTotal} matching {filteredTotal === 1 ? "member" : "members"}
         </p>
       )}
@@ -206,39 +167,44 @@ export default async function AdminMembersPage({
           />
         </div>
       ) : (
-        <div className="mt-8 overflow-x-auto">
+        <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[54rem] border-collapse text-left">
             <thead>
-              <tr className="border-b border-ink/15">
-                <th scope="col" className="pb-3 pr-4 font-mono text-label uppercase tracking-wider text-stone">Member</th>
-                <th scope="col" className="pb-3 pr-4 font-mono text-label uppercase tracking-wider text-stone">Community</th>
-                <th scope="col" className="pb-3 pr-4 font-mono text-label uppercase tracking-wider text-stone">Role</th>
-                <th scope="col" className="pb-3 pr-4 font-mono text-label uppercase tracking-wider text-stone">Consent</th>
-                <th scope="col" className="pb-3 pr-4 font-mono text-label uppercase tracking-wider text-stone">Joined</th>
-                <th scope="col" className="pb-3 font-mono text-label uppercase tracking-wider text-stone">
+              <tr>
+                <th scope="col" className="px-4 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Member</th>
+                <th scope="col" className="px-4 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Community</th>
+                <th scope="col" className="px-4 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Role</th>
+                <th scope="col" className="px-4 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Consent</th>
+                <th scope="col" className="px-4 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Joined</th>
+                <th scope="col" className="px-4 py-4">
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((m) => (
-                <tr key={m.id} className="border-b border-line align-top">
-                  <td className="py-4 pr-4">
-                    <Link
-                      href={`/admin/members/${m.id}`}
-                      className="font-display text-[1.0625rem] text-ink underline-offset-4 hover:underline"
-                    >
-                      {m.name}
-                    </Link>
-                    <p className="mt-0.5 text-[0.8125rem] text-stone">{m.email}</p>
-                    {m.userId && (
-                      <p className="mt-1 font-mono text-[0.5625rem] uppercase tracking-[0.12em] text-stone">
-                        Has an account
-                      </p>
-                    )}
+                <tr key={m.id} className="border-t border-[rgb(240_230_226)] align-middle">
+                  <td className="px-4 py-4">
+                    <div className="flex items-center gap-3.5">
+                      <UserAvatar name={m.name} initialsOf={2} className="h-11 w-11 ring-2 ring-white shadow-sm" initialsClassName="text-[0.7rem]" />
+                      <div className="min-w-0">
+                        <Link
+                          href={`/admin/members/${m.id}`}
+                          className="text-[0.95rem] font-bold text-ink underline-offset-4 hover:text-brand hover:underline"
+                        >
+                          {m.name}
+                        </Link>
+                        <p className="mt-0.5 text-[0.8125rem] text-ink/55">{m.email}</p>
+                        {m.userId && (
+                          <p className="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-brand">
+                            Has an account
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </td>
-                  <td className="py-4 pr-4 text-[0.9375rem] text-stone">{m.communityName}</td>
-                  <td className="py-4 pr-4">
+                  <td className="px-4 py-4 text-[0.9rem] text-ink/80">{m.communityName}</td>
+                  <td className="px-4 py-4">
                     {canManage ? (
                       <form
                         action={setMemberRoleAction}
@@ -249,7 +215,7 @@ export default async function AdminMembersPage({
                           name="role"
                           defaultValue={m.role}
                           aria-label={`Role for ${m.name}`}
-                          className="min-h-[34px] rounded-[3px] border border-ink/20 bg-bone px-2 py-1 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-ink focus:border-brand focus:outline-none"
+                          className="min-h-[34px] rounded-lg border border-[rgb(236_221_215)] bg-white px-2 py-1 text-[0.8rem] text-ink focus:border-brand focus:outline-none"
                         >
                           {MEMBER_ROLE_LABELS.map((r) => (
                             <option key={r.key} value={r.key}>
@@ -261,54 +227,53 @@ export default async function AdminMembersPage({
                             change needs a button or it is silently lost. */}
                         <button
                           type="submit"
-                          className="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-brand underline underline-offset-2 hover:text-brand-deep"
+                          className="text-[0.75rem] font-semibold text-brand underline underline-offset-2 hover:text-brand-deep"
                         >
                           Set
                         </button>
                       </form>
                     ) : (
-                      <Badge tone="quiet">
+                      <span className="text-[0.9rem] text-ink/80">
                         {MEMBER_ROLE_LABELS.find((r) => r.key === m.role)?.label ?? m.role}
-                      </Badge>
+                      </span>
                     )}
                   </td>
-                  <td className="py-4 pr-4">
-                    <Badge tone={m.consentGiven ? "brand" : "ink"}>
-                      {m.consentGiven ? "Named publicly" : "Not published"}
-                    </Badge>
+                  <td className="px-4 py-4">
+                    <span className={m.consentGiven ? "admin-chip is-good" : "admin-chip is-bad"} title={m.consentGiven ? "Named publicly" : "Not published"}>
+                      {m.consentGiven ? "Consented" : "Not consented"}
+                    </span>
                   </td>
-                  <td className="py-4 pr-4 text-[0.875rem] text-stone">
+                  <td className="whitespace-nowrap px-4 py-4 text-[0.875rem] text-ink/75">
                     {m.joinedAt ? formatDate(m.joinedAt) : "—"}
                   </td>
-                  <td className="py-4">
+                  <td className="px-4 py-4 text-right">
                     {canManage && (
-                      <div className="flex flex-wrap items-center justify-end gap-2">
-                        <form action={setMemberConsentAction}>
-                          <input type="hidden" name="id" value={m.id} />
-                          <input type="hidden" name="consent" value={m.consentGiven ? "off" : "on"} />
-                          <button
-                            type="submit"
-                            className="min-h-[34px] border border-ink/20 px-2.5 font-mono text-[0.5625rem] uppercase tracking-[0.12em] text-stone transition-colors hover:border-ink hover:text-ink"
-                          >
-                            {m.consentGiven ? "Withdraw consent" : "Record consent"}
-                          </button>
-                        </form>
-                        <Link
-                          href={`/admin/members/${m.id}/edit`}
-                          className="min-h-[34px] border border-ink/20 px-2.5 py-1.5 font-mono text-[0.5625rem] uppercase tracking-[0.12em] text-stone transition-colors hover:border-ink hover:text-ink"
-                        >
-                          Edit
-                        </Link>
-                        <form action={removeMemberAction}>
-                          <input type="hidden" name="id" value={m.id} />
-                          <input type="hidden" name="name" value={m.name} />
-                          <ConfirmSubmitButton
-                            confirmText={`Remove ${m.name}? Their name, email and note are deleted from the record. This cannot be undone.`}
-                          >
-                            Remove
-                          </ConfirmSubmitButton>
-                        </form>
-                      </div>
+                      <details className="admin-more relative inline-block text-left">
+                        <summary aria-label={`Actions for ${m.name}`} className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-full text-lg leading-none text-ink/70 hover:bg-brand/10 hover:text-brand">
+                          ···
+                        </summary>
+                        <div className="absolute right-0 z-20 mt-1 w-52 rounded-2xl bg-white p-2 shadow-[0_28px_60px_-24px_rgb(60_20_20/0.45)] ring-1 ring-ink/10">
+                          <form action={setMemberConsentAction}>
+                            <input type="hidden" name="id" value={m.id} />
+                            <input type="hidden" name="consent" value={m.consentGiven ? "off" : "on"} />
+                            <button type="submit" className="w-full rounded-xl px-3 py-2 text-left text-[0.875rem] text-ink/85 hover:bg-brand/10 hover:text-brand">
+                              {m.consentGiven ? "Withdraw consent" : "Record consent"}
+                            </button>
+                          </form>
+                          <Link href={`/admin/members/${m.id}/edit`} className="block rounded-xl px-3 py-2 text-[0.875rem] text-ink/85 hover:bg-brand/10 hover:text-brand">
+                            Edit
+                          </Link>
+                          <form action={removeMemberAction} className="px-3 py-2">
+                            <input type="hidden" name="id" value={m.id} />
+                            <input type="hidden" name="name" value={m.name} />
+                            <ConfirmSubmitButton
+                              confirmText={`Remove ${m.name}? Their name, email and note are deleted from the record. This cannot be undone.`}
+                            >
+                              Remove
+                            </ConfirmSubmitButton>
+                          </form>
+                        </div>
+                      </details>
                     )}
                   </td>
                 </tr>
@@ -318,6 +283,11 @@ export default async function AdminMembersPage({
         </div>
       )}
 
+      {rows.length > 0 && (
+        <p className="mt-5 text-[0.85rem] text-ink/60">
+          Showing {(page - 1) * 20 + 1}–{(page - 1) * 20 + rows.length} of {filteredTotal} {filteredTotal === 1 ? "member" : "members"}
+        </p>
+      )}
       <Pagination
         page={page}
         totalPages={totalPages}

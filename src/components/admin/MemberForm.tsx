@@ -47,7 +47,7 @@ export default function MemberForm({
   const editing = Boolean(member?.id);
 
   return (
-    <form action={action} className="mt-6 max-w-xl space-y-5">
+    <form action={action} className="admin-form mt-6 space-y-5">
       {error && <Alert tone="error">{error}</Alert>}
       {notice && <Alert tone="info">{notice}</Alert>}
       {member?.id && <input type="hidden" name="id" value={member.id} />}

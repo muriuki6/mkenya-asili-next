@@ -1,11 +1,12 @@
 import "server-only";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
-import { eq, and, gt } from "drizzle-orm";
+import { eq, and, gt, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { sessions, users } from "@/db/schema";
 import { signSessionToken, verifySessionToken } from "@/lib/jwt";
 import { SESSION_COOKIE } from "@/lib/auth-constants";
+import { avatarSrc } from "@/lib/avatar";
 
 export { SESSION_COOKIE };
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
@@ -24,6 +25,8 @@ export type CurrentUser = {
   status?: "ACTIVE" | "SUSPENDED" | "DEACTIVATED" | null;
   /** Set when an administrator has been disabled by another administrator. */
   disabledAt?: Date | null;
+  /** URL of the profile picture, or null when none has been added. */
+  avatarSrc?: string | null;
 };
 
 export async function hashPassword(password: string): Promise<string> {
@@ -105,7 +108,9 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       email: users.email,
       role: users.role,
       status: users.status,
-      disabledAt: users.disabledAt
+      disabledAt: users.disabledAt,
+      hasAvatar: sql<number>`${users.avatarUrl} is not null`,
+      updatedAt: users.updatedAt
     })
     .from(users)
     .where(eq(users.id, payload.sub))
@@ -127,5 +132,9 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     return null;
   }
 
-  return user as CurrentUser;
+  const { hasAvatar, updatedAt, ...rest } = user;
+  return {
+    ...rest,
+    avatarSrc: avatarSrc({ id: rest.id, avatarUrl: hasAvatar ? "x" : null, updatedAt })
+  } as CurrentUser;
 }

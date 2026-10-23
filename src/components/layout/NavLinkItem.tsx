@@ -58,7 +58,7 @@ export function NavLinkItem({
             ? "text-bone"
             : "text-bone/70 hover:text-bone"
           : lit
-            ? "text-ink"
+            ? "text-brand-deep"
             : "text-stone hover:text-ink"
       )}
     >

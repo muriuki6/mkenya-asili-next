@@ -6,6 +6,7 @@ import { users, sessions, adminRoles, adminUserRoles } from "@/db/schema";
 import { assertPermission, type AdminActor } from "@/lib/admin/actor";
 import { recordChange } from "@/lib/admin/audit";
 import { hashPassword } from "@/lib/auth";
+import { avatarSrc } from "@/lib/avatar";
 import { notify } from "@/lib/notify";
 import type { AdminRoleKey } from "@/lib/admin/permissions";
 import { mayGrantRole, mayRevokeRole } from "./user-policy";
@@ -534,7 +535,9 @@ export async function listAdmins() {
       email: users.email,
       role: users.role,
       disabledAt: users.disabledAt,
-      createdAt: users.createdAt
+      createdAt: users.createdAt,
+      hasAvatar: sql<number>`${users.avatarUrl} is not null`,
+      updatedAt: users.updatedAt
     })
     .from(users)
     .where(eq(users.role, "ADMIN"))
@@ -557,5 +560,9 @@ export async function listAdmins() {
     byUser.set(a.userId, list);
   }
 
-  return rows.map((r) => ({ ...r, roles: byUser.get(r.id) ?? [] }));
+  return rows.map(({ hasAvatar, updatedAt, ...r }) => ({
+    ...r,
+    avatarSrc: avatarSrc({ id: r.id, avatarUrl: hasAvatar ? "x" : null, updatedAt }),
+    roles: byUser.get(r.id) ?? []
+  }));
 }

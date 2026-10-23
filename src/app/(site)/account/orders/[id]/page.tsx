@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/guard";
 import { db } from "@/db/client";
-import { orders, orderItems, bracelets, designs } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
+import { orders, orderItems, bracelets, designs, payments } from "@/db/schema";
+import { eq, and, desc } from "drizzle-orm";
 import { Container } from "@/components/ui/Container";
-import { formatUSD, formatDate } from "@/lib/money";
+import { formatMoney, formatDate } from "@/lib/money";
+import { PaymentPanel } from "@/components/account/PaymentPanel";
 
 export const metadata: Metadata = { title: "Order Details | Mkenya Asili" };
 
@@ -32,6 +33,8 @@ export default async function OrderDetailPage({ params }: { params: { id: string
     .innerJoin(designs, eq(bracelets.designId, designs.id))
     .where(eq(orderItems.orderId, order.id));
 
+  const [pay] = await db.select().from(payments).where(eq(payments.orderId, order.id)).orderBy(desc(payments.createdAt)).limit(1);
+
   return (
     <Container className="py-12 max-w-3xl">
       <header className="mb-8">
@@ -39,15 +42,26 @@ export default async function OrderDetailPage({ params }: { params: { id: string
         <p className="mt-2 text-stone">Placed on {formatDate(order.createdAt)}</p>
       </header>
 
+      {pay && (
+        <PaymentPanel
+          orderId={order.id}
+          initial={{ orderStatus: order.status, paymentStatus: pay.status, method: pay.method, receipt: pay.receipt, failure: pay.failureReason }}
+        />
+      )}
+
       <div className="rounded-[3px] border border-ink/15 bg-bone p-6 mb-8">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>
-            <dt className="text-sm text-stone">Status</dt>
+            <dt className="text-sm text-stone">Order status</dt>
             <dd className="font-medium">{order.status}</dd>
           </div>
           <div>
+            <dt className="text-sm text-stone">Payment</dt>
+            <dd className="font-medium">{pay ? `${pay.status}${pay.method ? ` · ${pay.method === "MPESA" ? "M-Pesa" : "Card"}` : ""}` : "Arranged directly"}</dd>
+          </div>
+          <div>
             <dt className="text-sm text-stone">Total</dt>
-            <dd className="font-medium">{formatUSD(order.totalAmount)}</dd>
+            <dd className="font-medium">{formatMoney(order.totalAmount, order.currency)}</dd>
           </div>
           <div>
             <dt className="text-sm text-stone">Shipping</dt>
@@ -69,7 +83,7 @@ export default async function OrderDetailPage({ params }: { params: { id: string
                 <p className="font-medium">{item.designName}</p>
                 <p className="text-sm text-stone font-mono">{item.braceletCode}</p>
               </div>
-              <p>{formatUSD(item.unitPrice)}</p>
+              <p>{formatMoney(item.unitPrice, order.currency)}</p>
             </li>
           ))}
         </ul>

@@ -418,5 +418,95 @@
     "author": "Thomas Fuhrmann",
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Lake_Nakuru_National_Park_02_-_Lesser_Flamingo_(Phoeniconaias_minor).jpg"
+  },
+  "feat-beadwork-set": {
+    "src": "/img/feat-beadwork-set.webp",
+    "w": 1536,
+    "h": 1024,
+    "title": "Beadwork set: earrings, collar, bangles and handbag",
+    "place": "Savanna setting, Kenya",
+    "author": "Supplied by Mkenya Asili",
+    "license": "Supplied by the site owner",
+    "page": "/credits"
+  },
+  "hero-sunset-woman": {
+    "src": "/img/hero-sunset-woman.webp",
+    "w": 1983,
+    "h": 793,
+    "title": "Woman in a red shuka at sunset over the savanna",
+    "place": "Savanna landscape, Kenya",
+    "author": "Supplied by Mkenya Asili",
+    "license": "Supplied by the site owner",
+    "page": "/credits"
+  },
+  "feat-handbag": {
+    "src": "/img/feat-handbag.webp",
+    "w": 1536,
+    "h": 1024,
+    "title": "Beaded handbag on a rock with a shuka behind",
+    "place": "Savanna setting, Kenya",
+    "author": "Supplied by Mkenya Asili",
+    "license": "Supplied by the site owner",
+    "page": "/credits"
+  },
+  "feat-earrings-wood": {
+    "src": "/img/feat-earrings-wood.webp",
+    "w": 1536,
+    "h": 1024,
+    "title": "Beaded disc earrings with brass sequin fringe resting on weathered wood beside a red shuka",
+    "place": "Studio setting, Kenya",
+    "author": "Supplied by Mkenya Asili",
+    "license": "Supplied by the site owner",
+    "page": "/credits"
+  },
+  "feat-earrings-rock": {
+    "src": "/img/feat-earrings-rock.webp",
+    "w": 1536,
+    "h": 1024,
+    "title": "Red, blue and yellow beaded disc earrings with brass sequins hanging on a sandstone rock",
+    "place": "Studio setting, Kenya",
+    "author": "Supplied by Mkenya Asili",
+    "license": "Supplied by the site owner",
+    "page": "/credits"
+  },
+  "feat-necklace-bust": {
+    "src": "/img/feat-necklace-bust.webp",
+    "w": 1024,
+    "h": 1536,
+    "title": "Layered beaded collar necklace with a fringed pendant on a linen bust, beside a carved bowl and a shuka",
+    "place": "Studio setting, Kenya",
+    "author": "Supplied by Mkenya Asili",
+    "license": "Supplied by the site owner",
+    "page": "/credits"
+  },
+  "feat-necklace-flat": {
+    "src": "/img/feat-necklace-flat.webp",
+    "w": 1536,
+    "h": 1024,
+    "title": "Layered beaded collar necklace with a brass-sequin fringe laid on a weathered wooden board",
+    "place": "Studio setting, Kenya",
+    "author": "Supplied by Mkenya Asili",
+    "license": "Supplied by the site owner",
+    "page": "/credits"
+  },
+  "craft-hands-beading": {
+    "src": "/img/craft-hands-beading.webp",
+    "w": 1600,
+    "h": 1067,
+    "title": "Hands stitching a small geometric beaded panel in black, white and gold",
+    "place": "Kenya",
+    "author": "Supplied by Mkenya Asili",
+    "license": "Supplied by the site owner",
+    "page": "/credits"
+  },
+  "portrait-kilimanjaro": {
+    "src": "/img/portrait-kilimanjaro.webp",
+    "w": 1600,
+    "h": 1066,
+    "title": "A smiling Maasai woman in layered beadwork and a red striped shuka, with Mount Kilimanjaro behind her",
+    "place": "Amboseli, Kenya",
+    "author": "Supplied by Mkenya Asili",
+    "license": "Supplied by the site owner",
+    "page": "/credits"
   }
 }

@@ -68,3 +68,12 @@ export async function getCommunityBySlug(slug: string) {
     members
   };
 }
+
+/** How many named makers each community has, keyed by community id. Counts only; no personal detail. */
+export async function getCommunityMakerCounts(): Promise<Map<string, number>> {
+  const rows = await db
+    .select({ communityId: artisanProfiles.communityId, n: sql<number>`count(*)` })
+    .from(artisanProfiles)
+    .groupBy(artisanProfiles.communityId);
+  return new Map(rows.map((r) => [r.communityId, Number(r.n)]));
+}

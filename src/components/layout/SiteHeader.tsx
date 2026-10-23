@@ -57,7 +57,7 @@ export default async function SiteHeader({
 
   return (
     <HeaderBar
-      user={user ? { name: user.name, role: user.role } : null}
+      user={user ? { name: user.name, role: user.role, avatarSrc: user.avatarSrc ?? null } : null}
       cartCount={cartCount}
       unreadCount={unreadCount}
       notifications={notifications}

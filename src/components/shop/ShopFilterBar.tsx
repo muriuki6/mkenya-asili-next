@@ -5,11 +5,13 @@
 export function ShopFilterBar({
   communities,
   collections,
+  categories = [],
   current
 }: {
   communities: { slug: string; name: string }[];
   collections: string[];
-  current: { search?: string; community?: string; collection?: string; sort?: string };
+  categories?: string[];
+  current: { search?: string; community?: string; collection?: string; category?: string; sort?: string };
 }) {
   const select =
     "min-h-[46px] w-full appearance-none rounded-[3px] border border-ink/20 bg-bone px-3.5 pr-9 text-[0.9375rem] text-ink " +
@@ -20,7 +22,7 @@ export function ShopFilterBar({
       method="get"
       action="/shop"
       role="search"
-      className="grid gap-3 border-y border-ink/15 py-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr_auto] lg:gap-4"
+      className="grid gap-3 border-y border-ink/15 py-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr_1fr_auto] lg:gap-4"
     >
       <div className="relative">
         <label htmlFor="search" className="sr-only">
@@ -73,6 +75,23 @@ export function ShopFilterBar({
         </select>
         <Caret />
       </div>
+
+      {categories.length > 0 && (
+        <div className="relative">
+          <label htmlFor="category" className="sr-only">
+            Category
+          </label>
+          <select id="category" name="category" defaultValue={current.category ?? ""} className={select}>
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <Caret />
+        </div>
+      )}
 
       <div className="relative">
         <label htmlFor="sort" className="sr-only">

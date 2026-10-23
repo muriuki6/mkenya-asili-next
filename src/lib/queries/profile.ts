@@ -31,6 +31,12 @@ export async function getUserProfile(userId: string) {
   return { user, bracelets: userBracelets };
 }
 
+/** The whole users row for the signed-in person. `requireUser()` is deliberately slim. */
+export async function getProfileRow(userId: string) {
+  const [row] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  return row ?? null;
+}
+
 export async function getUserByHandle(handle: string) {
   const [user] = await db
     .select()
