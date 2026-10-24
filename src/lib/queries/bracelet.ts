@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { eq, asc } from "drizzle-orm";
+import { designLive } from "@/lib/catalogue";
+import { and, eq, asc } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   bracelets,
@@ -12,7 +13,8 @@ import {
   orderItems,
   ledgerEntries,
   orders,
-  users
+  users,
+  designRelated
 } from "@/db/schema";
 
 export const getBraceletByCode = cache(async (code: string) => {
@@ -25,6 +27,11 @@ export const getBraceletByCode = cache(async (code: string) => {
       editionNumber: bracelets.editionNumber,
       editionSize: bracelets.editionSize,
       priceUSD: bracelets.priceUSD,
+      compareAtPriceUSD: bracelets.compareAtPriceUSD,
+      size: bracelets.size,
+      material: bracelets.material,
+      dimensions: bracelets.dimensions,
+      weightGrams: bracelets.weightGrams,
       createdAt: bracelets.createdAt,
       activatedAt: bracelets.activatedAt,
       ownerId: bracelets.ownerId,
@@ -38,7 +45,11 @@ export const getBraceletByCode = cache(async (code: string) => {
         symbolicPatterns: designs.symbolicPatterns,
         livingTradition: designs.livingTradition,
         colors: designs.colors,
-        category: designs.category
+        category: designs.category,
+        status: designs.status,
+        publishAt: designs.publishAt,
+        seoTitle: designs.seoTitle,
+        metaDescription: designs.metaDescription
       },
       artisan: {
         id: artisanProfiles.id,
@@ -123,4 +134,23 @@ export async function getOrderForBracelet(braceletId: string) {
     .where(eq(orderItems.braceletId, braceletId))
     .limit(1);
   return row ?? null;
+}
+
+/** Related designs (chosen by an admin) that are live and have a piece on sale: one cheapest piece each. */
+export async function getRelatedPieces(designId: string) {
+  const rows = await db
+    .select({
+      code: bracelets.code,
+      priceUSD: bracelets.priceUSD,
+      name: designs.name,
+      designId: designs.id,
+      position: designRelated.position
+    })
+    .from(designRelated)
+    .innerJoin(designs, eq(designRelated.relatedDesignId, designs.id))
+    .innerJoin(bracelets, eq(bracelets.designId, designs.id))
+    .where(and(eq(designRelated.designId, designId), eq(bracelets.status, "IN_STOCK"), designLive()))
+    .orderBy(asc(designRelated.position), asc(bracelets.priceUSD));
+  const seen = new Set<string>();
+  return rows.filter((r) => (seen.has(r.designId) ? false : (seen.add(r.designId), true)));
 }

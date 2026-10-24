@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { bracelets } from "@/db/schema";
 import { braceletSchema } from "@/lib/validation";
+import { can } from "@/lib/admin/permissions";
 import { assertPermission, auditActor } from "@/lib/admin/actor";
 import { recordChange } from "@/lib/admin/audit";
 import { isCodeTaken } from "@/lib/queries/admin";
@@ -35,6 +36,20 @@ function parse(formData: FormData) {
 }
 
 /** Price, code, edition and ownership — the fields with consequences. */
+/** Optional attributes. Cost is read only when the actor holds finance.view; otherwise it is left as it is. */
+function extras(fd: FormData, canSeeCost: boolean) {
+  const n = (k: string) => { const t = String(fd.get(k) ?? "").trim(); return t === "" ? null : Number(t); };
+  const t = (k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max) || null;
+  const out: Record<string, unknown> = {
+    compareAtPriceUSD: n("compareAtPriceUSD"),
+    size: t("size", 40), material: t("material", 80), dimensions: t("dimensions", 60),
+    weightGrams: n("weightGrams") === null ? null : Math.max(0, Math.trunc(n("weightGrams")!))
+  };
+  if (canSeeCost) out.costUSD = n("costUSD");
+  for (const k of ["compareAtPriceUSD", "costUSD"]) if (k in out && out[k] !== null && !(Number(out[k]) >= 0)) out[k] = null;
+  return out;
+}
+
 function snapshot(b: typeof bracelets.$inferSelect) {
   return {
     code: b.code,
@@ -43,6 +58,7 @@ function snapshot(b: typeof bracelets.$inferSelect) {
     editionNumber: b.editionNumber,
     editionSize: b.editionSize,
     priceUSD: b.priceUSD,
+    compareAtPriceUSD: b.compareAtPriceUSD,
     ownerId: b.ownerId,
     designId: b.designId
   };
@@ -58,7 +74,7 @@ export async function createBraceletAction(formData: FormData) {
     redirect(`/admin/bracelets/new?error=${encodeURIComponent(`Bracelet code ${parsed.data.code} is already in use.`)}`);
   }
 
-  const [created] = await db.insert(bracelets).values(parsed.data).returning();
+  const [created] = await db.insert(bracelets).values({ ...parsed.data, ...extras(formData, can(acting.roles, "finance.view")) }).returning();
 
   await recordChange({
     actor: auditActor(acting),
@@ -91,7 +107,7 @@ export async function updateBraceletAction(formData: FormData) {
   const [current] = await db.select().from(bracelets).where(eq(bracelets.id, id)).limit(1);
   if (!current) redirect("/admin/bracelets?error=That+piece+no+longer+exists.");
 
-  const nextValues = { ...parsed.data } as typeof parsed.data & { ownerId?: string | null };
+  const nextValues = { ...parsed.data, ...extras(formData, can(acting.roles, "finance.view")) } as typeof parsed.data & { ownerId?: string | null };
   // If an admin manually sets status back to IN_STOCK, release any owner so
   // the data stays consistent (an in-stock item shouldn't have an owner).
   if (parsed.data.status === "IN_STOCK" && current.ownerId) {

@@ -258,6 +258,14 @@ export const designs = sqliteTable(
      * judgement an administrator makes rather than a fact about the world.
      */
     lowStockThreshold: integer("low_stock_threshold").notNull().default(2),
+    /** Publication. Existing designs default to PUBLISHED so nothing disappears. */
+    status: text("status").notNull().default("PUBLISHED").$type<"DRAFT" | "PUBLISHED" | "ARCHIVED">(),
+    /** When set and in the future, a PUBLISHED design stays hidden until then. */
+    publishAt: integer("publish_at", { mode: "timestamp" }),
+    seoTitle: text("seo_title"),
+    metaDescription: text("meta_description"),
+    tags: text("tags"),
+    displayOrder: integer("display_order").notNull().default(0),
     createdAt: createdAt()
   },
   (t) => ({
@@ -357,6 +365,14 @@ export const bracelets = sqliteTable(
     editionNumber: integer("edition_number").notNull(),
     editionSize: integer("edition_size").notNull().default(100),
     priceUSD: real("price_usd").notNull(),
+    /** Previous price, shown struck through when higher than the price. */
+    compareAtPriceUSD: real("compare_at_price_usd"),
+    /** What the piece cost to make or buy. Visible only to finance-permitted staff. */
+    costUSD: real("cost_usd"),
+    size: text("size"),
+    material: text("material"),
+    dimensions: text("dimensions"),
+    weightGrams: integer("weight_grams"),
     status: text("status").notNull().default("IN_STOCK").$type<"IN_STOCK" | "SOLD" | "ACTIVATED">(),
     ownerId: text("owner_id").references((): AnySQLiteColumn => users.id),
     createdAt: createdAt(),
@@ -481,6 +497,13 @@ export const orders = sqliteTable(
     status: text("status").notNull().default("PAID").$type<"PENDING" | "PAID" | "FULFILLED" | "CANCELLED">(),
     currency: text("currency").notNull().default("USD").$type<"USD" | "KES">(),
     totalAmount: real("total_amount").notNull(),
+    /** Breakdown, in the order's currency. Null on orders placed before these existed. */
+    subtotalAmount: real("subtotal_amount"),
+    shippingAmount: real("shipping_amount").notNull().default(0),
+    taxAmount: real("tax_amount").notNull().default(0),
+    discountAmount: real("discount_amount").notNull().default(0),
+    discountCode: text("discount_code"),
+    shippingMethodName: text("shipping_method_name"),
     shippingName: text("shipping_name").notNull(),
     shippingLine1: text("shipping_line1").notNull(),
     shippingCity: text("shipping_city").notNull(),
@@ -1630,3 +1653,123 @@ export const refunds = sqliteTable(
     paymentIdx: index("refunds_payment_idx").on(t.paymentId)
   })
 );
+
+
+// ---------------------------------------------------------------------------
+// Operations: settings, shipping, discounts, templates, returns, related items
+// ---------------------------------------------------------------------------
+
+/** Admin-controlled configuration. A key that is absent means "not configured". */
+export const siteSettings = sqliteTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+  updatedBy: text("updated_by")
+});
+
+/** A way of delivering an order. Prices are USD, like the catalogue. */
+export const shippingMethods = sqliteTable("shipping_methods", {
+  id: id(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  priceUSD: real("price_usd").notNull(),
+  /** Subtotal (USD) at or above which this method is free. Null: never free. */
+  freeOverUSD: real("free_over_usd"),
+  /** Comma-separated country names it serves. Null: every country. */
+  countries: text("countries"),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  position: integer("position").notNull().default(0),
+  createdAt: createdAt()
+});
+
+export const discountCodes = sqliteTable(
+  "discount_codes",
+  {
+    id: id(),
+    code: text("code").notNull(),
+    description: text("description").notNull().default(""),
+    kind: text("kind").notNull().$type<"PERCENT" | "FIXED">(),
+    /** Percent (0-100) or USD, according to `kind`. */
+    value: real("value").notNull(),
+    minSubtotalUSD: real("min_subtotal_usd"),
+    maxUses: integer("max_uses"),
+    usedCount: integer("used_count").notNull().default(0),
+    startsAt: integer("starts_at", { mode: "timestamp" }),
+    endsAt: integer("ends_at", { mode: "timestamp" }),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    createdAt: createdAt()
+  },
+  (t) => ({ codeIdx: uniqueIndex("discount_codes_code_idx").on(t.code) })
+);
+
+/** Admin-edited wording for customer notifications; absent key = built-in text. */
+export const notificationTemplates = sqliteTable("notification_templates", {
+  key: text("key").primaryKey(),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+  updatedBy: text("updated_by")
+});
+
+export const returnRequests = sqliteTable(
+  "return_requests",
+  {
+    id: id(),
+    orderId: text("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+    orderItemId: text("order_item_id").notNull().references(() => orderItems.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull().default("RETURN").$type<"RETURN" | "EXCHANGE">(),
+    reason: text("reason").notNull(),
+    status: text("status").notNull().default("REQUESTED").$type<"REQUESTED" | "APPROVED" | "RECEIVED" | "REFUNDED" | "REJECTED" | "CLOSED">(),
+    resolutionNote: text("resolution_note"),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date())
+  },
+  (t) => ({ orderIdx: index("return_requests_order_idx").on(t.orderId), statusIdx: index("return_requests_status_idx").on(t.status) })
+);
+
+export const designRelated = sqliteTable(
+  "design_related",
+  {
+    designId: text("design_id").notNull().references(() => designs.id, { onDelete: "cascade" }),
+    relatedDesignId: text("related_design_id").notNull().references(() => designs.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0)
+  },
+  (t) => ({ pk: uniqueIndex("design_related_pk").on(t.designId, t.relatedDesignId) })
+);
+
+// ---------------------------------------------------------------------------
+// NFC story page: per-bracelet content written by an administrator
+// ---------------------------------------------------------------------------
+
+/**
+ * What a customer sees after tapping a bracelet, where an administrator has
+ * written something specific to that piece. Every column is optional: a blank
+ * means "use what the design, artisan and community records already say", so a
+ * piece with no row (or a half-filled one) still renders a complete page.
+ * One row per bracelet; deleting the bracelet deletes its row.
+ */
+export const storyContent = sqliteTable("story_content", {
+  braceletId: text("bracelet_id").primaryKey().references(() => bracelets.id, { onDelete: "cascade" }),
+  itemName: text("item_name"),
+  tagline: text("tagline"),
+  welcomeMessage: text("welcome_message"),
+  itemDescription: text("item_description"),
+  careInstructions: text("care_instructions"),
+  artisanName: text("artisan_name"),
+  artisanTitle: text("artisan_title"),
+  artisanYears: integer("artisan_years"),
+  artisanBio: text("artisan_bio"),
+  artisanStory: text("artisan_story"),
+  artisanQuote: text("artisan_quote"),
+  artisanVideoUrl: text("artisan_video_url"),
+  techniques: text("techniques"),
+  cultureStory: text("culture_story"),
+  cultureInspiration: text("culture_inspiration"),
+  culturePatterns: text("culture_patterns"),
+  colourMeanings: text("colour_meanings"),
+  traditionalContext: text("traditional_context"),
+  impactStory: text("impact_story"),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+  updatedBy: text("updated_by")
+});

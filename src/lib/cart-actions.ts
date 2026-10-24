@@ -1,15 +1,17 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { designLive } from "@/lib/catalogue";
 import { db } from "@/db/client";
-import { bracelets } from "@/db/schema";
+import { bracelets, designs } from "@/db/schema";
 import { readCartIds, writeCartIds } from "@/lib/cart-cookie";
 
 export async function addToCart(braceletId: string) {
   const [row] = await db
     .select({ id: bracelets.id, status: bracelets.status })
     .from(bracelets)
-    .where(eq(bracelets.id, braceletId))
+    .innerJoin(designs, eq(bracelets.designId, designs.id))
+    .where(and(eq(bracelets.id, braceletId), designLive()))
     .limit(1);
   if (!row || row.status !== "IN_STOCK") {
     return { ok: false, error: "That bracelet is no longer available." };

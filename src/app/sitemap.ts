@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { and, eq, lte } from "drizzle-orm";
 import { db } from "@/db/client";
-import { bracelets, communities, contentEntries } from "@/db/schema";
+import { bracelets, communities, contentEntries, designs } from "@/db/schema";
+import { designLive } from "@/lib/catalogue";
 import { SITE_URL } from "@/lib/site";
 
 // Built from the live catalogue on request, so a new piece or story is listed as soon as it is published.
@@ -27,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = STATIC.map((s) => ({ url: `${SITE_URL}${s.path}`, priority: s.priority }));
   try {
     const [pieces, places, stories] = await Promise.all([
-      db.select({ code: bracelets.code }).from(bracelets).where(eq(bracelets.status, "IN_STOCK")),
+      db.select({ code: bracelets.code }).from(bracelets).innerJoin(designs, eq(bracelets.designId, designs.id)).where(and(eq(bracelets.status, "IN_STOCK"), designLive())),
       db.select({ slug: communities.slug }).from(communities),
       db
         .select({ slug: contentEntries.slug, at: contentEntries.updatedAt })

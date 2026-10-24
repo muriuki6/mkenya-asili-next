@@ -38,9 +38,10 @@ const INDICATOR = {
   ink: "bg-brand-deep"
 } as const;
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({ searchParams }: { searchParams: { range?: string } }) {
+  const days = ({ "7": 7, "30": 30, "90": 90 } as Record<string, number>)[searchParams.range ?? ""];
   const actor = await requirePermission("dashboard.view", "/admin/");
-  const s = await getAdminDashboardStats();
+  const s = await getAdminDashboardStats(days);
   const craft = photo("craft-bracelet");
   const landscape = photo("hero-savanna");
   const now = new Date();
@@ -73,7 +74,11 @@ export default async function AdminDashboardPage() {
       </section>
 
       <section className="mt-8" aria-label="Platform overview">
-        <div className="mb-3 flex items-end justify-between"><div><p className="eyebrow">At a glance</p><h2 className="mt-1 font-display text-2xl">The work, today</h2></div><span className="font-mono text-[0.62rem] uppercase tracking-wider text-stone">Live database totals</span></div>
+        <div className="mb-3 flex items-end justify-between"><div><p className="eyebrow">At a glance</p><h2 className="mt-1 font-display text-2xl">The work, today</h2></div><nav aria-label="Period for orders and revenue" className="flex items-center gap-1 font-mono text-[0.62rem] uppercase tracking-wider">
+          {([["", "All time"], ["7", "7 days"], ["30", "30 days"], ["90", "90 days"]] as const).map(([k, lbl]) => (
+            <Link key={k} href={k ? `/admin?range=${k}` : "/admin"} aria-current={(searchParams.range ?? "") === k ? "true" : undefined} className={`rounded-full px-2.5 py-1 ${(searchParams.range ?? "") === k ? "bg-brand-deep text-bone" : "text-stone hover:text-ink"}`}>{lbl}</Link>
+          ))}
+        </nav></div>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4 2xl:grid-cols-8">
           {metrics.map(([label, key, number, tone]) => <div key={key} className="admin-metric admin-card group p-4 transition duration-200 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_12px_30px_-22px_rgb(0_0_0/0.35)]">
             <div className="flex items-center justify-between"><span className="font-mono text-[0.59rem] tracking-[0.16em] text-stone">{number}</span><span className={`h-1.5 w-1.5 rounded-full transition group-hover:scale-125 ${INDICATOR[tone]}`} /></div>

@@ -13,3 +13,4 @@ dev.db
 dev.db-*
 *.sqlite
 *.sqlite-*
+dev.db.empty

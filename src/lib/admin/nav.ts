@@ -117,6 +117,13 @@ export const ADMIN_NAV: AdminNavEntry[] = [
         blurb: "The individual pieces. A design's stock is the count of its unsold pieces."
       },
       {
+        label: "Story pages",
+        status: "live",
+        href: "/admin/stories",
+        permission: "products.update",
+        blurb: "What customers see after tapping a bracelet: edit the item, artisan, video and culture text per piece."
+      },
+      {
         label: "Stock",
         status: "live",
         href: "/admin/inventory",
@@ -129,6 +136,20 @@ export const ADMIN_NAV: AdminNavEntry[] = [
         href: "/admin/orders",
         permission: "orders.view",
         blurb: "Sales, fulfilment and the ledger split."
+      },
+      {
+        label: "Returns",
+        status: "live",
+        href: "/admin/returns",
+        permission: "returns.view",
+        blurb: "Returns and exchanges, from request to restock."
+      },
+      {
+        label: "Discounts",
+        status: "live",
+        href: "/admin/discounts",
+        permission: "discounts.manage",
+        blurb: "Discount codes with limits and dates."
       },
       {
         label: "Payments",
@@ -221,11 +242,11 @@ export const ADMIN_NAV: AdminNavEntry[] = [
     ]
   },
   {
-    label: "Analytics",
-    status: "coming",
+    label: "Reports",
+    href: "/admin/reports",
+    status: "live",
     permission: "analytics.view",
-    blurb: "Reporting across sales, makers and communities.",
-    note: "Phase 6"
+    blurb: "CSV exports of products, stock, orders, payments, refunds and customers."
   },
   {
     label: "Users",
@@ -275,10 +296,24 @@ export const ADMIN_NAV: AdminNavEntry[] = [
     items: [
       {
         label: "General",
-        status: "coming",
+        status: "live",
+        href: "/admin/settings",
         permission: "settings.view",
-        blurb: "Platform-wide configuration.",
-        note: "Phase 7"
+        blurb: "Business details, tax, minimum order, promotion bar, SEO, delivery methods and wording."
+      },
+      {
+        label: "Delivery methods",
+        status: "live",
+        href: "/admin/settings/shipping",
+        permission: "settings.view",
+        blurb: "Delivery options and their charges."
+      },
+      {
+        label: "Notification wording",
+        status: "live",
+        href: "/admin/settings/templates",
+        permission: "settings.view",
+        blurb: "The wording of order notifications."
       }
     ]
   }

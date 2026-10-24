@@ -11,6 +11,9 @@ import { Container } from "@/components/ui/Container";
 import { formatUSD, formatKes, usdToKes } from "@/lib/money";
 import { availableMethods } from "@/lib/payments/config";
 import { PaymentMethodFields } from "@/components/shop/PaymentMethodFields";
+import { CheckoutOptions, QuoteTotals } from "@/components/shop/CheckoutOptions";
+import { activeShipping } from "@/lib/settings";
+import { USD_TO_KES_RATE } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Checkout" };
 
@@ -24,6 +27,7 @@ export default async function CheckoutPage({
   if (items.length === 0) redirect("/cart");
 
   const total = items.reduce((sum, i) => sum + i.priceUSD, 0);
+  const shipping = await activeShipping();
   const methods = availableMethods();
   const live = methods.mpesa || methods.card;
 
@@ -80,6 +84,8 @@ export default async function CheckoutPage({
               </Field>
             </div>
 
+            <CheckoutOptions methods={shipping.map((m) => ({ id: m.id, name: m.name, description: "", priceUSD: m.priceUSD, freeOverUSD: m.freeOverUSD, countries: m.countries }))} />
+
             {!live && (
               <Field
                 label="Receipt currency"
@@ -109,7 +115,7 @@ export default async function CheckoutPage({
 
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             <Button type="submit" size="lg">
-              {live ? `Pay ${formatKes(usdToKes(total))}` : `Place order · ${formatUSD(total)}`}
+              {live ? "Pay now" : "Place order"}
             </Button>
             <p className="text-[0.8125rem] leading-relaxed text-stone">
               By placing the order you accept our terms of sale and the documented split shown in
@@ -146,22 +152,7 @@ export default async function CheckoutPage({
               ))}
             </ul>
 
-            <dl className="mt-6 space-y-3">
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-[0.9375rem] text-stone">Subtotal</dt>
-                <dd className="tabular-nums text-[0.9375rem] text-ink">{formatUSD(total)}</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-[0.9375rem] text-stone">Shipping</dt>
-                <dd className="text-[0.9375rem] text-stone">Not modelled</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 border-t border-ink/15 pt-3.5">
-                <dt className="font-display text-[1.1rem] text-ink">Total</dt>
-                <dd className="font-display text-[1.5rem] tabular-nums text-ink">
-                  {formatUSD(total)}<small className="ml-2 font-mono text-xs text-stone">{formatKes(usdToKes(total))} indicative</small>
-                </dd>
-              </div>
-            </dl>
+            <QuoteTotals subtotalUSD={total} kesRate={USD_TO_KES_RATE} />
           </div>
         </aside>
       </div>

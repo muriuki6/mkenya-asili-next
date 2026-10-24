@@ -27,12 +27,14 @@ function paginate(page: number, totalCount: number) {
 // Dashboard
 // ---------------------------------------------------------------------
 
-export async function getAdminDashboardStats() {
+export async function getAdminDashboardStats(sinceDays?: number) {
+  const since = sinceDays ? new Date(Date.now() - sinceDays * 86_400_000) : null;
+  const inRange = since ? gte(orders.createdAt, since) : undefined;
   const [[{ userCount }], [{ orderCount }], [{ revenueUSD }], [{ inStock }], [{ artisanCount }], [{ communityCount }]] =
     await Promise.all([
       db.select({ userCount: sql<number>`count(*)` }).from(users),
-      db.select({ orderCount: sql<number>`count(*)` }).from(orders),
-      db.select({ revenueUSD: sql<number>`coalesce(sum(case when ${orders.currency} = 'KES' then ${orders.totalAmount} / ${USD_TO_KES_RATE} else ${orders.totalAmount} end), 0)` }).from(orders).where(inArray(orders.status, ["PAID", "FULFILLED"])),
+      db.select({ orderCount: sql<number>`count(*)` }).from(orders).where(inRange),
+      db.select({ revenueUSD: sql<number>`coalesce(sum(case when ${orders.currency} = 'KES' then ${orders.totalAmount} / ${USD_TO_KES_RATE} else ${orders.totalAmount} end), 0)` }).from(orders).where(and(inArray(orders.status, ["PAID", "FULFILLED"]), inRange)),
 
       db
         .select({ inStock: sql<number>`count(*)` })
@@ -359,6 +361,12 @@ export async function getAdminOrderDetail(orderId: string) {
       status: orders.status,
       currency: orders.currency,
       totalAmount: orders.totalAmount,
+      subtotalAmount: orders.subtotalAmount,
+      shippingAmount: orders.shippingAmount,
+      taxAmount: orders.taxAmount,
+      discountAmount: orders.discountAmount,
+      discountCode: orders.discountCode,
+      shippingMethodName: orders.shippingMethodName,
       shippingName: orders.shippingName,
       shippingLine1: orders.shippingLine1,
       shippingCity: orders.shippingCity,

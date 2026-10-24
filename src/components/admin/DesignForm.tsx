@@ -13,7 +13,19 @@ type Design = {
   livingTradition?: string;
   colors?: string;
   category?: string;
+  status?: string;
+  publishAt?: Date | null;
+  seoTitle?: string | null;
+  metaDescription?: string | null;
+  tags?: string | null;
+  displayOrder?: number;
 };
+
+/** A Date as the value of a datetime-local input, in Nairobi time (UTC+3). */
+function nairobiLocal(d?: Date | null) {
+  if (!d) return "";
+  return new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 16);
+}
 
 export default function DesignForm({
   action,
@@ -21,7 +33,10 @@ export default function DesignForm({
   communities,
   artisans,
   categories,
-  error
+  error,
+  canPublish = false,
+  allDesigns = [],
+  relatedIds = []
 }: {
   action: (formData: FormData) => void;
   design?: Design;
@@ -30,6 +45,9 @@ export default function DesignForm({
   /** Managed category names. When given, category is chosen rather than typed. */
   categories?: string[];
   error?: string;
+  canPublish?: boolean;
+  allDesigns?: { id: string; name: string }[];
+  relatedIds?: string[];
 }) {
   return (
     <form action={action} className="admin-form mt-6 space-y-5">
@@ -80,6 +98,34 @@ export default function DesignForm({
       <Field label="Living tradition" htmlFor="livingTradition">
         <TextArea id="livingTradition" name="livingTradition" required defaultValue={design?.livingTradition} />
       </Field>
+      <fieldset className="rounded-2xl border border-ink/12 bg-white p-5 space-y-5">
+        <legend className="px-2 font-mono text-label uppercase tracking-wider text-stone">Publication and search</legend>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Status" htmlFor="status" hint={canPublish ? "Only published designs appear in the shop, search and collections." : "You can't change publication; ask someone with publish permission."}>
+            <Select id="status" name="status" defaultValue={design?.status ?? (design?.id ? "PUBLISHED" : "DRAFT")} disabled={!canPublish}>
+              <option value="DRAFT">Draft</option>
+              <option value="PUBLISHED">Published</option>
+              <option value="ARCHIVED">Archived</option>
+            </Select>
+          </Field>
+          <Field label="Publish on (Nairobi time)" htmlFor="publishAt" hint="Optional. A published design stays hidden until this moment.">
+            <TextInput id="publishAt" name="publishAt" type="datetime-local" defaultValue={nairobiLocal(design?.publishAt)} disabled={!canPublish} />
+          </Field>
+        </div>
+        <Field label="SEO title" htmlFor="seoTitle"><TextInput id="seoTitle" name="seoTitle" maxLength={70} defaultValue={design?.seoTitle ?? ""} /></Field>
+        <Field label="Meta description" htmlFor="metaDescription"><TextInput id="metaDescription" name="metaDescription" maxLength={200} defaultValue={design?.metaDescription ?? ""} /></Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Tags" htmlFor="tags" hint="Comma-separated."><TextInput id="tags" name="tags" defaultValue={design?.tags ?? ""} /></Field>
+          <Field label="Display order" htmlFor="displayOrder" hint="Lower numbers first among equals."><TextInput id="displayOrder" name="displayOrder" inputMode="numeric" defaultValue={String(design?.displayOrder ?? 0)} /></Field>
+        </div>
+        {allDesigns.length > 0 && (
+          <Field label="Related designs" htmlFor="relatedIds" hint="Shown on this design’s page as “You may also like”. Hold Ctrl/Cmd to pick several.">
+            <select id="relatedIds" name="relatedIds" multiple size={Math.min(6, allDesigns.length)} defaultValue={relatedIds} className="block w-full rounded-[10px] border border-ink/20 bg-white px-3 py-2">
+              {allDesigns.filter((d) => d.id !== design?.id).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+          </Field>
+        )}
+      </fieldset>
       <button type="submit" className="min-h-[46px] px-6 rounded-full bg-brand text-bone text-sm font-semibold">
         {design?.id ? "Save changes" : "Create design"}
       </button>

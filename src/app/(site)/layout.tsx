@@ -5,6 +5,7 @@ import { db } from "@/db/client";
 import { notifications as notificationsTable } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { fontVariables } from "@/lib/fonts";
+import { getSettings } from "@/lib/settings";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
@@ -14,7 +15,7 @@ import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { Analytics } from "@/components/consent/Analytics";
 import { ANALYTICS, hasOptionalScripts } from "@/lib/site";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
     default: "Mkenya Asili — Kenyan Craft, Provenance & Community Impact",
@@ -38,6 +39,25 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true }
 };
+
+/** Admin-set default title and description (Settings > Search and sharing) replace the built-in ones when present. */
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const st = await getSettings();
+    const title = st["seo.title"];
+    const description = st["seo.description"];
+    if (!title && !description) return baseMetadata;
+    return {
+      ...baseMetadata,
+      ...(title ? { title: { default: title, template: "%s · " + (st["business.name"] || "Mkenya Asili") } } : {}),
+      ...(description ? { description } : {}),
+      openGraph: { ...baseMetadata.openGraph, ...(title ? { title } : {}), ...(description ? { description } : {}) },
+      twitter: { ...baseMetadata.twitter, ...(title ? { title } : {}), ...(description ? { description } : {}) }
+    };
+  } catch {
+    return baseMetadata;
+  }
+}
 
 export const viewport = {
   themeColor: "#F7F3EA", // Warm Ivory — the token, verbatim
@@ -71,6 +91,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     console.error("[site-layout] Could not load the cart count; omitting it from the header.", error);
   }
 
+  let promo: { text: string; href?: string } | null = null;
+  try {
+    const st = await getSettings();
+    if (st["promo.text"]) promo = { text: st["promo.text"], href: st["promo.href"] };
+  } catch (error) {
+    console.error("[site-layout] Could not load settings.", error);
+  }
+
   let unreadCount = 0;
   if (user) {
     const rows = await db
@@ -90,7 +118,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
 
       <SiteBackdrop />
-      <AnnouncementBar />
+      <AnnouncementBar promo={promo} />
       <SiteHeader user={user} cartCount={cartCount} unreadCount={unreadCount} />
       <MainFrame>{children}</MainFrame>
       <SiteFooter />

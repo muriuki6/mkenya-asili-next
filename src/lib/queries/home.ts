@@ -1,5 +1,6 @@
+import { designLive } from "@/lib/catalogue";
 import "server-only";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   bracelets,
@@ -76,9 +77,9 @@ export async function getFeaturedBracelet(): Promise<FeaturedBracelet | null> {
       .innerJoin(artisanProfiles, eq(bracelets.artisanId, artisanProfiles.id))
       .innerJoin(communities, eq(bracelets.communityId, communities.id));
 
-  const [activated] = await base().where(eq(bracelets.status, "ACTIVATED")).limit(1);
+  const [activated] = await base().where(and(eq(bracelets.status, "ACTIVATED"), designLive())).limit(1);
   if (activated) return activated;
-  const [any] = await base().limit(1);
+  const [any] = await base().where(designLive()).limit(1);
   return any ?? null;
 }
 

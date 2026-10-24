@@ -61,8 +61,24 @@ export default async function OrderDetailPage({ params }: { params: { id: string
           </div>
           <div>
             <dt className="text-sm text-stone">Total</dt>
-            <dd className="font-medium">{formatMoney(order.totalAmount, order.currency)}</dd>
+            <dd className="font-medium">
+              {formatMoney(order.totalAmount, order.currency)}
+              {order.subtotalAmount !== null && (order.shippingAmount > 0 || order.taxAmount > 0 || order.discountAmount > 0) && (
+                <span className="mt-1 block text-xs font-normal text-stone">
+                  Items {formatMoney(order.subtotalAmount, order.currency)}
+                  {order.discountAmount > 0 && ` · Discount −${formatMoney(order.discountAmount, order.currency)}${order.discountCode ? ` (${order.discountCode})` : ""}`}
+                  {order.shippingAmount > 0 && ` · Delivery ${formatMoney(order.shippingAmount, order.currency)}`}
+                  {order.taxAmount > 0 && ` · Tax ${formatMoney(order.taxAmount, order.currency)}`}
+                </span>
+              )}
+            </dd>
           </div>
+          {order.shippingMethodName && (
+            <div>
+              <dt className="text-sm text-stone">Delivery method</dt>
+              <dd className="font-medium">{order.shippingMethodName}</dd>
+            </div>
+          )}
           <div>
             <dt className="text-sm text-stone">Shipping</dt>
             <dd className="text-sm">

@@ -1,3 +1,4 @@
+import { designLive } from "@/lib/catalogue";
 import "server-only";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -46,7 +47,7 @@ async function stats(kind: Kind, keys: string[]) {
     .from(bracelets)
     .innerJoin(designs, eq(bracelets.designId, designs.id))
     .leftJoin(designImages, and(eq(designImages.designId, designs.id), eq(designImages.position, 0)))
-    .where(and(eq(bracelets.status, "IN_STOCK"), inArray(keyCol, keys)))
+    .where(and(eq(bracelets.status, "IN_STOCK"), designLive(), inArray(keyCol, keys)))
     .groupBy(keyCol, designs.id, designImages.id)
     .orderBy(asc(designs.name));
 

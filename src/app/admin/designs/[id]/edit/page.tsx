@@ -6,6 +6,10 @@ import { updateDesignAction } from "@/lib/admin-actions/designs";
 import DesignForm from "@/components/admin/DesignForm";
 import { requirePermission } from "@/lib/admin/actor";
 import { getDesignImages } from "@/lib/queries/design-images";
+import { asc, eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { designs as designsT, designRelated } from "@/db/schema";
+import { can } from "@/lib/admin/permissions";
 import { DesignGalleryManager } from "@/components/admin/DesignGalleryManager";
 
 export const metadata: Metadata = { title: "Edit design" };
@@ -17,7 +21,9 @@ export default async function EditDesignPage({
   params: { id: string };
   searchParams: { error?: string; created?: string };
 }) {
-  await requirePermission("products.update", "/admin/designs");
+  const actor = await requirePermission("products.update", "/admin/designs");
+  const allDesigns = await db.select({ id: designsT.id, name: designsT.name }).from(designsT).orderBy(asc(designsT.name));
+  const relatedIds = (await db.select({ id: designRelated.relatedDesignId }).from(designRelated).where(eq(designRelated.designId, params.id)).orderBy(asc(designRelated.position))).map((r) => r.id);
   const [design, communities, artisans, images] = await Promise.all([
     getDesign(params.id),
     getCommunityOptions(),
@@ -34,7 +40,7 @@ export default async function EditDesignPage({
           Design created. Add its photographs below to put it in the shop.
         </p>
       )}
-      <DesignForm categories={await assignableNames("category")} action={updateDesignAction} design={design} communities={communities} artisans={artisans} error={searchParams.error} />
+      <DesignForm categories={await assignableNames("category")} action={updateDesignAction} design={design} communities={communities} artisans={artisans} error={searchParams.error} canPublish={can(actor.roles, "products.publish")} allDesigns={allDesigns} relatedIds={relatedIds} />
       <DesignGalleryManager designId={design.id} designName={design.name} images={images} />
     </div>
   );
