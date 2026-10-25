@@ -120,14 +120,6 @@ export const PERMISSIONS = [
   ["admins", "create"],
   ["admins", "disable"],
 
-  // Orders after the sale
-  ["returns", "view"],
-  ["returns", "manage"],
-  // Promotions
-  ["discounts", "manage"],
-  // Cost price and profit margin. Super admin only, until granted deliberately.
-  ["finance", "view"],
-
   ["support", "view"],
   ["support", "act"],
   ["analytics", "view"],
@@ -211,10 +203,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, PermissionSet> = {
     "orders.view",
     "orders.update",
     "payments.view",
-    "payments.verify",
-    "returns.view",
-    "returns.manage",
-    "discounts.manage"
+    "payments.verify"
   ],
 
   CONTENT_ADMIN: [
@@ -272,9 +261,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, PermissionSet> = {
     "orders.view",
     "orders.update",
     "payments.view",
-    "passports.view",
-    "returns.view",
-    "returns.manage"
+    "passports.view"
   ],
 
   ANALYTICS_ADMIN: [

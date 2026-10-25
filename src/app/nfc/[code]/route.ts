@@ -1,24 +1,12 @@
-import { NextResponse } from "next/server";
-import { CODE_PATTERN } from "@/lib/passport-status";
+/** Redirect each printed NFC URL to that bracelet's public passport. */
+export function GET(_request: Request, { params }: { params: { code: string } }) {
+  if (!/^[A-Z0-9]{3,12}$/.test(params.code)) {
+    return new Response("Not found", { status: 404 });
+  }
 
-export const dynamic = "force-dynamic";
-
-/**
- * The address written onto an NFC tag: https://<domain>/nfc/<CODE>.
- *
- * It does one thing: send the phone to the story page for that code. It
- * deliberately does not look the piece up or vouch for it; the story page
- * does that and says plainly when a code is unknown. Keeping the tag address
- * separate from the page address means the page can be redesigned or moved
- * without rewriting a single tag.
- *
- * A malformed code goes to the story page too, which shows the same
- * "not recognised" screen as an unknown one.
- */
-export function GET(req: Request, { params }: { params: { code: string } }) {
-  const raw = decodeURIComponent(params.code);
-  const code = CODE_PATTERN.test(raw) ? raw.toUpperCase() : "UNKNOWN";
-  const res = NextResponse.redirect(new URL(`/story/${code}`, req.url), 307);
-  res.headers.set("Cache-Control", "no-store");
-  return res;
+  // A relative Location keeps the host used for this request behind Vercel's proxy.
+  return new Response(null, {
+    status: 307,
+    headers: { Location: `/bracelet/${params.code}` }
+  });
 }

@@ -17,8 +17,24 @@ Local development still uses a plain file (`DATABASE_URL=file:./dev.db`).
    `DATABASE_URL="libsql://…" DATABASE_AUTH_TOKEN="…" npm run db:seed`
    (The seed refuses to run on a database that already has records unless you pass `--force`; do not force it on live data.)
 6. In Vercel → Project → Settings → Environment Variables add: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`,
-   `JWT_SECRET` (a long random value), `NEXT_PUBLIC_SITE_URL`, and the payment variables from `.env.example` when ready.
+   `JWT_SECRET` (a long random value), and the payment variables from `.env.example` when ready.
 7. Redeploy.
+
+## The site's address
+
+The site detects its public address at request time. It uses `SITE_URL` or the
+legacy `NEXT_PUBLIC_SITE_URL` override first, then Vercel's production domain,
+then the address used for the request, and finally the deployment URL. Keep
+Vercel's **Automatically expose System Environment Variables** enabled so the
+production domain is detected. If it is disabled, the request address is used
+as the fallback. To force a particular address, set `SITE_URL` in Vercel and
+redeploy.
+
+When you add or change the production custom domain in Vercel, the detected
+production address follows it without a code change. An NFC tag that has
+already been written keeps its original address; changing the domain does not
+update existing tags. Write tags once the domain is settled, or keep the old
+address working.
 
 ## Moving existing local data (optional)
 If you have real records in your local `dev.db` that you want in production:

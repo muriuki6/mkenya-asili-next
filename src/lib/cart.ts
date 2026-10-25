@@ -1,6 +1,5 @@
-import { designLive } from "@/lib/catalogue";
 import "server-only";
-import { and, eq, inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { bracelets, designs, artisanProfiles, communities } from "@/db/schema";
 import { readCartIds } from "@/lib/cart-cookie";
@@ -29,7 +28,7 @@ export async function getCartItems() {
       communityName: communities.name
     })
     .from(bracelets)
-    .where(and(inArray(bracelets.id, ids), designLive()))
+    .where(inArray(bracelets.id, ids))
     .innerJoin(designs, eq(bracelets.designId, designs.id))
     .innerJoin(artisanProfiles, eq(bracelets.artisanId, artisanProfiles.id))
     .innerJoin(communities, eq(bracelets.communityId, communities.id));

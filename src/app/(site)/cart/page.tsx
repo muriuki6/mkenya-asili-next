@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCartItems } from "@/lib/cart";
-import { getPrimaryImageIdsByDesignIds } from "@/lib/queries/design-images";
-import { ProductImage } from "@/components/ui/ProductImage";
+import { getDesignImages } from "@/lib/queries/design-images";
 import { Photo } from "@/components/media/Photo";
+import { Swatch } from "@/components/ui/Swatch";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -16,7 +16,12 @@ export default async function CartPage() {
   const items = await getCartItems();
   const total = items.reduce((sum, i) => sum + i.priceUSD, 0);
   const count = items.length;
-  const photos = await getPrimaryImageIdsByDesignIds([...new Set(items.map((i) => i.designId))]);
+  // Each item shows its own primary photograph; the drawn colourway is only the fallback.
+  const photos = new Map<string, { id: string; alt: string } | null>();
+  for (const designId of new Set(items.map((i) => i.designId))) {
+    const imgs = await getDesignImages(designId);
+    photos.set(designId, imgs[0] ? { id: imgs[0].id, alt: imgs[0].alt } : null);
+  }
 
   return (
     <>
@@ -67,7 +72,17 @@ export default async function CartPage() {
                     key={item.id}
                     className="flex flex-wrap items-start gap-x-6 gap-y-4 rounded-[14px] border border-ink/12 bg-bone p-5 transition-shadow duration-300 hover:shadow-[0_22px_40px_-30px_rgb(20_18_15/0.5)] sm:flex-nowrap sm:p-6"
                   >
-                    <ProductImage imageId={photos.get(item.designId)?.id} alt={photos.get(item.designId)?.alt ?? `${item.designName} design`} placeholderSize="sm" className="h-[88px] w-[112px] flex-none" />
+                    <div className="relative h-[88px] w-[112px] flex-none overflow-hidden bg-bone-dim">
+                      {photos.get(item.designId) ? (
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/api/product-image/${photos.get(item.designId)!.id}?size=thumb`} alt={photos.get(item.designId)!.alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                          <span className="absolute bottom-1 right-1 grid h-10 w-10 place-items-center rounded-full border border-bone/70 bg-bone shadow"><Swatch colors={item.designColors} size={34} beads={14} /></span>
+                        </>
+                      ) : (
+                        <div className="grid h-full w-full place-items-center"><Swatch colors={item.designColors} size={72} beads={22} label={`Colourway of ${item.designName}`} /></div>
+                      )}
+                    </div>
 
                     <div className="min-w-0 flex-1">
                       <p className="font-mono text-label uppercase tracking-wider text-brand">

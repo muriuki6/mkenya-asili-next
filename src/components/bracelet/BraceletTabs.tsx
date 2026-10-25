@@ -10,8 +10,8 @@ export default function BraceletTabs({ code }: { code: string }) {
   const pathname = usePathname();
   const base = `/bracelet/${code}`;
   const tabs = [
-    { href: `/story/${code}/passport`, label: "Passport" },
-    { href: `/story/${code}/certificate`, label: "Certificate" },
+    { href: base, label: "Passport" },
+    { href: `${base}/certificate`, label: "Certificate" },
     { href: `${base}/gift`, label: "Gift story" }
   ];
 
@@ -19,7 +19,7 @@ export default function BraceletTabs({ code }: { code: string }) {
     <nav aria-label="Bracelet documents" className="flex-none sm:self-end">
       <ul className="flex flex-wrap gap-x-1 gap-y-2">
         {tabs.map((t) => {
-          const active = pathname.startsWith(t.href);
+          const active = t.href === base ? pathname === base : pathname.startsWith(t.href);
           return (
             <li key={t.href}>
               <Link

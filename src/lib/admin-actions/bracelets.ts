@@ -6,7 +6,6 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { bracelets } from "@/db/schema";
 import { braceletSchema } from "@/lib/validation";
-import { can } from "@/lib/admin/permissions";
 import { assertPermission, auditActor } from "@/lib/admin/actor";
 import { recordChange } from "@/lib/admin/audit";
 import { isCodeTaken } from "@/lib/queries/admin";
@@ -31,31 +30,11 @@ function parse(formData: FormData) {
     editionNumber: String(formData.get("editionNumber") ?? ""),
     editionSize: String(formData.get("editionSize") ?? ""),
     priceUSD: String(formData.get("priceUSD") ?? ""),
-    status: String(formData.get("status") ?? "IN_STOCK"),
-    madeOn: String(formData.get("madeOn") ?? "")
+    status: String(formData.get("status") ?? "IN_STOCK")
   });
 }
 
-/** Noon UTC on the chosen day, so the date reads the same in every time zone. */
-function madeOnDate(madeOn: string | undefined) {
-  return madeOn ? new Date(`${madeOn}T12:00:00Z`) : undefined;
-}
-
 /** Price, code, edition and ownership — the fields with consequences. */
-/** Optional attributes. Cost is read only when the actor holds finance.view; otherwise it is left as it is. */
-function extras(fd: FormData, canSeeCost: boolean) {
-  const n = (k: string) => { const t = String(fd.get(k) ?? "").trim(); return t === "" ? null : Number(t); };
-  const t = (k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max) || null;
-  const out: Record<string, unknown> = {
-    compareAtPriceUSD: n("compareAtPriceUSD"),
-    size: t("size", 40), material: t("material", 80), dimensions: t("dimensions", 60),
-    weightGrams: n("weightGrams") === null ? null : Math.max(0, Math.trunc(n("weightGrams")!))
-  };
-  if (canSeeCost) out.costUSD = n("costUSD");
-  for (const k of ["compareAtPriceUSD", "costUSD"]) if (k in out && out[k] !== null && !(Number(out[k]) >= 0)) out[k] = null;
-  return out;
-}
-
 function snapshot(b: typeof bracelets.$inferSelect) {
   return {
     code: b.code,
@@ -64,10 +43,8 @@ function snapshot(b: typeof bracelets.$inferSelect) {
     editionNumber: b.editionNumber,
     editionSize: b.editionSize,
     priceUSD: b.priceUSD,
-    compareAtPriceUSD: b.compareAtPriceUSD,
     ownerId: b.ownerId,
-    designId: b.designId,
-    createdAt: b.createdAt.toISOString()
+    designId: b.designId
   };
 }
 
@@ -81,11 +58,7 @@ export async function createBraceletAction(formData: FormData) {
     redirect(`/admin/bracelets/new?error=${encodeURIComponent(`Bracelet code ${parsed.data.code} is already in use.`)}`);
   }
 
-  const { madeOn, ...fields } = parsed.data;
-  const [created] = await db
-    .insert(bracelets)
-    .values({ ...fields, ...(madeOnDate(madeOn) ? { createdAt: madeOnDate(madeOn)! } : {}), ...extras(formData, can(acting.roles, "finance.view")) })
-    .returning();
+  const [created] = await db.insert(bracelets).values(parsed.data).returning();
 
   await recordChange({
     actor: auditActor(acting),
@@ -97,8 +70,7 @@ export async function createBraceletAction(formData: FormData) {
 
   revalidatePath("/admin/bracelets");
   revalidatePath("/shop");
-  revalidatePath(`/story/${created.code}`, "layout");
-  redirect(`/admin/bracelets/${created.id}/edit?saved=1`);
+  redirect("/admin/bracelets");
 }
 
 export async function updateBraceletAction(formData: FormData) {
@@ -119,10 +91,7 @@ export async function updateBraceletAction(formData: FormData) {
   const [current] = await db.select().from(bracelets).where(eq(bracelets.id, id)).limit(1);
   if (!current) redirect("/admin/bracelets?error=That+piece+no+longer+exists.");
 
-  const { madeOn, ...fields } = parsed.data;
-  const nextValues = { ...fields, ...extras(formData, can(acting.roles, "finance.view")) } as typeof fields & { ownerId?: string | null; createdAt?: Date };
-  // Only move the date when the day actually changed, so saving other fields never rewrites the time of day.
-  if (madeOn && madeOn !== current.createdAt.toISOString().slice(0, 10)) nextValues.createdAt = madeOnDate(madeOn);
+  const nextValues = { ...parsed.data } as typeof parsed.data & { ownerId?: string | null };
   // If an admin manually sets status back to IN_STOCK, release any owner so
   // the data stays consistent (an in-stock item shouldn't have an owner).
   if (parsed.data.status === "IN_STOCK" && current.ownerId) {
@@ -147,9 +116,7 @@ export async function updateBraceletAction(formData: FormData) {
   revalidatePath("/admin/bracelets");
   revalidatePath("/shop");
   revalidatePath(`/bracelet/${parsed.data.code}`);
-  revalidatePath(`/story/${parsed.data.code}`, "layout");
-  if (current.code !== parsed.data.code) revalidatePath(`/story/${current.code}`, "layout");
-  redirect(`/admin/bracelets/${id}/edit?saved=1`);
+  redirect("/admin/bracelets");
 }
 
 export async function deleteBraceletAction(formData: FormData) {

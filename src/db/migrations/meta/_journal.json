@@ -71,27 +71,6 @@
       "when": 1792142555695,
       "tag": "0009_sharp_valkyrie",
       "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "6",
-      "when": 1792684344192,
-      "tag": "0010_dusty_johnny_storm",
-      "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "6",
-      "when": 1792770044112,
-      "tag": "0011_melted_nitro",
-      "breakpoints": true
-    },
-    {
-      "idx": 12,
-      "version": "6",
-      "when": 1792845481010,
-      "tag": "0012_brave_sumo",
-      "breakpoints": true
     }
   ]
 }

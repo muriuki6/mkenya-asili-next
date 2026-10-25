@@ -8,7 +8,6 @@ import { db } from "@/db/client";
 import { orders, payments } from "@/db/schema";
 import { assertPermission, auditActor } from "@/lib/admin/actor";
 import { recordChange } from "@/lib/admin/audit";
-import { releaseOrder } from "@/lib/payments/store-core";
 
 const schema = z.object({
   id: z.string().min(1),
@@ -52,17 +51,7 @@ export async function updateOrderStatusAction(formData: FormData) {
     if ((parsed.data.status === "PAID" || parsed.data.status === "FULFILLED") && !pays.some((p) => p.status === "SUCCEEDED")) back("No confirmed payment exists for this order, so it cannot be marked paid or fulfilled.");
   }
 
-  if (before.status === "CANCELLED" && parsed.data.status !== "CANCELLED") {
-    redirect(`/admin/orders/${parsed.data.id}?error=${encodeURIComponent("A cancelled order can't be reopened; its pieces went back on sale. Place a new order instead.")}`);
-  }
-  if (parsed.data.status === "CANCELLED" && before.status !== "CANCELLED") {
-    // Cancelling returns the pieces to the shop and gives back any discount use, atomically.
-    await db.transaction(async (tx) => {
-      await releaseOrder(tx as never, parsed.data.id, "order cancelled by an administrator", { adminId: acting.user.id, adminName: acting.user.name, anyOpenStatus: true });
-    });
-  } else {
-    await db.update(orders).set({ status: parsed.data.status }).where(eq(orders.id, parsed.data.id));
-  }
+  await db.update(orders).set({ status: parsed.data.status }).where(eq(orders.id, parsed.data.id));
 
   await recordChange({
     actor: auditActor(acting),

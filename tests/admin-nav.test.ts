@@ -136,7 +136,6 @@ describe("admin navigation describes the console that exists", () => {
     "/admin/designs/[id]/edit",
     "/admin/bracelets/new",
     "/admin/bracelets/[id]/edit",
-    "/admin/stories/[id]",
     "/admin/communities/new",
     "/admin/communities/[id]/edit",
     "/admin/members/new",

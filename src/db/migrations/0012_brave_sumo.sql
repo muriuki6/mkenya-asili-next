@@ -1,1 +1,0 @@
-ALTER TABLE `story_content` ADD `artisan_photo_url` text;

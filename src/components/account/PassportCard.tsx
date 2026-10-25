@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AvatarFace } from "@/components/account/AvatarFace";
+import { BeadRing, AvatarFace } from "@/components/account/BeadRing";
 import { LinkButton } from "@/components/ui/Button";
 import { generatePassportNumber } from "@/lib/queries/profile";
 import { tierFor } from "@/lib/queries/account";
@@ -13,16 +13,18 @@ type ProfileRow = typeof users.$inferSelect;
 /**
  * The top of the account page: a person's Asili passport.
  *
- * Everything here is real. The avatar and count come from the account, the
+ * Everything here is real. The ring is built from the bracelets they own, the
  * tier and the bar come from their earned points through the same `tierFor`
  * the Circle page uses, and the number is derived from their id.
  */
 export function PassportCard({
   profile,
+  braceletBeads,
   ownedCount,
   points
 }: {
   profile: ProfileRow;
+  braceletBeads: string[];
   ownedCount: number;
   points: number;
 }) {
@@ -37,10 +39,14 @@ export function PassportCard({
     <section aria-labelledby="passport-name" className="profile-banner text-bone">
       <div className="grid gap-8 p-6 sm:p-9 md:grid-cols-[auto_1fr] md:gap-12">
         <div className="flex justify-center md:justify-start">
-          <div className="text-center">
-            <div className="mx-auto h-28 w-28 overflow-hidden rounded-full border border-bone/25 bg-bone/10"><AvatarFace src={avatarSrc(profile)} name={name} /></div>
-            <p className="mt-3 font-mono text-label text-bone/70">{ownedCount} {ownedCount === 1 ? "bracelet" : "bracelets"}</p>
-          </div>
+          <BeadRing
+            beads={braceletBeads}
+            size={188}
+            className="text-bone"
+            label={ownedCount === 0 ? "Passport ring, no bracelets yet" : `Passport ring made from ${ownedCount} ${ownedCount === 1 ? "bracelet" : "bracelets"}`}
+          >
+            <AvatarFace src={avatarSrc(profile)} name={name} />
+          </BeadRing>
         </div>
 
         <div className="min-w-0">

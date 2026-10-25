@@ -101,16 +101,6 @@ const config: Config = {
           DEFAULT: "rgb(var(--muted-rgb) / <alpha-value>)",
           faint: "rgb(var(--muted-faint-rgb) / <alpha-value>)"
         },
-        /* NFC story pages. The values are channel triplets scoped to `.sp`
-           in globals.css; they follow the Figma prototype, not the shop palette. */
-        sp: {
-          red: "rgb(var(--sp-red) / <alpha-value>)",
-          deep: "rgb(var(--sp-deep) / <alpha-value>)",
-          brown: "rgb(var(--sp-brown) / <alpha-value>)",
-          gold: "rgb(var(--sp-gold) / <alpha-value>)",
-          cream: "rgb(var(--sp-cream) / <alpha-value>)",
-          dark: "rgb(var(--sp-dark) / <alpha-value>)"
-        },
         hair: "rgb(var(--hair-rgb) / <alpha-value>)",
         "hair-inv": "rgb(var(--hair-inv-rgb) / <alpha-value>)"
       },

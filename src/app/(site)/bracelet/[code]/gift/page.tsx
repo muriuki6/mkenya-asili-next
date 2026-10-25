@@ -5,10 +5,10 @@ import { getBraceletByCode } from "@/lib/queries/bracelet";
 import NotClaimedNotice from "@/components/bracelet/NotClaimedNotice";
 import ShareButton from "@/components/bracelet/ShareButton";
 import { getCurrentUser } from "@/lib/auth";
-import { ProductImage } from "@/components/ui/ProductImage";
-import { getDesignImages } from "@/lib/queries/design-images";
+import { Swatch } from "@/components/ui/Swatch";
 import { Container } from "@/components/ui/Container";
 import { CtaLink } from "@/components/ui/Button";
+import { getSiteUrl } from "@/lib/site-url";
 
 export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
   const bracelet = await getBraceletByCode(params.code);
@@ -33,7 +33,7 @@ export default async function GiftStoryPage({ params }: { params: { code: string
 
   const user = await getCurrentUser();
   const isOwner = Boolean(user && bracelet.ownerId === user.id);
-  const images = await getDesignImages(bracelet.design.id);
+  const shareUrl = `${getSiteUrl()}/bracelet/${bracelet.code}`;
 
   return (
     <Container>
@@ -52,7 +52,12 @@ export default async function GiftStoryPage({ params }: { params: { code: string
 
           <div className="relative flex justify-center">
             <div className="border border-bone/15 bg-bone/5 p-6">
-              <ProductImage imageId={images[0]?.id} alt={`${bracelet.design.name} design`} size="thumb" placeholderSize="md" className="h-[132px] w-[132px]" />
+              <Swatch
+                colors={bracelet.design.colors}
+                size={132}
+                beads={30}
+                label={`${bracelet.design.name}, a bracelet of ${bracelet.design.colors.replace(/,/g, ", ")} beads`}
+              />
             </div>
           </div>
 
@@ -121,7 +126,7 @@ export default async function GiftStoryPage({ params }: { params: { code: string
         </article>
 
         <div className="mt-8 flex justify-center">
-          <ShareButton braceletId={bracelet.id} url={`/bracelet/${bracelet.code}`} isOwner={isOwner} />
+          <ShareButton braceletId={bracelet.id} url={shareUrl} isOwner={isOwner} />
         </div>
       </div>
     </Container>

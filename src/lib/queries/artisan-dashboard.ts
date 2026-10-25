@@ -24,7 +24,6 @@ export async function getArtisanBracelets(artisanId: string) {
       priceUSD: bracelets.priceUSD,
       editionNumber: bracelets.editionNumber,
       editionSize: bracelets.editionSize,
-      designId: designs.id,
       designName: designs.name,
       designColors: designs.colors,
       createdAt: bracelets.createdAt

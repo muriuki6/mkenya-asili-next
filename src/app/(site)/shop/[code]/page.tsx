@@ -1,8 +1,8 @@
-import { isDesignLive } from "@/lib/catalogue";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getBraceletByCode, getRelatedPieces } from "@/lib/queries/bracelet";
+import { getBraceletByCode } from "@/lib/queries/bracelet";
+import { Swatch } from "@/components/ui/Swatch";
 import { Chip } from "@/components/ui/SectionHeader";
 import { Stat } from "@/components/ui/Stat";
 import { Container, Section } from "@/components/ui/Container";
@@ -19,19 +19,17 @@ export async function generateMetadata({ params }: { params: { code: string } })
   const bracelet = await getBraceletByCode(params.code);
   if (!bracelet) return { title: "Bracelet not found" };
   return {
-    title: bracelet.design.seoTitle || bracelet.design.name,
-    description: bracelet.design.metaDescription || `${bracelet.design.name}, made by ${bracelet.artisan.name} in ${bracelet.community.name}, Kenya. One-off, registered, with a digital passport.`
+    title: bracelet.design.name,
+    description: `${bracelet.design.name}, made by ${bracelet.artisan.name} in ${bracelet.community.name}, Kenya. One-off, registered, with a digital passport.`
   };
 }
 
 export default async function ProductDetailPage({ params }: { params: { code: string } }) {
   const bracelet = await getBraceletByCode(params.code);
-  if (!bracelet || (bracelet.status === "IN_STOCK" && !isDesignLive(bracelet.design))) notFound();
+  if (!bracelet) notFound();
 
   const images = await getDesignImages(bracelet.design.id);
   const colors = bracelet.design.colors.split(",").map((c) => c.trim());
-  const related = await getRelatedPieces(bracelet.design.id);
-  const specs = [["Size", bracelet.size], ["Material", bracelet.material], ["Dimensions", bracelet.dimensions], ["Weight", bracelet.weightGrams ? `${bracelet.weightGrams} g` : null]].filter((r): r is [string, string] => Boolean(r[1]));
   const stock = bracelet.status === "IN_STOCK" ? 1 : 0;
   const inStock = stock > 0;
 
@@ -72,6 +70,8 @@ export default async function ProductDetailPage({ params }: { params: { code: st
             <ProductGallery
               images={images}
               name={bracelet.design.name}
+              colors={bracelet.design.colors}
+              colorLabel={`Exact registered colourway: ${colors.join(", ")}`}
               badge={`${String(stock).padStart(2, "0")} / 01`}
             />
             <div className="flex items-center justify-between border-b border-ink/12 px-1 py-3.5">
@@ -85,7 +85,8 @@ export default async function ProductDetailPage({ params }: { params: { code: st
               {bracelet.code}
             </p>
             <p className="mt-3 text-meta leading-relaxed text-stone">
-              {images.length > 0 ? "Photographs of this design, shared by every piece in this design." : "A photograph of this design is coming soon."}
+              {images.length > 0 ? "Photographs of this design. " : ""}The swatch records the exact colours
+              registered to this one-off piece.
             </p>
           </div>
 
@@ -99,9 +100,6 @@ export default async function ProductDetailPage({ params }: { params: { code: st
               <div>
                 <p className="font-display text-[2rem] font-medium leading-none tabular-nums text-ink">
                   {formatUSD(bracelet.priceUSD)}
-                  {bracelet.compareAtPriceUSD && bracelet.compareAtPriceUSD > bracelet.priceUSD && (
-                    <s className="ml-3 text-[1.1rem] font-normal text-stone">{formatUSD(bracelet.compareAtPriceUSD)}</s>
-                  )}
                 </p>
                 <p className="mt-2 font-mono text-label tabular-nums text-stone">
                   {formatKes(usdToKes(bracelet.priceUSD))} · indicative Kenya retail
@@ -221,25 +219,6 @@ export default async function ProductDetailPage({ params }: { params: { code: st
           </div>
         </Container>
       </Section>
-
-      {specs.length > 0 && (
-        <Container className="pb-10">
-          <dl className="grid max-w-xl grid-cols-2 gap-x-8 gap-y-3 border-t border-ink/15 pt-6 text-[0.9375rem]">
-            {specs.map(([k, v]) => (<div key={k} className="contents"><dt className="text-stone">{k}</dt><dd className="text-ink">{v}</dd></div>))}
-          </dl>
-        </Container>
-      )}
-
-      {related.length > 0 && (
-        <Container className="pb-20">
-          <h2 className="border-t border-ink/15 pt-8 font-display text-title-sm text-ink">You may also like</h2>
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((r) => (
-              <li key={r.code}><Link href={`/shop/${r.code}`} className="block border border-ink/12 bg-white p-5 transition-colors hover:border-brand-deep"><span className="block font-display text-lg text-ink">{r.name}</span><span className="mt-1 block font-mono text-label text-stone">{formatUSD(r.priceUSD)}</span></Link></li>
-            ))}
-          </ul>
-        </Container>
-      )}
     </>
   );
 }

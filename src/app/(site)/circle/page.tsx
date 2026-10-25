@@ -10,13 +10,26 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Button, LinkButton, CtaLink } from "@/components/ui/Button";
 import { formatDate } from "@/lib/money";
-import { TIERS, WAYS_TO_EARN } from "@/lib/circle";
 
 export const metadata: Metadata = {
   title: "Asili Circle",
   description:
     "Belong to the people who carry Kenyan culture. Points for the first tap, for sharing a passport, and for bringing someone new."
 };
+
+const TIERS = [
+  { name: "Bronze", min: 0, perk: "Basic rewards and welcome discount" },
+  { name: "Silver", min: 500, perk: "Early access and exclusive designs" },
+  { name: "Gold", min: 1000, perk: "VIP benefits and cultural experiences" },
+  { name: "Heritage", min: 2000, perk: "Artisan visits and special events" }
+];
+
+/** What the platform actually pays out for, as implemented. */
+const WAYS_TO_EARN = [
+  { name: "First tap", how: "Activate a bracelet you own for the first time.", points: 100 },
+  { name: "Share your story", how: "Share your bracelet's passport link.", points: 50 },
+  { name: "Refer a friend", how: "Bring someone new to Mkenya Asili.", points: 100 }
+];
 
 export default async function CirclePage() {
   const user = await getCurrentUser();

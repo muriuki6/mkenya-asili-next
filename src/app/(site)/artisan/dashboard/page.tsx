@@ -7,8 +7,7 @@ import {
   getArtisanEarningsTotal
 } from "@/lib/queries/artisan-dashboard";
 import { updateArtisanProfileAction } from "@/lib/artisan-actions";
-import { ProductImage } from "@/components/ui/ProductImage";
-import { getPrimaryImageIdsByDesignIds } from "@/lib/queries/design-images";
+import { Swatch } from "@/components/ui/Swatch";
 import { Badge } from "@/components/ui/Badge";
 import { Field, TextArea } from "@/components/ui/Field";
 import { Alert } from "@/components/ui/Alert";
@@ -43,7 +42,6 @@ export default async function ArtisanDashboardPage({
   ]);
 
   const sold = bracelets.filter((b) => b.status !== "IN_STOCK").length;
-  const photos = await getPrimaryImageIdsByDesignIds([...new Set(bracelets.map((b) => b.designId))]);
 
   return (
     <div className="shell py-10">
@@ -87,7 +85,7 @@ export default async function ArtisanDashboardPage({
                   <tr key={b.code} className="border-b border-ink/15">
                     <td className="py-3 pr-4">
                       <Link href={`/bracelet/${b.code}`} className="flex items-center gap-2 font-medium hover:text-brand">
-                        <ProductImage imageId={photos.get(b.designId)?.id} alt={`${b.designName} design`} placeholderSize="sm" className="h-7 w-7 shrink-0" />
+                        <Swatch colors={b.designColors} size={28} />
                         {b.code}
                       </Link>
                     </td>

@@ -1,4 +1,3 @@
-import { designLive } from "@/lib/catalogue";
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -20,13 +19,12 @@ export async function getCommunityBySlug(slug: string) {
   const communityDesigns = await db
     .select()
     .from(designs)
-    .where(and(eq(designs.communityId, community.id), designLive()));
+    .where(eq(designs.communityId, community.id));
 
   const [{ inStock }] = await db
     .select({ inStock: sql<number>`count(*)` })
     .from(bracelets)
-    .innerJoin(designs, eq(bracelets.designId, designs.id))
-    .where(and(eq(bracelets.communityId, community.id), eq(bracelets.status, "IN_STOCK"), designLive()));
+    .where(sql`${bracelets.communityId} = ${community.id} and ${bracelets.status} = 'IN_STOCK'`);
 
   const initiatives = await db
     .select()

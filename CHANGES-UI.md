@@ -120,6 +120,3 @@ Not added because they would need data or features that do not exist: "Remember 
 
 ## Calmer site background
 SiteBackdrop simplified: warm ivory gradient, two soft drifting glows, faint bead-lattice only at the left/right edges. Removed the sand blobs and red dotted strands.
-
-## Operations pass
-See ADMIN-AUDIT.md (migration 0010, settings, delivery, discounts, returns, publication, cost/margin, reports, invoices).

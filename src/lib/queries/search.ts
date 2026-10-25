@@ -1,4 +1,3 @@
-import { designLive } from "@/lib/catalogue";
 import "server-only";
 import { eq, or, like, and } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -21,7 +20,7 @@ export async function globalSearch(query: string, limit = 12) {
     .from(designs)
     .innerJoin(artisanProfiles, eq(designs.artisanId, artisanProfiles.id))
     .innerJoin(communities, eq(designs.communityId, communities.id))
-    .where(and(designLive(), or(like(designs.name, term), like(designs.story, term))))
+    .where(or(like(designs.name, term), like(designs.story, term)))
     .limit(limit);
 
   const artisans = await db

@@ -178,12 +178,9 @@ const BY_LABEL: Record<string, keyof typeof P> = {
   Collections: "grid",
   Categories: "tag",
   Pieces: "cube",
-  "Story pages": "doc",
   Stock: "stack",
   Orders: "cart",
   Payments: "card",
-  Returns: "inbox",
-  Discounts: "tag",
   Stories: "doc",
   "Featured content": "spark",
   Communities: "people",
@@ -195,7 +192,6 @@ const BY_LABEL: Record<string, keyof typeof P> = {
   Queue: "inbox",
   Passports: "idcard",
   Analytics: "chart",
-  Reports: "chart",
   Users: "people",
   Staff: "person",
   "Roles & access": "key",
@@ -203,9 +199,7 @@ const BY_LABEL: Record<string, keyof typeof P> = {
   "Audit log": "list",
   "Database Management": "stack",
   Settings: "gear",
-  General: "gear",
-  "Delivery methods": "cart",
-  "Notification wording": "doc"
+  General: "gear"
 };
 
 export type AdminIconName = keyof typeof P;

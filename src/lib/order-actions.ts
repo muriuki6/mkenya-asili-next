@@ -1,12 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { withBusyRetry } from "@/db/retry";
 import { db } from "@/db/client";
-import { orders, orderItems, ledgerEntries, bracelets, discountCodes } from "@/db/schema";
-import { computeTotals, discountAmountUSD, discountProblem, shippingFor } from "@/lib/pricing";
-import { activeShipping, findDiscount, getSettings, minOrderUSD, taxRule } from "@/lib/settings";
+import { orders, orderItems, ledgerEntries, bracelets } from "@/db/schema";
 import { checkoutSchema } from "@/lib/validation";
 import { getCurrentUser } from "@/lib/auth";
 import { getCartItems } from "@/lib/cart";
@@ -14,7 +12,6 @@ import { clearCartCookie } from "@/lib/cart-actions";
 import { splitAmount, receiptAmount } from "@/lib/money";
 import { recordSaleMovement } from "@/lib/inventory";
 import { notify } from "@/lib/notify";
-import { renderTemplate } from "@/lib/templates";
 import { availableMethods, paymentsEnabled } from "@/lib/payments/config";
 import { normaliseKenyanMsisdn } from "@/lib/payments/phone";
 import { PaymentError, startCardPayment, startMpesaPayment } from "@/lib/payments/service";
@@ -56,39 +53,7 @@ export async function placeOrderAction(formData: FormData) {
     redirect("/cart?error=" + encodeURIComponent("Your cart is empty."));
   }
 
-  // Everything below is priced on the server from database rows: prices, the
-  // minimum order, delivery, any discount and tax. Nothing numeric comes from the browser.
-  const subtotal = items.reduce((sum, i) => sum + i.priceUSD, 0);
-  const settings = await getSettings();
-  const min = minOrderUSD(settings);
-  if (min > 0 && subtotal < min) {
-    redirect(`/checkout?error=${encodeURIComponent(`The minimum order is $${min.toFixed(2)}.`)}`);
-  }
-  const ship = shippingFor(await activeShipping(), String(formData.get("shippingMethodId") ?? "") || null, parsed.data.shippingCountry, subtotal);
-  if (ship.error) redirect(`/checkout?error=${encodeURIComponent(ship.error)}`);
-  const codeText = String(formData.get("discountCode") ?? "").trim();
-  const discount = codeText ? await findDiscount(codeText) : null;
-  if (codeText) {
-    const problem = discountProblem(discount, subtotal);
-    if (problem) redirect(`/checkout?error=${encodeURIComponent(problem)}`);
-  }
-  const totals = computeTotals({
-    subtotalUSD: subtotal,
-    discountUSD: discount ? discountAmountUSD(discount, subtotal) : 0,
-    shippingUSD: ship.amountUSD,
-    tax: taxRule(settings)
-  });
-  const cur = parsed.data.currency;
-  const amt = {
-    subtotal: receiptAmount(totals.subtotalUSD, cur),
-    discount: receiptAmount(totals.discountUSD, cur),
-    shipping: receiptAmount(totals.shippingUSD, cur),
-    tax: receiptAmount(totals.taxUSD, cur)
-  };
-  // The total is the sum of the rounded parts, so a receipt always adds up.
-  const grandTotal = Math.round((amt.subtotal - amt.discount + amt.shipping + amt.tax) * 100) / 100;
-  // Share of each piece's price that was actually paid, for the impact ledger.
-  const paidShare = totals.subtotalUSD > 0 ? (totals.subtotalUSD - totals.discountUSD) / totals.subtotalUSD : 1;
+  const total = items.reduce((sum, i) => sum + i.priceUSD, 0);
 
   // Every item's stock status is re-checked and locked inside the same
   // transaction, so two customers can't both buy the same
@@ -102,13 +67,7 @@ export async function placeOrderAction(formData: FormData) {
         userId: user.id,
         status: live ? "PENDING" : "PAID", // PENDING until the provider confirms; PAID at once only when no gateway is configured
         currency: parsed.data.currency,
-        totalAmount: grandTotal,
-        subtotalAmount: amt.subtotal,
-        shippingAmount: amt.shipping,
-        taxAmount: amt.tax,
-        discountAmount: amt.discount,
-        discountCode: discount && totals.discountUSD > 0 ? discount.code : null,
-        shippingMethodName: ship.method?.name ?? null,
+        totalAmount: receiptAmount(total, parsed.data.currency),
         shippingName: parsed.data.shippingName,
         shippingLine1: parsed.data.shippingLine1,
         shippingCity: parsed.data.shippingCity,
@@ -116,16 +75,6 @@ export async function placeOrderAction(formData: FormData) {
       })
       .returning({ id: orders.id });
     if (!order) throw new Error("That order couldn't be placed.");
-
-    if (discount && totals.discountUSD > 0) {
-      // Compare-and-swap on the use count, so a code with a limit can't be oversold by concurrent orders.
-      const used = await tx
-        .update(discountCodes)
-        .set({ usedCount: sql`${discountCodes.usedCount} + 1` })
-        .where(and(eq(discountCodes.id, discount.id), sql`(${discountCodes.maxUses} is null or ${discountCodes.usedCount} < ${discountCodes.maxUses})`))
-        .returning({ id: discountCodes.id });
-      if (used.length !== 1) throw new Error("That discount code has been fully used.");
-    }
 
     // Stock movements are grouped by design so a two-piece order of the same
     // design writes one movement of -2 rather than two of -1. The history
@@ -161,7 +110,7 @@ export async function placeOrderAction(formData: FormData) {
 
       // The impact ledger is written when money has actually arrived (payment SUCCEEDED).
       if (!live) {
-        const split = splitAmount(item.priceUSD * paidShare);
+        const split = splitAmount(item.priceUSD);
         await tx.insert(ledgerEntries)
           .values([
             { orderItemId: orderItem.id, bucket: "ARTISAN", amountUSD: split.ARTISAN },
@@ -197,7 +146,7 @@ export async function placeOrderAction(formData: FormData) {
   await clearCartCookie();
 
   if (live) {
-    const orderRef = { id: orderId, totalAmount: grandTotal, currency: "KES" as const };
+    const orderRef = { id: orderId, totalAmount: receiptAmount(total, "KES"), currency: "KES" as const };
     let cardUrl: string | null = null;
     try {
       if (method === "MPESA") await startMpesaPayment(orderRef, phone);
@@ -207,11 +156,16 @@ export async function placeOrderAction(formData: FormData) {
       const message = err instanceof PaymentError ? err.message : "We could not start the payment. Nothing was charged.";
       redirect(`/cart?error=${encodeURIComponent(message)}`);
     }
-    await notify({ userId: user.id, type: "ORDER", ...(await renderTemplate("order.awaiting_payment", { count: items.length })) });
+    await notify({ userId: user.id, type: "ORDER", title: "Order received — awaiting payment", body: `Your order of ${items.length} bracelet${items.length === 1 ? "" : "s"} is reserved and will be confirmed when your payment completes.` });
     redirect(cardUrl ?? `/account/orders/${orderId}`);
   }
 
-  await notify({ userId: user.id, type: "ORDER", ...(await renderTemplate("order.confirmed", { count: items.length })) });
+  await notify({
+    userId: user.id,
+    type: "ORDER",
+    title: "Order confirmed",
+    body: `Thanks — your order of ${items.length} bracelet${items.length === 1 ? "" : "s"} is confirmed.`
+  });
 
   redirect(`/account/orders/${orderId}`);
 }

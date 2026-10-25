@@ -103,12 +103,19 @@ Project settings that matter:
 | `JWT_SECRET` | yes (Production + Preview) | Signs session tokens. Must match across deployments or every session is invalidated. |
 | `TURSO_DATABASE_URL` | yes (Production) | Hosted libSQL URL, e.g. `libsql://mkenya-asili-<org>.turso.io`. |
 | `TURSO_AUTH_TOKEN` | yes (Production) | Token for the hosted database. |
-| `NEXT_PUBLIC_SITE_URL` | yes | Canonical URL, e.g. `https://mkenya-asili.vercel.app`. |
+| `SITE_URL` | no | Optional explicit public origin. Normally leave unset; Vercel's production address is detected automatically. The legacy `NEXT_PUBLIC_SITE_URL` is also read as a fallback. |
 | `NEXT_PUBLIC_USD_TO_KES` | yes | Display conversion rate. |
 | `DATABASE_URL` | no | Local file override only (`file:./dev.db`). A remote value is treated as hosted, but prefer `TURSO_DATABASE_URL`. |
 
 Local equivalents live in `.env` (copy from `.env.example`). `.env*` and
 `dev.db*` are gitignored — credentials and database files are never committed.
+
+On Vercel, keep **Automatically expose System Environment Variables** enabled
+so the production domain is detected; if it is disabled, the request address
+is the fallback. Set `SITE_URL` in Vercel and redeploy to force a specific
+address. A written NFC tag keeps the address it was programmed with when the
+domain changes, so write tags after the domain is settled or keep the old
+address working.
 
 ## 4. How database failures behave
 

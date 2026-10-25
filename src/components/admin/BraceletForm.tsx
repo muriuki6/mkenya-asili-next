@@ -12,12 +12,6 @@ type Bracelet = {
   editionSize?: number;
   priceUSD?: number;
   status?: string;
-  compareAtPriceUSD?: number | null;
-  costUSD?: number | null;
-  size?: string | null;
-  material?: string | null;
-  dimensions?: string | null;
-  weightGrams?: number | null;
 };
 
 export default function BraceletForm({
@@ -27,8 +21,7 @@ export default function BraceletForm({
   artisans,
   communities,
   collections,
-  error,
-  showCost = false
+  error
 }: {
   action: (formData: FormData) => void;
   bracelet?: Bracelet;
@@ -38,8 +31,6 @@ export default function BraceletForm({
   /** Managed collection names. When given, the collection is chosen rather than typed. */
   collections?: string[];
   error?: string;
-  /** Cost price and margin are shown only to staff with finance permission. */
-  showCost?: boolean;
 }) {
   return (
     <form action={action} className="admin-form mt-6 space-y-5">
@@ -90,22 +81,6 @@ export default function BraceletForm({
         <Field label="Price (USD)" htmlFor="priceUSD">
           <TextInput id="priceUSD" name="priceUSD" type="number" min={0} step="0.01" required defaultValue={bracelet?.priceUSD} />
         </Field>
-      </div>
-      <div className="grid sm:grid-cols-2 gap-5">
-        <Field label="Previous price (USD)" htmlFor="compareAtPriceUSD" hint="Optional. Shown struck through when higher than the price.">
-          <TextInput id="compareAtPriceUSD" name="compareAtPriceUSD" type="number" min={0} step="0.01" defaultValue={bracelet?.compareAtPriceUSD ?? ""} />
-        </Field>
-        {showCost && (
-          <Field label="Cost price (USD)" htmlFor="costUSD" hint={bracelet?.costUSD != null && bracelet?.priceUSD ? `Margin at the current price: $${(bracelet.priceUSD - bracelet.costUSD).toFixed(2)} (${(((bracelet.priceUSD - bracelet.costUSD) / bracelet.priceUSD) * 100).toFixed(0)}%). Visible to finance only.` : "Visible to finance only."}>
-            <TextInput id="costUSD" name="costUSD" type="number" min={0} step="0.01" defaultValue={bracelet?.costUSD ?? ""} />
-          </Field>
-        )}
-      </div>
-      <div className="grid sm:grid-cols-2 gap-5">
-        <Field label="Size" htmlFor="size"><TextInput id="size" name="size" maxLength={40} defaultValue={bracelet?.size ?? ""} placeholder="e.g. Medium, adjustable" /></Field>
-        <Field label="Material" htmlFor="material"><TextInput id="material" name="material" maxLength={80} defaultValue={bracelet?.material ?? ""} /></Field>
-        <Field label="Dimensions" htmlFor="dimensions"><TextInput id="dimensions" name="dimensions" maxLength={60} defaultValue={bracelet?.dimensions ?? ""} placeholder="e.g. 18 cm × 3 cm" /></Field>
-        <Field label="Weight (grams)" htmlFor="weightGrams"><TextInput id="weightGrams" name="weightGrams" type="number" min={0} defaultValue={bracelet?.weightGrams ?? ""} /></Field>
       </div>
       <Field label="Status" htmlFor="status">
         <Select id="status" name="status" defaultValue={bracelet?.status ?? "IN_STOCK"}>

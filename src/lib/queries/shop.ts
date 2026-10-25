@@ -1,4 +1,3 @@
-import { designLive } from "@/lib/catalogue";
 import "server-only";
 import { and, asc, desc, eq, like, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -25,7 +24,7 @@ const SORTERS: Record<ShopSort, SQL> = {
 };
 
 function buildWhere(f: ShopFilters, communityId?: string) {
-  const clauses = [eq(bracelets.status, "IN_STOCK"), designLive()!];
+  const clauses = [eq(bracelets.status, "IN_STOCK")];
 
   if (communityId) clauses.push(eq(bracelets.communityId, communityId));
   if (f.collection) clauses.push(eq(bracelets.collection, f.collection));

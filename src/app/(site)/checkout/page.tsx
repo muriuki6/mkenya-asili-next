@@ -3,8 +3,7 @@ import { redirect } from "next/navigation";
 import { getCartItems } from "@/lib/cart";
 import { getCurrentUser } from "@/lib/auth";
 import { placeOrderAction } from "@/lib/order-actions";
-import { ProductImage } from "@/components/ui/ProductImage";
-import { getPrimaryImageIdsByDesignIds } from "@/lib/queries/design-images";
+import { Swatch } from "@/components/ui/Swatch";
 import { Field, TextInput, Select } from "@/components/ui/Field";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -12,9 +11,6 @@ import { Container } from "@/components/ui/Container";
 import { formatUSD, formatKes, usdToKes } from "@/lib/money";
 import { availableMethods } from "@/lib/payments/config";
 import { PaymentMethodFields } from "@/components/shop/PaymentMethodFields";
-import { CheckoutOptions, QuoteTotals } from "@/components/shop/CheckoutOptions";
-import { activeShipping } from "@/lib/settings";
-import { USD_TO_KES_RATE } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Checkout" };
 
@@ -26,10 +22,8 @@ export default async function CheckoutPage({
   const [user, items] = await Promise.all([getCurrentUser(), getCartItems()]);
   if (!user) redirect("/login?next=/checkout");
   if (items.length === 0) redirect("/cart");
-  const photos = await getPrimaryImageIdsByDesignIds([...new Set(items.map((item) => item.designId))]);
 
   const total = items.reduce((sum, i) => sum + i.priceUSD, 0);
-  const shipping = await activeShipping();
   const methods = availableMethods();
   const live = methods.mpesa || methods.card;
 
@@ -86,8 +80,6 @@ export default async function CheckoutPage({
               </Field>
             </div>
 
-            <CheckoutOptions methods={shipping.map((m) => ({ id: m.id, name: m.name, description: "", priceUSD: m.priceUSD, freeOverUSD: m.freeOverUSD, countries: m.countries }))} />
-
             {!live && (
               <Field
                 label="Receipt currency"
@@ -117,7 +109,7 @@ export default async function CheckoutPage({
 
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             <Button type="submit" size="lg">
-              {live ? "Pay now" : "Place order"}
+              {live ? `Pay ${formatKes(usdToKes(total))}` : `Place order · ${formatUSD(total)}`}
             </Button>
             <p className="text-[0.8125rem] leading-relaxed text-stone">
               By placing the order you accept our terms of sale and the documented split shown in
@@ -136,7 +128,11 @@ export default async function CheckoutPage({
             <ul className="mt-6 border-t border-ink/12">
               {items.map((item) => (
                 <li key={item.id} className="flex items-center gap-4 border-b border-ink/12 py-4">
-                  <ProductImage imageId={photos.get(item.designId)?.id} alt={photos.get(item.designId)?.alt ?? `${item.designName} design`} placeholderSize="sm" className="h-12 w-14 flex-none" />
+                  <div className="relative h-12 w-14 flex-none overflow-hidden bg-bone-dim">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/img/NFC%20bracelet.jpg" alt="Hand-strung beaded NFC bracelet from the collection" loading="lazy" className="h-full w-full object-cover" />
+                    <span className="absolute bottom-0.5 right-0.5 grid h-6 w-6 place-items-center rounded-full bg-bone shadow"><Swatch colors={item.designColors} size={21} beads={12} /></span>
+                  </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[0.9375rem] text-ink">{item.designName}</p>
                     <p className="mt-0.5 font-mono text-label tracking-wider text-stone">
@@ -150,7 +146,22 @@ export default async function CheckoutPage({
               ))}
             </ul>
 
-            <QuoteTotals subtotalUSD={total} kesRate={USD_TO_KES_RATE} />
+            <dl className="mt-6 space-y-3">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-[0.9375rem] text-stone">Subtotal</dt>
+                <dd className="tabular-nums text-[0.9375rem] text-ink">{formatUSD(total)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-[0.9375rem] text-stone">Shipping</dt>
+                <dd className="text-[0.9375rem] text-stone">Not modelled</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 border-t border-ink/15 pt-3.5">
+                <dt className="font-display text-[1.1rem] text-ink">Total</dt>
+                <dd className="font-display text-[1.5rem] tabular-nums text-ink">
+                  {formatUSD(total)}<small className="ml-2 font-mono text-xs text-stone">{formatKes(usdToKes(total))} indicative</small>
+                </dd>
+              </div>
+            </dl>
           </div>
         </aside>
       </div>

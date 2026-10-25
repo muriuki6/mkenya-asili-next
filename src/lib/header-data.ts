@@ -22,6 +22,8 @@ import { getImpactSummary } from "@/lib/queries/impact";
 export type HeaderPiece = {
   code: string;
   designName: string;
+  /** Comma-separated bead colour names, drawn as a strand by `Swatch`. */
+  designColors: string;
   communityName: string;
   priceUSD: number;
   editionNumber: number;
@@ -67,6 +69,7 @@ export async function getHeaderData(): Promise<HeaderData> {
     pieces: listing.items.map((i) => ({
       code: i.code,
       designName: i.designName,
+      designColors: i.designColors,
       communityName: i.communityName,
       priceUSD: i.priceUSD,
       editionNumber: i.editionNumber,
