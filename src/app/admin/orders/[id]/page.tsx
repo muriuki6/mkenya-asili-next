@@ -14,7 +14,7 @@ import { paymentsForOrder } from "@/lib/payments/service";
 import { fromMinor } from "@/lib/payments/money";
 import { createReturnAction } from "@/lib/admin-actions/operations";
 import { can } from "@/lib/admin/permissions";
-import { Swatch } from "@/components/ui/Swatch";
+import { ProductImage } from "@/components/ui/ProductImage";
 
 export const metadata: Metadata = { title: "Admin · Order" };
 
@@ -169,7 +169,7 @@ export default async function AdminOrderDetailPage({
             <tbody>
               {items.map((it) => (
                 <tr key={it.id} className="border-b border-ink/12">
-                  <td className="py-4 pr-6"><div className="flex items-center gap-3"><Swatch colors={it.colors} size={40} beads={16} label={`${it.designName} colourway`} />
+                  <td className="py-4 pr-6"><div className="flex items-center gap-3"><ProductImage imageId={it.imageId} alt={`${it.designName} design`} placeholderSize="sm" className="h-10 w-10 shrink-0 rounded" />
                     <Link
                       href={`/shop/${it.braceletCode}`}
                       className="text-[0.9375rem] text-ink transition-colors hover:text-brand"

@@ -67,3 +67,4 @@ export async function findDiscount(code: string): Promise<DiscountRule | null> {
   const [r] = await db.select().from(discountCodes).where(eq(discountCodes.code, c)).limit(1);
   return r ?? null;
 }
+

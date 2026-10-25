@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Alert } from "@/components/ui/Alert";
 import { Field, TextInput, TextArea, Select } from "@/components/ui/Field";
-import { Swatch } from "@/components/ui/Swatch";
+import { beadHex } from "@/lib/bead-colors";
 import { createCategoryAction, createCollectionAction, updateCategoryAction, updateCollectionAction } from "@/lib/admin-actions/taxonomy";
 import type { AdminRow, Kind, PickerDesign } from "@/lib/queries/collections";
 
@@ -93,7 +93,9 @@ export default function TaxonomyForm({
                   <li key={d.id}>
                     <label className="flex min-h-[52px] cursor-pointer items-center gap-3 py-2">
                       <input type="checkbox" name="designIds" value={d.id} defaultChecked={member} className="h-4 w-4 flex-none accent-brand" />
-                      <Swatch colors={d.colors} size={36} beads={14} />
+                      <span className="flex flex-none gap-1" aria-label={`Colours: ${d.colors}`}>
+                        {d.colors.split(",").map((color) => <i key={color} title={color.trim()} className="h-3 w-3 rounded-full border border-ink/15 not-italic" style={{ backgroundColor: beadHex(color) }} />)}
+                      </span>
                       <span className="min-w-0 flex-1 text-[0.9375rem]">{d.name}</span>
                       {!member && where(d) && <span className="text-xs text-stone">now in {where(d)}</span>}
                     </label>

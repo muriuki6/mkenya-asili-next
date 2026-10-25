@@ -4,7 +4,6 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Container, Section } from "@/components/ui/Container";
 import { formatUSD } from "@/lib/money";
-import { beadHex, isBeadColor } from "@/lib/bead-colors";
 
 type BeatPhoto = {
   src: string;
@@ -25,13 +24,11 @@ type Beat = {
   rows: { k: string; v: React.ReactNode; mono?: boolean }[];
   stats?: { label: string; value: React.ReactNode }[];
   link?: { href: string; label: string };
-  swatches?: string[];
 };
 
 export type StoryScrollProps = {
   code: string;
   designName: string;
-  designColors: string;
   designStory: string;
   designSymbolic: string;
   designTradition: string;
@@ -70,38 +67,19 @@ const BUCKET_ORDER = ["ARTISAN", "COMMUNITY", "PLATFORM"];
 
 const EASE = [0.22, 0.61, 0.36, 1] as const;
 
-/** The colourway of this piece, as beads — the same palette the hero renders. */
-function Swatches({ colors }: { colors: string[] }) {
-  const names = colors.filter(isBeadColor).slice(0, 6);
-  if (names.length === 0) return null;
-  return (
-    <div className="mt-7 flex flex-wrap items-center gap-2.5">
-      {names.map((n) => (
-        <span key={n} className="inline-flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="h-3.5 w-3.5 rounded-full ring-1 ring-ink/15"
-            style={{ backgroundColor: beadHex(n) }}
-          />
-          <span className="font-mono text-label uppercase tracking-wider text-stone">{n}</span>
-        </span>
-      ))}
-    </div>
-  );
-}
-
 /** Documentary photographs for each card (supplied by the site owner). */
-const CARD_PHOTOS: Record<string, { src: string; alt: string; position?: string }> = {
-  maker: { src: "/img/record-maker.webp", alt: "A woman in beaded jewellery threading beads onto a piece of beadwork.", position: "72% 35%" },
-  craft: { src: "/img/record-pattern.webp", alt: "A beaded bracelet in red, blue, white and yellow on a wooden surface, with acacia trees behind.", position: "50% 55%" },
-  community: { src: "/img/record-leather.webp", alt: "A hand-finished red leather bag with beaded motifs on a workshop bench.", position: "50% 50%" },
-  story: { src: "/img/record-people.webp", alt: "Three people in red and blue shukas looking towards Mount Kilimanjaro.", position: "50% 45%" },
-  impact: { src: "", alt: "" }
+const CARD_PHOTOS: Record<string, { src: string; alt: string; width: number; height: number; position: string }> = {
+  maker: { src: "/img/record-maker.webp", alt: "A woman in beaded jewellery threading beads onto a piece of beadwork.", width: 807, height: 600, position: "50% 45%" },
+  craft: { src: "/img/record-pattern.webp", alt: "A beaded bracelet in red, blue, white and yellow on a wooden surface, with acacia trees behind.", width: 900, height: 600, position: "50% 50%" },
+  community: { src: "/img/record-leather.webp", alt: "A hand-finished red leather bag with beaded motifs on a workshop bench.", width: 900, height: 900, position: "52% 50%" },
+  story: { src: "/img/record-people.webp", alt: "Three people in red and blue shukas looking towards Mount Kilimanjaro.", width: 900, height: 900, position: "50% 45%" },
+  impact: { src: "", alt: "", width: 0, height: 0, position: "50% 50%" }
 };
 
 function BeatCard({ beat, index }: { beat: Beat; index: number }) {
   const photo = CARD_PHOTOS[beat.key];
   const hasPhoto = Boolean(photo?.src);
+  const hasBand = Boolean(beat.note || beat.stats?.length || beat.rows.length || beat.link);
   return (
     <motion.article
       id={`story-${beat.key}`}
@@ -109,22 +87,27 @@ function BeatCard({ beat, index }: { beat: Beat; index: number }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.6, ease: EASE, delay: (index % 2) * 0.08 }}
-      className={`paper-card scroll-mt-28 overflow-hidden ${hasPhoto ? "grid sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : "p-6 sm:p-8"}`}
+      className={`paper-card story-beat-card ${hasPhoto ? "has-photo" : ""} scroll-mt-28 flex h-full flex-col overflow-hidden`}
     >
-      {hasPhoto && (
-        <div className="relative min-h-[15rem] overflow-hidden bg-bone-deep sm:min-h-full">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={photo!.src}
-            alt={photo!.alt}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-editorial hover:scale-[1.04]"
-            style={{ objectPosition: photo!.position }}
-          />
+      <div className="story-beat-top grid gap-4 p-4 sm:gap-5 sm:p-5">
+        {hasPhoto && (
+        <div className="story-beat-photo relative w-full overflow-hidden rounded-xl bg-bone-deep">
+          {photo?.src ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={photo.src}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-editorial hover:scale-[1.04] motion-reduce:transition-none motion-reduce:hover:scale-100"
+              style={{ objectPosition: photo.position }}
+            />
+          ) : null}
         </div>
-      )}
-      <div className={hasPhoto ? "p-6 sm:p-7" : ""}>
+        )}
+        <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="font-mono text-label uppercase tracking-[0.16em] text-brand">{beat.label}</p>
           <span aria-hidden="true" className="h-px w-6 bg-brand/50" />
@@ -134,30 +117,34 @@ function BeatCard({ beat, index }: { beat: Beat; index: number }) {
           {beat.title}
         </h3>
         <p className="mt-3 text-[0.9375rem] leading-relaxed text-stone">{beat.body}</p>
+        </div>
+      </div>
 
-        {beat.swatches ? <Swatches colors={beat.swatches} /> : null}
-
+      {hasBand && (
+      <div className="story-beat-band mt-auto border-t border-ink/10 px-4 py-4 sm:px-5 sm:py-5">
         {beat.note ? (
-          <blockquote className="mt-5 border-l-2 border-brand-deep/60 bg-bone-dim/60 px-4 py-3 font-display text-[1.02rem] leading-relaxed text-ink">
+          <blockquote className="mb-4 border-l-2 border-brand-deep/60 bg-bone-dim/60 px-4 py-3 font-display text-[0.96rem] leading-relaxed text-ink">
             {beat.note}
           </blockquote>
         ) : null}
 
-        {beat.stats && (
-          <dl className={`mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/10 pt-4 ${beat.stats.length === 3 ? "sm:grid-cols-3" : ""}`}>
-            {beat.stats.map((stat) => (
+        {(beat.stats?.length || beat.rows.length) ? (
+          <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
+            {beat.stats && beat.stats.length > 0 && (
+            <dl className={`grid grid-cols-2 gap-x-4 gap-y-3 ${beat.stats.length === 3 ? "sm:col-span-2 sm:grid-cols-3" : ""}`}>
+              {beat.stats.map((stat) => (
               <div key={stat.label}>
                 <dt className="font-mono text-label uppercase tracking-wider text-stone">{stat.label}</dt>
-                <dd className="mt-1 font-display text-[1.3rem] leading-tight tabular-nums text-ink">{stat.value}</dd>
+                <dd className="mt-1 font-display text-[1.2rem] leading-tight tabular-nums text-ink">{stat.value}</dd>
               </div>
-            ))}
-          </dl>
-        )}
+              ))}
+            </dl>
+            )}
 
         {beat.rows.length > 0 && (
-          <dl className="mt-4 grid gap-x-5 sm:grid-cols-2">
+          <dl className="grid gap-x-5 sm:grid-cols-2">
             {beat.rows.map((row) => (
-              <div key={row.k} className="border-t border-ink/10 py-2.5">
+              <div key={row.k} className="border-t border-ink/10 py-2">
                 <dt className="font-mono text-label uppercase tracking-wider text-stone">{row.k}</dt>
                 <dd className={`mt-1 text-[0.875rem] leading-relaxed text-ink ${row.mono === false ? "" : "font-mono tabular-nums"}`}>
                   {row.v}
@@ -166,17 +153,20 @@ function BeatCard({ beat, index }: { beat: Beat; index: number }) {
             ))}
           </dl>
         )}
+          </div>
+        ) : null}
 
         {beat.link && (
           <Link
             href={beat.link.href}
-            className="mt-5 inline-flex min-h-11 items-center gap-2 border-b border-brand/30 pr-1 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:border-brand hover:text-ink"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 border-b border-brand/30 pr-1 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:border-brand hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
           >
             {beat.link.label}
             <span aria-hidden="true">↗</span>
           </Link>
         )}
       </div>
+      )}
     </motion.article>
   );
 }
@@ -195,7 +185,6 @@ export default function StoryScroll(props: StoryScrollProps) {
   const {
     code,
     designName,
-    designColors,
     designStory,
     designSymbolic,
     designTradition,
@@ -239,7 +228,6 @@ export default function StoryScroll(props: StoryScrollProps) {
       title: `${designName}, and what its colours mean.`,
       body: designSymbolic || designStory,
       note: designTradition || undefined,
-      swatches: designColors.split(",").map((c) => c.trim()).filter(Boolean),
       rows: [
         { k: "Collection", v: collection, mono: false },
         { k: "Edition", v: `${editionNumber} of ${editionSize}` },
@@ -321,10 +309,12 @@ export default function StoryScroll(props: StoryScrollProps) {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        <div className="story-beat-grid-container mt-10">
+        <div className="story-beat-grid grid items-stretch gap-6">
           {beats.slice(0, 4).map((beat, i) => (
             <BeatCard key={beat.key} beat={beat} index={i} />
           ))}
+        </div>
         </div>
         <div className="mt-6">
           <BeatCard beat={beats[4]} index={0} />

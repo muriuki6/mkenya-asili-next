@@ -1763,6 +1763,8 @@ export const storyContent = sqliteTable("story_content", {
   artisanStory: text("artisan_story"),
   artisanQuote: text("artisan_quote"),
   artisanVideoUrl: text("artisan_video_url"),
+  /** Portrait shown on the artisan page and the "Handcrafted by" card: an https link or a /img/... path. */
+  artisanPhotoUrl: text("artisan_photo_url"),
   techniques: text("techniques"),
   cultureStory: text("culture_story"),
   cultureInspiration: text("culture_inspiration"),

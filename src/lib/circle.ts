@@ -9,6 +9,7 @@ export const TIERS = [
 /** What the platform actually pays out for, as implemented. */
 export const WAYS_TO_EARN = [
   { name: "First tap", how: "Activate a bracelet you own for the first time.", points: 100 },
-  { name: "Share your story", how: "Share your bracelet's passport link.", points: 50 },
+  { name: "Share your story", how: "Share your bracelet's story link.", points: 50 },
   { name: "Refer a friend", how: "Bring someone new to Mkenya Asili.", points: 100 }
 ];
+

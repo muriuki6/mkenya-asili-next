@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { earnShareReward } from "@/lib/bracelet-actions";
+import { earnShareReward } from "@/lib/piece-actions";
 
 export default function ShareButton({
   braceletId,

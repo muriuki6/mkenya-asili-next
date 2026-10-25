@@ -4,12 +4,11 @@ import { getPublishedCollection } from "@/lib/queries/collections";
 import { getShopListing } from "@/lib/queries/shop";
 import { getPrimaryImagesBySlug } from "@/lib/queries/design-images";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { BeadRing } from "@/components/account/BeadRing";
+import { ProductImage } from "@/components/ui/ProductImage";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { CtaLink } from "@/components/ui/Button";
-import { ringBeads } from "@/lib/bead-ring";
 
 // Catalogue data and the signed-in header: render per request, never bake at build time.
 export const dynamic = "force-dynamic";
@@ -51,7 +50,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
               {collection.pieceCount} {collection.pieceCount === 1 ? "piece" : "pieces"} available · {collection.designCount} {collection.designCount === 1 ? "design" : "designs"}
             </p>
           </div>
-          <BeadRing beads={ringBeads(collection.colors)} size={168} className="hidden text-bone lg:block" label={`${collection.label} colour ring`} />
+          <ProductImage imageId={collection.coverImageId} alt={`${collection.label} collection`} size="thumb" placeholderSize="sm" className="hidden h-28 w-36 rounded lg:block" />
         </Container>
       </section>
 

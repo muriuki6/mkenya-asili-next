@@ -7,7 +7,7 @@ import { getPassportView } from "@/lib/queries/passport-view";
  */
 export async function passportMetadata(code: string, section?: string): Promise<Metadata> {
   const view = await getPassportView(code);
-  if (!view) return { title: "Passport not found", robots: { index: false, follow: false } };
+  if (!view) return { title: "Page not found", robots: { index: false, follow: false } };
   const { bracelet, images, content } = view;
   const name = content?.itemName || bracelet.design.name;
   const title = `${name}${section ? ` — ${section}` : ""} · Mkenya Asili`;

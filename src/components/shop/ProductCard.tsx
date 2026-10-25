@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Swatch } from "@/components/ui/Swatch";
+import { ProductImage } from "@/components/ui/ProductImage";
 import { formatUSD, formatKes, usdToKes } from "@/lib/money";
 
 export type ShopCardItem = {
   code: string;
   designName: string;
   designSlug: string;
-  designColors: string;
   artisanName: string;
   communityName: string;
   editionNumber: number;
@@ -16,30 +15,19 @@ export type ShopCardItem = {
   collection: string;
 };
 
-/** A collection item: its primary photograph when it has one, otherwise its drawn colourway. */
+/** A collection item: its primary photograph when it has one, otherwise an honest placeholder. */
 export function ProductCard({ item, priorityLabel, image }: { item: ShopCardItem; priorityLabel?: boolean; image?: { id: string; alt: string } | null }) {
   return (
     <Link href={`/shop/${item.code}`} className="group -m-2 flex flex-col rounded-[14px] p-2 transition-[transform,box-shadow,background-color] duration-300 ease-editorial hover:-translate-y-1 hover:bg-bone hover:shadow-[0_22px_40px_-28px_rgb(20_18_15/0.55)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <div className="media relative aspect-[5/4] overflow-hidden rounded-[10px] bg-bone-dim">
-        {image ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/api/product-image/${image.id}?size=thumb`}
-              alt={image.alt}
-              loading={priorityLabel ? "eager" : "lazy"}
-              decoding="async"
-              className="h-full w-full object-cover object-center transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.035]"
-            />
-            <span className="absolute bottom-3 right-3 grid h-[4.25rem] w-[4.25rem] flex-none place-items-center rounded-full border border-bone/70 bg-bone shadow-lg">
-              <Swatch colors={item.designColors} size={54} beads={20} />
-            </span>
-          </>
-        ) : (
-          <div className="grid h-full w-full place-items-center">
-            <Swatch colors={item.designColors} size={150} beads={30} label={`Colourway of ${item.designName}`} />
-          </div>
-        )}
+        <ProductImage
+          imageId={image?.id}
+          alt={image?.alt ?? `${item.designName}, made by ${item.artisanName}`}
+          priority={priorityLabel}
+          placeholderSize="md"
+          className="h-full w-full"
+          imgClassName="transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.035]"
+        />
         <span className="absolute left-3 top-3 rounded-full bg-bone/95 px-3 py-1.5 font-mono text-label tabular-nums text-ink">
           {String(item.stock).padStart(2, "0")}/01
         </span>

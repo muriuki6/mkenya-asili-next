@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import { getPassportView } from "@/lib/queries/passport-view";
-import { PassportTopBar, PassportBottomNav } from "@/components/story/PassportChrome";
+import { StoryTopBar, StoryBottomNav } from "@/components/story/StoryChrome";
 
 /**
- * The passport shell. Deliberately outside the (site) group: a person who has
+ * The story shell. Deliberately outside the (site) group: a person who has
  * just tapped a bracelet gets a focused, app-like page with its own bottom
- * navigation, not the shop's header and footer.
+ * navigation, not the shop's header and footer. Each page paints its own
+ * background, as the prototype does.
  */
-export default async function PassportLayout({
+export default async function StoryLayout({
   children,
   params
 }: {
@@ -18,10 +19,10 @@ export default async function PassportLayout({
   if (!view) notFound();
   const code = view.bracelet.code;
   return (
-    <div className="pp min-h-screen bg-[rgb(var(--ivory-dim-rgb))]">
-      <PassportTopBar code={code} />
-      <main className="mx-auto max-w-2xl px-4 pb-28 pt-5">{children}</main>
-      <PassportBottomNav code={code} />
+    <div className="sp min-h-screen bg-white">
+      <StoryTopBar code={code} />
+      <main>{children}</main>
+      <StoryBottomNav code={code} />
     </div>
   );
 }

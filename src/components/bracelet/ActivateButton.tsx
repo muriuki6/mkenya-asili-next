@@ -2,9 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { activateBracelet } from "@/lib/bracelet-actions";
+import { activateBracelet } from "@/lib/piece-actions";
 
-export default function ActivateButton({ braceletId }: { braceletId: string }) {
+const DEFAULT_CLASS = "min-h-[52px] px-7 rounded-full bg-brand text-brand-deep font-semibold inline-flex items-center gap-2";
+
+export default function ActivateButton({ braceletId, className }: { braceletId: string; className?: string }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -24,7 +26,7 @@ export default function ActivateButton({ braceletId }: { braceletId: string }) {
             }
           })
         }
-        className="min-h-[52px] px-7 rounded-full bg-brand text-brand-deep font-semibold inline-flex items-center gap-2"
+        className={className ?? DEFAULT_CLASS}
       >
         {isPending ? (
           "Activating..."

@@ -23,7 +23,7 @@ export type PassportEntry = {
   editionNumber: number;
   editionSize: number;
   activatedAt: Date | null;
-  design: { name: string; colors: string; story: string };
+  design: { id: string; name: string; colors: string; story: string };
   artisan: { name: string; specialization: string };
   community: { name: string; slug: string; county: string };
 };
@@ -69,7 +69,7 @@ export async function getPassportRegistry({
         editionNumber: bracelets.editionNumber,
         editionSize: bracelets.editionSize,
         activatedAt: bracelets.activatedAt,
-        design: { name: designs.name, colors: designs.colors, story: designs.story },
+        design: { id: designs.id, name: designs.name, colors: designs.colors, story: designs.story },
         artisan: { name: artisanProfiles.name, specialization: artisanProfiles.specialization },
         community: {
           name: communities.name,

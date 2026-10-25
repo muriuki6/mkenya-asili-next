@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPassportRegistry, getPassportCommunities } from "@/lib/queries/passport";
-import { Swatch } from "@/components/ui/Swatch";
+import { ProductImage } from "@/components/ui/ProductImage";
 import { Container, Section } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/Button";
 import { Photo } from "@/components/media/Photo";
 import { formatDate } from "@/lib/money";
+import { getPrimaryImageIdsByDesignIds } from "@/lib/queries/design-images";
 
 export const metadata: Metadata = {
   title: "Passport register",
@@ -31,6 +32,7 @@ export default async function PassportsPage({
   ]);
 
   const filtered = Boolean(search || community);
+  const photos = await getPrimaryImageIdsByDesignIds([...new Set(registry.items.map((p) => p.design.id))]);
 
   return (
     <>
@@ -173,12 +175,7 @@ export default async function PassportsPage({
                             {p.artisan.name} &middot; {p.community.name}
                           </p>
                         </div>
-                        <Swatch
-                          colors={p.design.colors}
-                          size={54}
-                          beads={20}
-                          className="text-ink/25"
-                        />
+                        <ProductImage imageId={photos.get(p.design.id)?.id} alt={`${p.design.name} design`} placeholderSize="sm" className="h-[54px] w-[54px] shrink-0 rounded" />
                       </div>
 
                       <p className="mt-4 line-clamp-3 flex-1 text-[0.9375rem] leading-relaxed text-stone">

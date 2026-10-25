@@ -276,7 +276,7 @@ export default async function HomePage() {
             href="#story"
             className="on-dark group inline-flex items-center gap-3 font-mono text-label uppercase tracking-wider text-bone/55 transition-colors hover:text-brand-tint"
           >
-            <span aria-hidden="true" className="flex h-9 w-[3px] items-start rounded-full bg-bone/20">
+              <span aria-hidden="true" className="flex h-9 w-[3px] items-start rounded-full bg-bone/20">
               <span className="block h-3 w-full animate-[hero-scroll_2.4s_ease-in-out_infinite] rounded-full bg-brand-tint/80" />
             </span>
             Follow one piece, end to end
@@ -293,7 +293,6 @@ export default async function HomePage() {
         <StoryScroll
           code={featured.code}
           designName={featured.designName}
-          designColors={featured.designColors}
           designStory={featured.designStory}
           designSymbolic={featured.designSymbolic}
           designTradition={featured.designTradition}

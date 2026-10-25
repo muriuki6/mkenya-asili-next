@@ -14,7 +14,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "rm -f dev.db dev.db-* && npm run db:migrate && npm run db:seed",
     "db:migrate": "tsx scripts/migrate.ts",
-    "db:setup": "tsx scripts/migrate.ts && tsx scripts/seed.ts"
+    "db:setup": "tsx scripts/migrate.ts && tsx scripts/seed.ts",
+    "story:sample": "tsx scripts/add-story-samples.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

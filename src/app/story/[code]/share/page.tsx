@@ -3,8 +3,10 @@ import { getPassportView } from "@/lib/queries/passport-view";
 import { passportMetadata } from "@/lib/passport-meta";
 import { getCurrentUser } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
+import { WAYS_TO_EARN } from "@/lib/circle";
+import { pick } from "@/lib/story-content";
 import SharePanel from "@/components/story/SharePanel";
-import { PageTitle } from "@/components/story/Bits";
+import { Screen, GradBlock } from "@/components/story/Bits";
 
 export function generateMetadata({ params }: { params: { code: string } }) {
   return passportMetadata(params.code, "Share");
@@ -17,37 +19,58 @@ export default async function SharePage({ params }: { params: { code: string } }
   const user = await getCurrentUser();
   const isOwner = Boolean(user && bracelet.ownerId === user.id);
   const url = `${SITE_URL}/story/${bracelet.code}`;
-  const d = c?.itemName || bracelet.design.name, a = c?.artisanName || bracelet.artisan.name, comm = bracelet.community.name;
+  const d = String(pick(c?.itemName, bracelet.design.name));
+  const a = String(pick(c?.artisanName, bracelet.artisan.name));
+  const comm = bracelet.community.name;
+  const years = pick(c?.artisanYears, bracelet.artisan.yearsActive);
+  const reward = WAYS_TO_EARN.find((w) => w.name === "Share your story")?.points ?? 50;
   const captions = [
-    `I just discovered the story behind my Mkenya Asili bracelet. Carrying Kenyan culture wherever I go. #MkenyaAsili #CarryTheCulture`,
-    `This isn't just a bracelet, it's a connection to ${comm}. Handcrafted by ${a}${(c?.artisanYears ?? bracelet.artisan.yearsActive) ? ` with ${c?.artisanYears ?? bracelet.artisan.yearsActive} years of craft` : ""}. #MkenyaAsili`,
-    `Tap the bracelet. Discover the story. My Mkenya Asili "${d}" was made by ${a} in Kenya. #MkenyaAsili`
+    "I just discovered the story behind my Mkenya Asili bracelet. Carrying Kenyan culture wherever I go. #MkenyaAsili #CarryTheCulture",
+    `This isn't just a bracelet, it's a connection to the ${comm} Community. Handcrafted by ${a}${years ? ` with ${years} years of tradition` : ""}. #MkenyaAsili`,
+    `Tap the bracelet. Discover the story. My Mkenya Asili "${d}" was made by ${a} in Kenya. Rooted in Kenya. Connected to the World. #MkenyaAsili`
   ];
   const hashtags = ["#MkenyaAsili", "#CarryTheCulture", "#DiscoverTheStory", "#KenyanHeritage", "#SupportArtisans", "#EthicalFashion", "#RootedInKenya"];
+  const hero = images[0] ? { src: `/api/product-image/${images[0].id}`, alt: images[0].alt || `${d} bracelet` } : null;
+
   return (
-    <div className="space-y-5">
-      <PageTitle eyebrow="Mkenya Asili" title="Share your story" lede="Spread the culture. Inspire others." />
-      <div className="pp-card overflow-hidden">
-        {images[0] ? (
-          <div className="relative">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/api/product-image/${images[0].id}`} alt={images[0].alt || `${d} bracelet`} className="aspect-[4/3] w-full object-cover" />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 text-white">
-              <p className="pp-eyebrow !text-white/80">Mkenya Asili</p>
-              <p className="font-display text-[1.3rem]">{d}</p>
-              <p className="text-[0.8125rem] text-white/80">{a} · {comm}</p>
-            </div>
-          </div>
-        ) : (
-          <div className="bg-ink p-5 text-white">
-            <p className="pp-eyebrow !text-white/70">Mkenya Asili</p>
-            <p className="font-display text-[1.4rem]">{d}</p>
-            <p className="text-[0.8125rem] text-white/70">{a} · {comm}</p>
-          </div>
-        )}
+    <Screen bg="bg-white">
+      <div className="mx-auto max-w-[720px] px-4 pb-6 pt-6">
+        <header className="text-center">
+          <p className="text-[9.5px] font-medium uppercase tracking-[0.3em] text-gray-400">Mkenya Asili</p>
+          <h1 className="mt-2 font-display text-[26px] leading-tight text-sp-red">Share Your Story</h1>
+          <p className="mt-1.5 text-[11.5px] text-gray-500">Spread the culture. Inspire others.</p>
+        </header>
+
+        <div className="mt-6">
+          <SharePanel
+            url={url}
+            title={`${d} — Mkenya Asili`}
+            hero={hero}
+            itemName={d}
+            byline={`${a} · ${comm} Community`}
+            captions={captions}
+            hashtags={hashtags}
+            braceletId={bracelet.id}
+            isOwner={isOwner}
+          />
+        </div>
+
+        <GradBlock className="mt-6">
+          <p className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-sp-gold">Why share?</p>
+          <h2 className="mt-1.5 font-display text-[18px] text-white">More Than a Post</h2>
+          <p className="mt-3 text-[11.5px] text-white/85">When you share your Mkenya Asili story, you become part of a global movement.</p>
+          <ul className="mt-4 space-y-2 text-[11.5px] text-white/90">
+            {[
+              "Raises awareness for handmade Kenyan artisan crafts",
+              "Helps preserve traditional Kenyan heritage",
+              "Supports economic opportunities for rural communities",
+              `Earns bracelet owners ${reward} Mkenya Asili points, once`
+            ].map((t) => (
+              <li key={t} className="flex gap-2"><span aria-hidden="true" className="mt-[7px] h-1 w-1 flex-none rounded-full bg-sp-gold" />{t}</li>
+            ))}
+          </ul>
+        </GradBlock>
       </div>
-      <SharePanel url={url} title={`${d} — Mkenya Asili`} captions={captions} hashtags={hashtags} braceletId={bracelet.id} isOwner={isOwner} />
-      {isOwner && <p className="text-center text-[0.8125rem] text-ink/60">Sharing your story earns 50 points the first time.</p>}
-    </div>
+    </Screen>
   );
 }

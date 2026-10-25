@@ -26,3 +26,17 @@ export async function getPrimaryImagesBySlug(slugs: string[]): Promise<Map<strin
   for (const r of rows) map.set(r.slug, { id: r.id, alt: r.alt });
   return map;
 }
+
+/** Primary image per design id, for admin and account listings. Never selects the pixel columns. */
+export async function getPrimaryImageIdsByDesignIds(
+  designIds: string[]
+): Promise<Map<string, { id: string; alt: string }>> {
+  const map = new Map<string, { id: string; alt: string }>();
+  if (designIds.length === 0) return map;
+  const rows = await db
+    .select({ designId: designImages.designId, id: designImages.id, alt: designImages.alt })
+    .from(designImages)
+    .where(and(inArray(designImages.designId, designIds), eq(designImages.position, 0)));
+  for (const r of rows) map.set(r.designId, { id: r.id, alt: r.alt });
+  return map;
+}

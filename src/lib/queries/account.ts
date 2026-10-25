@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, desc, sql } from "drizzle-orm";
+import { and, eq, desc, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   orders,
@@ -8,7 +8,8 @@ import {
   designs,
   notifications,
   rewardEvents,
-  circleMemberships
+  circleMemberships,
+  designImages
 } from "@/db/schema";
 
 export async function getUserOrders(userId: string, page = 1, pageSize = 10) {
@@ -43,11 +44,14 @@ export async function getOrderDetail(orderId: string, userId: string) {
       braceletCode: bracelets.code,
       braceletStatus: bracelets.status,
       designName: designs.name,
-      designColors: designs.colors
+      designColors: designs.colors,
+      designId: designs.id,
+      imageId: designImages.id
     })
     .from(orderItems)
     .innerJoin(bracelets, eq(orderItems.braceletId, bracelets.id))
     .innerJoin(designs, eq(bracelets.designId, designs.id))
+    .leftJoin(designImages, and(eq(designImages.designId, designs.id), eq(designImages.position, 0)))
     .where(eq(orderItems.orderId, orderId));
 
   return { order, items };
@@ -59,10 +63,13 @@ export async function getUserOwnedBracelets(userId: string) {
       code: bracelets.code,
       status: bracelets.status,
       designName: designs.name,
-      designColors: designs.colors
+      designColors: designs.colors,
+      designId: designs.id,
+      imageId: designImages.id
     })
     .from(bracelets)
     .innerJoin(designs, eq(bracelets.designId, designs.id))
+    .leftJoin(designImages, and(eq(designImages.designId, designs.id), eq(designImages.position, 0)))
     .where(eq(bracelets.ownerId, userId));
 }
 

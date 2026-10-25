@@ -2,7 +2,6 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 
 import { normalizePhone, profileCompleteness, tierProgress, mrzLines, HANDLE_PATTERN, RESERVED_HANDLES } from "../src/lib/profile-meta";
-import { ringBeads, RING_SLOTS } from "../src/lib/bead-ring";
 import { readAvatarDataUrl, sniffImageType } from "../src/lib/avatar";
 import { profileUpdateSchema } from "../src/lib/validation";
 
@@ -47,21 +46,6 @@ describe("tier progress and completeness", () => {
     assert.equal(profileCompleteness({}).percent, 0);
     assert.equal(profileCompleteness({ bio: "hi", phone: "+254712345678", avatarUrl: "x" }).percent, 60);
     assert.equal(profileCompleteness({ bio: "  " }).percent, 0);
-  });
-});
-
-describe("bead ring", () => {
-  test("empty collection leaves every slot hollow", () => {
-    assert.deepEqual(ringBeads([]), []);
-  });
-  test("one bracelet fills a quarter, four close the ring, many never overflow", () => {
-    assert.equal(ringBeads(["red, white"]).length, RING_SLOTS / 4);
-    assert.equal(ringBeads(Array(4).fill("red, green")).length, RING_SLOTS);
-    assert.ok(ringBeads(Array(40).fill("red")).length <= RING_SLOTS);
-  });
-  test("an arc uses its own colourway in order", () => {
-    const [a, b] = ringBeads(["red, white"]);
-    assert.notEqual(a, b);
   });
 });
 

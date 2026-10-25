@@ -4,11 +4,10 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import { Container } from "@/components/ui/Container";
-import { Swatch } from "@/components/ui/Swatch";
-import { BeadRing, AvatarFace } from "@/components/account/BeadRing";
+import { ProductImage } from "@/components/ui/ProductImage";
+import { AvatarFace } from "@/components/account/AvatarFace";
 import { getUserOwnedBracelets } from "@/lib/queries/account";
 import { generatePassportNumber } from "@/lib/queries/profile";
-import { ringBeads } from "@/lib/bead-ring";
 import { avatarSrc } from "@/lib/avatar";
 import { formatDate } from "@/lib/money";
 
@@ -38,21 +37,13 @@ export default async function PublicPassportPage({ params }: { params: { handle:
 
   const name = user.displayName || user.name;
   const owned = user.showBracelets ? await getUserOwnedBracelets(user.id) : [];
-  const beads = ringBeads(owned.map((b) => b.designColors));
 
   return (
     <Container className="py-12">
       <article className="overflow-hidden rounded-[3px] bg-ink text-bone">
         <div className="grid gap-8 p-6 sm:p-10 md:grid-cols-[auto_1fr] md:gap-12">
           <div className="flex justify-center md:justify-start">
-            <BeadRing
-              beads={beads}
-              size={188}
-              className="text-bone"
-              label={owned.length ? `Passport ring made from ${owned.length} bracelets` : undefined}
-            >
-              <AvatarFace src={avatarSrc(user)} name={name} />
-            </BeadRing>
+            <div className="text-center"><div className="mx-auto h-32 w-32 overflow-hidden rounded-full border border-bone/25 bg-bone/10"><AvatarFace src={avatarSrc(user)} name={name} /></div><p className="mt-3 font-mono text-label text-bone/70">{owned.length} {owned.length === 1 ? "bracelet" : "bracelets"}</p></div>
           </div>
           <div>
             <p className="font-mono text-label uppercase tracking-wider text-brand-tint">Asili passport</p>
@@ -75,7 +66,7 @@ export default async function PublicPassportPage({ params }: { params: { handle:
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {owned.map((b) => (
               <li key={b.code} className="flex items-center gap-4 border border-ink/15 bg-bone p-4">
-                <Swatch colors={b.designColors} size={64} />
+                <ProductImage imageId={b.imageId} alt={`${b.designName} design`} placeholderSize="sm" className="h-16 w-16 shrink-0 rounded" />
                 <div className="min-w-0">
                   <p className="truncate font-display text-title-xs">{b.designName}</p>
                   <p className="font-mono text-meta text-stone">{b.code}</p>

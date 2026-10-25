@@ -41,7 +41,11 @@ export default async function EditDesignPage({
         </p>
       )}
       <DesignForm categories={await assignableNames("category")} action={updateDesignAction} design={design} communities={communities} artisans={artisans} error={searchParams.error} canPublish={can(actor.roles, "products.publish")} allDesigns={allDesigns} relatedIds={relatedIds} />
-      <DesignGalleryManager designId={design.id} designName={design.name} images={images} />
+      <section id="photos" className="scroll-mt-6">
+        <h2 className="mt-10 text-xl font-semibold">Photos for this design</h2>
+        <p className="mt-2 text-sm text-stone">These photos are shared by every piece of this design.</p>
+        <DesignGalleryManager designId={design.id} designName={design.name} images={images} />
+      </section>
     </div>
   );
 }

@@ -667,6 +667,13 @@
   body {
     background: #fff;
   }
+  /* A story page that holds a printable document (the certificate): print only that. */
+  body:has(.sp-print-area) * { visibility: hidden; }
+  body:has(.sp-print-area) .sp-print-area,
+  body:has(.sp-print-area) .sp-print-area * { visibility: visible; }
+  body:has(.sp-print-area) .sp-print-area { position: absolute; left: 0; top: 0; width: 100%; max-width: none; zoom: 0.82; break-inside: avoid; }
+  .sp-print-area * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @page { margin: 14mm; }
 }
 
 /* ======================================================================
@@ -1464,38 +1471,42 @@ body { overflow-x: clip; }
 
   .paper-card { background: rgb(255 255 255 / 0.78); border: 1px solid rgb(var(--border-rgb) / 0.7); border-radius: 14px;
     box-shadow: 0 18px 40px -30px rgb(60 30 20 / 0.45); }
+  .story-beat-grid-container { container-type: inline-size; }
+  .story-beat-grid { grid-template-columns: minmax(0, 1fr); }
+  .story-beat-card { container-type: inline-size; }
+  .story-beat-photo { aspect-ratio: 3 / 2; }
+  @container (min-width: 560px) {
+    .story-beat-card.has-photo .story-beat-top {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+      align-items: start;
+    }
+    .story-beat-card.has-photo .story-beat-photo { aspect-ratio: 4 / 5; }
+  }
+  @container (min-width: 1160px) {
+    .story-beat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   .pill-badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.2rem 0.65rem;
     font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; }
 }
 
-/* ── NFC passport (/passport/[code]) ───────────────────────────────────
-   Warm gold is used only here, as a small accent beside the brand red. */
-.pp {
-  --pp-gold: 191 143 58;
-  --pp-gold-soft: 247 236 212;
+/* ── NFC story pages (/story/[code]) ───────────────────────────────────
+   Follows the Figma prototype. Everything is scoped under `.sp`, so none of
+   this colour reaches the shop or the admin. */
+.sp {
+  --sp-red: 139 26 26;      /* #8B1A1A  headings, buttons, active tab */
+  --sp-deep: 122 22 22;
+  --sp-brown: 124 45 18;    /* #7C2D12  end of the red gradient */
+  --sp-gold: 251 176 28;    /* #FBB01C  small caps on dark red */
+  --sp-cream: 255 253 240;  /* #FFFDF0  artisan page */
+  --sp-dark: 43 39 38;      /* #2B2726  dark cards */
 }
-:where(.pp-card) { background: rgb(255 255 255); }
-.pp-card {
-  border: 1px solid rgb(var(--border-rgb));
-  border-radius: 1.25rem;
-  box-shadow: 0 1px 2px rgb(var(--hair-rgb) / 0.05), 0 10px 28px -14px rgb(var(--hair-rgb) / 0.18);
+.sp h1, .sp h2, .sp h3 { letter-spacing: normal; text-wrap: wrap; }
+.sp-grad {
+  background: linear-gradient(145deg, rgb(160 21 27) 0%, rgb(var(--sp-red)) 48%, rgb(var(--sp-brown)) 100%);
 }
-.pp-eyebrow {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgb(var(--pp-gold));
-}
-.pp-gold-text { color: rgb(var(--pp-gold)); }
-.pp-gold-bg { background: rgb(var(--pp-gold-soft)); }
-.pp-hero {
-  background:
-    radial-gradient(90% 70% at 85% 0%, rgb(var(--pp-gold) / 0.28), transparent 60%),
-    linear-gradient(160deg, rgb(var(--brand-deep-rgb)) 0%, rgb(var(--brand-rgb)) 100%);
-}
-@keyframes pp-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.pp-rise { animation: pp-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@media (prefers-reduced-motion: reduce) { .pp-rise { animation: none; } }
-.pp-scroll { scrollbar-width: none; }
-.pp-scroll::-webkit-scrollbar { display: none; }
+.sp-card-shadow { box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 18px -8px rgb(0 0 0 / 0.14); }
+@keyframes sp-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.sp-rise { animation: sp-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .sp-rise { animation: none; } }
+.sp-scroll { scrollbar-width: none; }
+.sp-scroll::-webkit-scrollbar { display: none; }

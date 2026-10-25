@@ -16,7 +16,8 @@ import { Pagination } from "@/components/ui/Pagination";
 import { StatTile } from "@/components/admin/StatTile";
 import StockAdjustmentForm from "@/components/admin/StockAdjustmentForm";
 import MovementTable from "@/components/admin/MovementTable";
-import { Swatch } from "@/components/ui/Swatch";
+import { ProductImage } from "@/components/ui/ProductImage";
+import { getPrimaryImageIdsByDesignIds } from "@/lib/queries/design-images";
 
 export const metadata: Metadata = { title: "Admin · Stock" };
 
@@ -77,6 +78,7 @@ export default async function AdminInventoryPage({
   // the rows above. A link to a design that no longer exists is answered, not
   // silently dropped.
   const focused = focusId ? await getDesignStock(focusId) : null;
+  const photos = await getPrimaryImageIdsByDesignIds(stock.rows.map((row) => row.designId));
 
   return (
     <div>
@@ -165,7 +167,7 @@ export default async function AdminInventoryPage({
               {stock.rows.map((row) => (
                 <tr key={row.designId} className="border-b border-ink/12">
                   <td className="py-4 pr-4">
-                    <div className="flex items-center gap-3"><Swatch colors={row.colors} size={42} beads={18} label={`${row.name} colourway`} /><div><p className="font-medium text-ink">{row.name}</p><p className="mt-0.5 text-[0.8125rem] text-stone">{row.artisanName} · {row.communityName}</p></div></div>
+                    <div className="flex items-center gap-3"><ProductImage imageId={photos.get(row.designId)?.id} alt={`${row.name} design`} placeholderSize="sm" className="h-11 w-12 shrink-0 rounded" /><div><p className="font-medium text-ink">{row.name}</p><p className="mt-0.5 text-[0.8125rem] text-stone">{row.artisanName} · {row.communityName}{photos.has(row.designId) ? "" : " · No photo"}</p></div></div>
                   </td>
                   <td className="py-4 pr-4">
                     <Chip tone={STATE_TONE[row.status]}>{STATE_LABEL[row.status]}</Chip>
@@ -177,11 +179,12 @@ export default async function AdminInventoryPage({
                   </td>
                   <td className="py-4 text-right">
                     <Link
-                      href={`/admin/inventory?design=${row.designId}`}
+                      href={`/admin/designs/${row.designId}/edit#photos`}
                       className="font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
                     >
-                      Adjust
+                      Photos
                     </Link>
+                    <Link href={`/admin/inventory?design=${row.designId}`} className="ml-3 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink">Adjust</Link>
                   </td>
                 </tr>
               ))}

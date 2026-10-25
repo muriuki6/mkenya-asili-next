@@ -5,7 +5,7 @@ import { StatTile } from "@/components/admin/StatTile";
 import { Chip } from "@/components/ui/SectionHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Swatch } from "@/components/ui/Swatch";
+import { ProductImage } from "@/components/ui/ProductImage";
 import { formatUSD, formatKes, formatDate } from "@/lib/money";
 import { requirePermission } from "@/lib/admin/actor";
 
@@ -33,7 +33,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       })}
     </nav>
     {rows.length === 0 ? <div className="mt-8"><EmptyState title="No orders yet" body="Orders appear here as soon as one is placed at checkout."/></div> : <ul className="mt-7 divide-y divide-line border-y border-line bg-surface/70">{rows.map((o, i) => <li key={o.id} className="group grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-4 transition-colors hover:bg-ivory-deep/50 sm:grid-cols-[58px_minmax(0,1.4fr)_minmax(140px,.8fr)_auto] sm:gap-5 sm:px-5">
-      <div className="grid h-12 w-12 place-items-center rounded-md bg-ivory-deep sm:h-14 sm:w-14">{o.productVisual ? <Swatch colors={o.productVisual.colors} size={45} beads={18} label={`${o.productVisual.designName} colourway`}/> : <span className="font-display text-lg text-brand" aria-hidden="true">◈</span>}</div>
+      <ProductImage imageId={o.productVisual?.imageId} alt={o.productVisual?.designName ?? "Order item"} placeholderSize="sm" className="h-12 w-12 shrink-0 rounded-md sm:h-14 sm:w-14" />
       <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><Link href={`/admin/orders/${o.id}`} className="font-mono text-xs tracking-wide text-brand hover:underline">#{o.id.slice(0,8)}</Link><Chip tone={STATUS_TONE[o.status as keyof typeof STATUS_TONE] ?? "neutral"}>{o.status}</Chip></div><p className="mt-1 truncate text-sm font-medium">{o.customerName}</p><p className="mt-0.5 truncate text-xs text-stone sm:hidden">{formatDate(o.createdAt)}</p></div>
       <div className="hidden min-w-0 sm:block"><p className="truncate text-xs">{o.productVisual?.designName ?? "Order item"}</p><p className="mt-1 text-xs text-stone">{formatDate(o.createdAt)} · {o.customerEmail}</p></div>
       <div className="text-right"><p className="font-display text-lg tabular-nums">{o.currency === "USD" ? formatUSD(o.totalAmount) : formatKes(o.totalAmount)}</p><Link href={`/admin/orders/${o.id}`} className="mt-1 inline-block text-[.66rem] text-brand underline underline-offset-4">View order</Link></div>

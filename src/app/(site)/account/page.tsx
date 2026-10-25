@@ -4,13 +4,11 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/guard";
 import { getUserOrders, getUserOwnedBracelets, getRewardsSummary, tierFor } from "@/lib/queries/account";
 import { getProfileRow } from "@/lib/queries/profile";
-import { Swatch } from "@/components/ui/Swatch";
+import { ProductImage } from "@/components/ui/ProductImage";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
-import { BeadRing } from "@/components/account/BeadRing";
 import { PassportCard } from "@/components/account/PassportCard";
 import { formatUSD, formatKes, usdToKes, USD_TO_KES_RATE, formatDate } from "@/lib/money";
-import { ringBeads } from "@/lib/bead-ring";
 import { profileCompleteness } from "@/lib/profile-meta";
 
 export const metadata: Metadata = { title: "Your account" };
@@ -33,7 +31,6 @@ export default async function AccountOverviewPage() {
 
   const preferred = profile.preferredCurrency ?? "USD";
   const tier = tierFor(rewards.earnedPoints);
-  const beads = ringBeads(bracelets.map((b) => b.designColors));
   const activated = bracelets.filter((b) => b.status === "ACTIVATED").length;
   const completeness = profileCompleteness(profile);
 
@@ -53,7 +50,7 @@ export default async function AccountOverviewPage() {
         Welcome back, {(profile.displayName || profile.name).split(" ")[0]}!
       </h2>
       <p className="mb-6 text-stone">Here’s what’s happening with your account.</p>
-      <PassportCard profile={profile} braceletBeads={beads} ownedCount={bracelets.length} points={rewards.earnedPoints} />
+      <PassportCard profile={profile} ownedCount={bracelets.length} points={rewards.earnedPoints} />
 
       {/* One strip, three facts. Dotted dividers like the rest of the site, not three boxes. */}
       <dl className="mt-6 grid gap-4 sm:grid-cols-3 [&>div]:rounded-[18px] [&>div]:border [&>div]:border-[rgb(236_221_215)] [&>div]:bg-white [&>div]:shadow-[0_20px_40px_-34px_rgb(120_40_40/0.4)]">
@@ -121,11 +118,11 @@ export default async function AccountOverviewPage() {
         <h2 id="bracelets" className="font-display text-title-sm">Your bracelets</h2>
         {bracelets.length === 0 ? (
           <div className="mt-4 flex flex-col items-center gap-4 border border-dashed border-ink/25 px-6 py-10 text-center sm:flex-row sm:text-left">
-            <BeadRing beads={[]} size={96} className="text-ink" />
+            <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full border border-ink/15 font-display text-3xl text-stone" aria-hidden="true">{(profile.displayName || profile.name).charAt(0).toUpperCase()}</div>
             <div className="flex-1">
-              <p className="font-display text-title-xs">Your ring is empty</p>
+              <p className="font-display text-title-xs">No bracelets yet</p>
               <p className="mt-1 max-w-measure text-meta text-stone">
-                Every bracelet you own adds an arc of beads in its own colours. Each one is a one-off, made by a named artisan.
+                Your bracelets will appear here after you add one to your account.
               </p>
             </div>
             <LinkButton href="/shop" variant="solid" size="sm">Browse the collection</LinkButton>
@@ -136,7 +133,7 @@ export default async function AccountOverviewPage() {
               <li key={b.code} className="w-[17rem] flex-none snap-start sm:w-auto">
                 <div className="flex h-full flex-col gap-4 border border-ink/15 bg-bone p-4">
                   <Link href={`/bracelet/${b.code}`} className="flex items-center gap-4 hover:text-brand-deep">
-                    <Swatch colors={b.designColors} size={72} />
+                    <ProductImage imageId={b.imageId} alt={`${b.designName} design`} placeholderSize="sm" className="h-[72px] w-[72px] shrink-0 rounded" />
                     <span className="min-w-0">
                       <span className="block truncate font-display text-title-xs">{b.designName}</span>
                       <span className="block font-mono text-meta text-stone">{b.code}</span>

@@ -166,7 +166,15 @@ export const braceletSchema = z.object({
   editionNumber: z.coerce.number().int().min(1),
   editionSize: z.coerce.number().int().min(1),
   priceUSD: z.coerce.number().positive(),
-  status: z.enum(["IN_STOCK", "SOLD", "ACTIVATED"])
+  status: z.enum(["IN_STOCK", "SOLD", "ACTIVATED"]),
+  /** The day the piece was made (YYYY-MM-DD), printed as "Created" on its passport. Blank keeps the record's own date. */
+  madeOn: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v : undefined))
+    .refine((v) => v === undefined || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T12:00:00Z`))), "Use a valid date for when it was made")
+    .refine((v) => v === undefined || Date.parse(`${v}T12:00:00Z`) <= Date.now() + 86_400_000, "The date made cannot be in the future")
 });
 
 export const impactInitiativeSchema = z.object({

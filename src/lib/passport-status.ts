@@ -38,3 +38,14 @@ export function passportPath(code: string) {
 
 /** Codes are short alphanumerics (MB001, MA-0042). Anything else never reaches the database. */
 export const CODE_PATTERN = /^[A-Za-z0-9-]{2,40}$/;
+
+/**
+ * Journey steps are stored with the city they happened in ("Worn in Nairobi"),
+ * and for a sold piece that city is the buyer's. Anyone who is not the owner
+ * sees only the step ("Worn"); the maker's own step ("Made in Kajiado") is
+ * public by nature and stays as written.
+ */
+export function publicJourneyLabel(label: string): string {
+  if (/^made in /i.test(label)) return label;
+  return label.replace(/\s+in\s+.+$/i, "").trim() || label;
+}

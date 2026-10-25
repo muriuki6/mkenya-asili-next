@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getBraceletByCode, getRelatedPieces } from "@/lib/queries/bracelet";
-import { Swatch } from "@/components/ui/Swatch";
 import { Chip } from "@/components/ui/SectionHeader";
 import { Stat } from "@/components/ui/Stat";
 import { Container, Section } from "@/components/ui/Container";
@@ -73,8 +72,6 @@ export default async function ProductDetailPage({ params }: { params: { code: st
             <ProductGallery
               images={images}
               name={bracelet.design.name}
-              colors={bracelet.design.colors}
-              colorLabel={`Exact registered colourway: ${colors.join(", ")}`}
               badge={`${String(stock).padStart(2, "0")} / 01`}
             />
             <div className="flex items-center justify-between border-b border-ink/12 px-1 py-3.5">
@@ -88,8 +85,7 @@ export default async function ProductDetailPage({ params }: { params: { code: st
               {bracelet.code}
             </p>
             <p className="mt-3 text-meta leading-relaxed text-stone">
-              {images.length > 0 ? "Photographs of this design. " : ""}The swatch records the exact colours
-              registered to this one-off piece.
+              {images.length > 0 ? "Photographs of this design, shared by every piece in this design." : "A photograph of this design is coming soon."}
             </p>
           </div>
 

@@ -5,7 +5,8 @@ import { getBraceletByCode } from "@/lib/queries/bracelet";
 import NotClaimedNotice from "@/components/bracelet/NotClaimedNotice";
 import ShareButton from "@/components/bracelet/ShareButton";
 import { getCurrentUser } from "@/lib/auth";
-import { Swatch } from "@/components/ui/Swatch";
+import { ProductImage } from "@/components/ui/ProductImage";
+import { getDesignImages } from "@/lib/queries/design-images";
 import { Container } from "@/components/ui/Container";
 import { CtaLink } from "@/components/ui/Button";
 
@@ -32,6 +33,7 @@ export default async function GiftStoryPage({ params }: { params: { code: string
 
   const user = await getCurrentUser();
   const isOwner = Boolean(user && bracelet.ownerId === user.id);
+  const images = await getDesignImages(bracelet.design.id);
 
   return (
     <Container>
@@ -50,12 +52,7 @@ export default async function GiftStoryPage({ params }: { params: { code: string
 
           <div className="relative flex justify-center">
             <div className="border border-bone/15 bg-bone/5 p-6">
-              <Swatch
-                colors={bracelet.design.colors}
-                size={132}
-                beads={30}
-                label={`${bracelet.design.name}, a bracelet of ${bracelet.design.colors.replace(/,/g, ", ")} beads`}
-              />
+              <ProductImage imageId={images[0]?.id} alt={`${bracelet.design.name} design`} size="thumb" placeholderSize="md" className="h-[132px] w-[132px]" />
             </div>
           </div>
 

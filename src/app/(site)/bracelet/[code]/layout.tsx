@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import { getBraceletByCode } from "@/lib/queries/bracelet";
-import { Swatch } from "@/components/ui/Swatch";
+import { ProductImage } from "@/components/ui/ProductImage";
+import { getDesignImages } from "@/lib/queries/design-images";
 import BraceletTabs from "@/components/bracelet/BraceletTabs";
 import { Container } from "@/components/ui/Container";
 import { Seal } from "@/components/ui/Seal";
+import { recordStatus } from "@/lib/passport-status";
 
 /**
  * The passport masthead.
@@ -22,12 +24,8 @@ export default async function BraceletLayout({
   const bracelet = await getBraceletByCode(params.code);
   if (!bracelet) notFound();
 
-  const status =
-    bracelet.status === "ACTIVATED"
-      ? "Authentic · Activated"
-      : bracelet.status === "SOLD"
-      ? "Authentic · Awaiting first tap"
-      : "Available";
+  const status = recordStatus(bracelet.status).label;
+  const images = await getDesignImages(bracelet.design.id);
 
   return (
     <>
@@ -36,7 +34,7 @@ export default async function BraceletLayout({
           <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-6">
               <div className="flex-none border border-bone/20 bg-bone/5 p-3">
-                <Swatch colors={bracelet.design.colors} size={72} beads={26} />
+                <ProductImage imageId={images[0]?.id} alt={`${bracelet.design.name} design`} placeholderSize="sm" className="h-[72px] w-[72px]" />
               </div>
 
               <div>

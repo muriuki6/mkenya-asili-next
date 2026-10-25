@@ -3,6 +3,7 @@ import { usdToKes, USD_TO_KES_RATE } from "@/lib/money";
 import "server-only";
 import { and, eq, like, or, desc, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
+import { getPrimaryImageIdsByDesignIds } from "@/lib/queries/design-images";
 import {
   communities,
   communityMembers,
@@ -14,6 +15,7 @@ import {
   impactInitiatives,
   users,
   ledgerEntries,
+  designImages,
   adminAuditLog
 } from "@/db/schema";
 
@@ -44,15 +46,12 @@ export async function getAdminDashboardStats(sinceDays?: number) {
       db.select({ communityCount: sql<number>`count(*)` }).from(communities)
     ]);
 
-  // Real catalogue composition for the studio dashboard. A bead colourway is
-  // the faithful visual for a design because individual product photography is
-  // not stored on the design/bracelet records.
+  // Real catalogue composition for the studio dashboard.
   const catalogue = await db
     .select({
       id: designs.id,
       name: designs.name,
       category: designs.category,
-      colors: designs.colors,
       threshold: designs.lowStockThreshold,
       communityName: communities.name,
       artisanName: artisanProfiles.name,
@@ -81,14 +80,17 @@ export async function getAdminDashboardStats(sinceDays?: number) {
     .limit(6);
 
   const recentOrderItems = recentOrders.length ? await db
-    .select({ orderId: orderItems.orderId, designName: designs.name, colors: designs.colors })
+    .select({ orderId: orderItems.orderId, designId: designs.id, designName: designs.name })
     .from(orderItems)
     .innerJoin(bracelets, eq(orderItems.braceletId, bracelets.id))
     .innerJoin(designs, eq(bracelets.designId, designs.id))
     .where(inArray(orderItems.orderId, recentOrders.map((order) => order.id)))
     .orderBy(desc(orderItems.createdAt)) : [];
-  const orderVisuals = new Map<string, { designName: string; colors: string }>();
-  for (const item of recentOrderItems) if (!orderVisuals.has(item.orderId)) orderVisuals.set(item.orderId, item);
+  const imageIds = await getPrimaryImageIdsByDesignIds([
+    ...new Set([...catalogue.map((d) => d.id), ...recentOrderItems.map((item) => item.designId)])
+  ]);
+  const orderVisuals = new Map<string, { designName: string; imageId: string | null }>();
+  for (const item of recentOrderItems) if (!orderVisuals.has(item.orderId)) orderVisuals.set(item.orderId, { designName: item.designName, imageId: imageIds.get(item.designId)?.id ?? null });
 
   const now = new Date();
   const rangeStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
@@ -114,7 +116,7 @@ export async function getAdminDashboardStats(sinceDays?: number) {
     artisanCount: Number(artisanCount),
     communityCount: Number(communityCount),
     lowStockDesignCount: catalogue.filter((d) => Number(d.stock) > 0 && Number(d.stock) <= d.threshold).length,
-    featuredDesigns: catalogue.slice(0, 4).map((d) => ({ ...d, stock: Number(d.stock) })),
+    featuredDesigns: catalogue.slice(0, 4).map((d) => ({ ...d, stock: Number(d.stock), imageId: imageIds.get(d.id)?.id ?? null })),
     orderActivity,
     recentOrders: recentOrders.map((order) => ({ ...order, productVisual: orderVisuals.get(order.id) ?? null }))
   };
@@ -262,6 +264,7 @@ export async function listBracelets(search: string | undefined, page: number) {
       priceUSD: bracelets.priceUSD,
       editionNumber: bracelets.editionNumber,
       editionSize: bracelets.editionSize,
+      designId: designs.id,
       designName: designs.name,
       designColors: designs.colors,
       artisanName: artisanProfiles.name
@@ -342,14 +345,15 @@ export async function listOrders(page: number, status?: "PENDING" | "PAID" | "FU
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
   const visualRows = rows.length ? await db
-    .select({ orderId: orderItems.orderId, designName: designs.name, colors: designs.colors })
+    .select({ orderId: orderItems.orderId, designId: designs.id, designName: designs.name })
     .from(orderItems)
     .innerJoin(bracelets, eq(orderItems.braceletId, bracelets.id))
     .innerJoin(designs, eq(bracelets.designId, designs.id))
     .where(inArray(orderItems.orderId, rows.map((order) => order.id)))
     .orderBy(desc(orderItems.createdAt)) : [];
-  const visualByOrder = new Map<string, { designName: string; colors: string }>();
-  for (const item of visualRows) if (!visualByOrder.has(item.orderId)) visualByOrder.set(item.orderId, item);
+  const photos = await getPrimaryImageIdsByDesignIds([...new Set(visualRows.map((item) => item.designId))]);
+  const visualByOrder = new Map<string, { designName: string; imageId: string | null }>();
+  for (const item of visualRows) if (!visualByOrder.has(item.orderId)) visualByOrder.set(item.orderId, { designName: item.designName, imageId: photos.get(item.designId)?.id ?? null });
   const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(orders).where(status ? eq(orders.status, status) : undefined);
   return { rows: rows.map((order) => ({ ...order, productVisual: visualByOrder.get(order.id) ?? null })), ...paginate(page, Number(count)) };
 }
@@ -385,13 +389,14 @@ export async function getAdminOrderDetail(orderId: string) {
     .select({
       id: orderItems.id,
       unitPrice: orderItems.unitPrice,
-      colors: designs.colors,
+      imageId: designImages.id,
       braceletCode: bracelets.code,
       designName: designs.name
     })
     .from(orderItems)
     .innerJoin(bracelets, eq(orderItems.braceletId, bracelets.id))
     .innerJoin(designs, eq(bracelets.designId, designs.id))
+    .leftJoin(designImages, and(eq(designImages.designId, designs.id), eq(designImages.position, 0)))
     .where(eq(orderItems.orderId, orderId));
 
   const ledger = await db
@@ -550,4 +555,32 @@ export async function getDesignOptions() {
     .select({ id: designs.id, name: designs.name, communityId: designs.communityId, artisanId: designs.artisanId })
     .from(designs)
     .orderBy(designs.name);
+}
+
+
+/**
+ * Everything the passport editor needs to render its live preview without a
+ * round trip: the design's first photograph, each artisan's own
+ * "from" line, and each community's county.
+ */
+export async function getPassportEditorOptions() {
+  const [designRows, artisanRows, communityRows] = await Promise.all([
+    db
+      .select({
+        id: designs.id,
+        name: designs.name,
+        communityId: designs.communityId,
+        artisanId: designs.artisanId,
+        imageId: designImages.id
+      })
+      .from(designs)
+      .leftJoin(designImages, and(eq(designImages.designId, designs.id), eq(designImages.position, 0)))
+      .orderBy(designs.name),
+    db
+      .select({ id: artisanProfiles.id, name: artisanProfiles.name, origin: artisanProfiles.origin, communityId: artisanProfiles.communityId })
+      .from(artisanProfiles)
+      .orderBy(artisanProfiles.name),
+    db.select({ id: communities.id, name: communities.name, county: communities.county }).from(communities).orderBy(communities.name)
+  ]);
+  return { designs: designRows, artisans: artisanRows, communities: communityRows };
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { and, asc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   bracelets,
@@ -43,7 +43,19 @@ export const getPassportView = cache(async (rawCode: string) => {
       .where(eq(orderItems.braceletId, bracelet.id)),
     db.select().from(storyContent).where(eq(storyContent.braceletId, bracelet.id)).limit(1)
   ]);
-  const content = contentRows[0] ?? null;
+  let content = contentRows[0] ?? null;
+
+  // The portrait belongs to the artisan, not to one piece: when this piece has
+  // none of its own, borrow the one set on another piece by the same maker.
+  if (!content?.artisanPhotoUrl) {
+    const [sibling] = await db
+      .select({ url: storyContent.artisanPhotoUrl })
+      .from(storyContent)
+      .innerJoin(bracelets, eq(storyContent.braceletId, bracelets.id))
+      .where(and(eq(bracelets.artisanId, bracelet.artisan.id), isNotNull(storyContent.artisanPhotoUrl)))
+      .limit(1);
+    if (sibling?.url) content = { ...(content ?? { braceletId: bracelet.id }), artisanPhotoUrl: sibling.url } as typeof content;
+  }
 
   const impact = { ARTISAN: 0, PLATFORM: 0, COMMUNITY: 0 };
   for (const r of impactRows) impact[r.bucket] += r.amountUSD;
@@ -96,6 +108,29 @@ export async function getCommunityInitiatives(communityId: string) {
 }
 
 /**
+ * Every community initiative on record, across all communities, soonest first.
+ * Public by nature: the impact page lists where the community share goes.
+ */
+export async function getAllInitiatives() {
+  return db
+    .select({
+      id: impactInitiatives.id,
+      title: impactInitiatives.title,
+      description: impactInitiatives.description,
+      partner: impactInitiatives.partner,
+      status: impactInitiatives.status,
+      targetDate: impactInitiatives.targetDate,
+      amountUSD: impactInitiatives.amountUSD,
+      communityId: impactInitiatives.communityId,
+      communityName: communities.name,
+      county: communities.county
+    })
+    .from(impactInitiatives)
+    .innerJoin(communities, eq(impactInitiatives.communityId, communities.id))
+    .orderBy(asc(impactInitiatives.targetDate));
+}
+
+/**
  * Where pieces have travelled, aggregated by city. Counts only: no bracelet
  * code, no owner, no timestamps, so a row can never be traced to a person.
  */
@@ -125,4 +160,10 @@ export async function getAllCommunitiesLite() {
     })
     .from(communities)
     .orderBy(asc(communities.name));
+}
+
+/** How many different pieces have a recorded journey, counted once each. A number only. */
+export async function getJourneyPieceCount() {
+  const [row] = await db.select({ n: sql<number>`count(distinct ${journeyEvents.braceletId})` }).from(journeyEvents);
+  return Number(row?.n) || 0;
 }

@@ -31,8 +31,14 @@ function parse(formData: FormData) {
     editionNumber: String(formData.get("editionNumber") ?? ""),
     editionSize: String(formData.get("editionSize") ?? ""),
     priceUSD: String(formData.get("priceUSD") ?? ""),
-    status: String(formData.get("status") ?? "IN_STOCK")
+    status: String(formData.get("status") ?? "IN_STOCK"),
+    madeOn: String(formData.get("madeOn") ?? "")
   });
+}
+
+/** Noon UTC on the chosen day, so the date reads the same in every time zone. */
+function madeOnDate(madeOn: string | undefined) {
+  return madeOn ? new Date(`${madeOn}T12:00:00Z`) : undefined;
 }
 
 /** Price, code, edition and ownership — the fields with consequences. */
@@ -60,7 +66,8 @@ function snapshot(b: typeof bracelets.$inferSelect) {
     priceUSD: b.priceUSD,
     compareAtPriceUSD: b.compareAtPriceUSD,
     ownerId: b.ownerId,
-    designId: b.designId
+    designId: b.designId,
+    createdAt: b.createdAt.toISOString()
   };
 }
 
@@ -74,7 +81,11 @@ export async function createBraceletAction(formData: FormData) {
     redirect(`/admin/bracelets/new?error=${encodeURIComponent(`Bracelet code ${parsed.data.code} is already in use.`)}`);
   }
 
-  const [created] = await db.insert(bracelets).values({ ...parsed.data, ...extras(formData, can(acting.roles, "finance.view")) }).returning();
+  const { madeOn, ...fields } = parsed.data;
+  const [created] = await db
+    .insert(bracelets)
+    .values({ ...fields, ...(madeOnDate(madeOn) ? { createdAt: madeOnDate(madeOn)! } : {}), ...extras(formData, can(acting.roles, "finance.view")) })
+    .returning();
 
   await recordChange({
     actor: auditActor(acting),
@@ -86,7 +97,8 @@ export async function createBraceletAction(formData: FormData) {
 
   revalidatePath("/admin/bracelets");
   revalidatePath("/shop");
-  redirect("/admin/bracelets");
+  revalidatePath(`/story/${created.code}`, "layout");
+  redirect(`/admin/bracelets/${created.id}/edit?saved=1`);
 }
 
 export async function updateBraceletAction(formData: FormData) {
@@ -107,7 +119,10 @@ export async function updateBraceletAction(formData: FormData) {
   const [current] = await db.select().from(bracelets).where(eq(bracelets.id, id)).limit(1);
   if (!current) redirect("/admin/bracelets?error=That+piece+no+longer+exists.");
 
-  const nextValues = { ...parsed.data, ...extras(formData, can(acting.roles, "finance.view")) } as typeof parsed.data & { ownerId?: string | null };
+  const { madeOn, ...fields } = parsed.data;
+  const nextValues = { ...fields, ...extras(formData, can(acting.roles, "finance.view")) } as typeof fields & { ownerId?: string | null; createdAt?: Date };
+  // Only move the date when the day actually changed, so saving other fields never rewrites the time of day.
+  if (madeOn && madeOn !== current.createdAt.toISOString().slice(0, 10)) nextValues.createdAt = madeOnDate(madeOn);
   // If an admin manually sets status back to IN_STOCK, release any owner so
   // the data stays consistent (an in-stock item shouldn't have an owner).
   if (parsed.data.status === "IN_STOCK" && current.ownerId) {
@@ -132,7 +147,9 @@ export async function updateBraceletAction(formData: FormData) {
   revalidatePath("/admin/bracelets");
   revalidatePath("/shop");
   revalidatePath(`/bracelet/${parsed.data.code}`);
-  redirect("/admin/bracelets");
+  revalidatePath(`/story/${parsed.data.code}`, "layout");
+  if (current.code !== parsed.data.code) revalidatePath(`/story/${current.code}`, "layout");
+  redirect(`/admin/bracelets/${id}/edit?saved=1`);
 }
 
 export async function deleteBraceletAction(formData: FormData) {
