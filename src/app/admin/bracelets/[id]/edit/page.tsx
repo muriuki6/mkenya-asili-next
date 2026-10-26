@@ -68,7 +68,7 @@ export default async function EditBraceletPage({
         collections={collections}
         live={live}
         siteHost={siteOrigin.replace(/^https?:\/\//, "")}
-        showCost={can(actor.roles, "finance.view")}
+        showCost={can(actor.roles, "payments.view")}
         error={searchParams.error}
         saved={Boolean(searchParams.saved)}
       />
