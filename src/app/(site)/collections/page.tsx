@@ -20,7 +20,7 @@ export default async function CollectionsPage() {
   const [collections, categories] = await Promise.all([listPublishedCollections(), listPublishedCategories()]);
 
   return (
-    <>
+    <div className="collections-page">
       <PageHeader
         eyebrow="Browse by collection"
         title="Our Collections"
@@ -65,6 +65,6 @@ export default async function CollectionsPage() {
           </div>
         </section>
       </Container>
-    </>
+    </div>
   );
 }

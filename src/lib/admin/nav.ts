@@ -145,18 +145,18 @@ export const ADMIN_NAV: AdminNavEntry[] = [
         blurb: "M-Pesa and card payments, their history, and re-checks with the provider."
       },
       {
-        label: "Discounts",
-        status: "coming",
-        permission: "products.view",
-        blurb: "Create and manage discount codes for the shop.",
-        note: "Planned"
+        label: "Returns",
+        status: "live",
+        href: "/admin/returns",
+        permission: "returns.view",
+        blurb: "Returns and exchanges, from request to restock."
       },
       {
-        label: "Returns",
-        status: "coming",
-        permission: "orders.view",
-        blurb: "Review return and exchange requests from customers.",
-        note: "Planned"
+        label: "Discounts",
+        status: "live",
+        href: "/admin/discounts",
+        permission: "discounts.manage",
+        blurb: "Discount codes with limits and dates."
       }
     ]
   },

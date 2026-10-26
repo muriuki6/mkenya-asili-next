@@ -12,6 +12,8 @@ import { formatUSD, formatKes, formatDate } from "@/lib/money";
 import { requirePermission } from "@/lib/admin/actor";
 import { paymentsForOrder } from "@/lib/payments/service";
 import { fromMinor } from "@/lib/payments/money";
+import { createReturnAction } from "@/lib/admin-actions/operations";
+import { can } from "@/lib/admin/permissions";
 import { Swatch } from "@/components/ui/Swatch";
 
 export const metadata: Metadata = { title: "Admin · Order" };
@@ -30,11 +32,12 @@ export default async function AdminOrderDetailPage({
   params: { id: string };
   searchParams: { success?: string; error?: string };
 }) {
-  await requirePermission("orders.view", "/admin/orders");
+  const actor = await requirePermission("orders.view", "/admin/orders");
   const data = await getAdminOrderDetail(params.id);
   if (!data) notFound();
 
   const { order, items, ledger } = data;
+  const fmt = (n: number) => order.currency === "USD" ? formatUSD(n) : formatKes(n);
   const pays = await paymentsForOrder(order.id);
   const byBucket = { ARTISAN: 0, PLATFORM: 0, COMMUNITY: 0 } as Record<string, number>;
   for (const l of ledger) byBucket[l.bucket] = (byBucket[l.bucket] ?? 0) + l.amountUSD;
@@ -70,7 +73,11 @@ export default async function AdminOrderDetailPage({
           <h2 className="font-mono text-label uppercase tracking-wider text-stone">Order</h2>
           <dl className="mt-5 border-t border-ink/15">
             <DataRow k="Placed" v={formatDate(order.createdAt)} />
-            <DataRow k="Total" v={order.currency === "USD" ? formatUSD(order.totalAmount) : formatKes(order.totalAmount)} />
+            {order.subtotalAmount !== null && <DataRow k="Items" v={fmt(order.subtotalAmount)} />}
+            {order.discountAmount > 0 && <DataRow k={`Discount${order.discountCode ? ` (${order.discountCode})` : ""}`} v={`−${fmt(order.discountAmount)}`} />}
+            {order.shippingMethodName && <DataRow k={`Delivery · ${order.shippingMethodName}`} v={fmt(order.shippingAmount)} />}
+            {order.taxAmount > 0 && <DataRow k="Tax" v={fmt(order.taxAmount)} />}
+            <DataRow k="Total" v={fmt(order.totalAmount)} />
             <DataRow k="Currency" v={order.currency} />
             <DataRow k="Customer" v={order.customerName} mono={false} />
             <DataRow k="Email" v={order.customerEmail} mono={false} />
@@ -178,6 +185,19 @@ export default async function AdminOrderDetailPage({
             </tbody>
           </table>
         </div>
+
+        {can(actor.roles, "returns.manage") && (order.status === "PAID" || order.status === "FULFILLED") && (
+          <form action={createReturnAction} className="mt-10 max-w-xl space-y-3 rounded-2xl border border-ink/12 bg-white p-5">
+            <h3 className="font-mono text-label uppercase tracking-wider text-stone">Record a return or exchange</h3>
+            <input type="hidden" name="orderId" value={order.id} />
+            <select name="orderItemId" required className="block min-h-[44px] w-full rounded-[10px] border border-ink/20 px-3">
+              {items.map((it) => <option key={it.id} value={it.id}>{it.designName} · {it.braceletCode}</option>)}
+            </select>
+            <select name="kind" className="block min-h-[44px] w-full rounded-[10px] border border-ink/20 px-3"><option value="RETURN">Return</option><option value="EXCHANGE">Exchange</option></select>
+            <textarea name="reason" required minLength={3} maxLength={500} rows={2} placeholder="Reason, in the customer’s or your words" className="block w-full rounded-[10px] border border-ink/20 px-3 py-2" />
+            <button className="rounded-full bg-brand-deep px-5 py-2.5 text-sm font-semibold text-bone">Record</button>
+          </form>
+        )}
 
         <div className="mt-10">
           <LinkButton href="/admin/orders" variant="outline">

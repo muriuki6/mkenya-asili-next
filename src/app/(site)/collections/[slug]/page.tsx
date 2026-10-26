@@ -29,7 +29,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
   const primaryImages = await getPrimaryImagesBySlug(items.map((i) => i.designSlug));
 
   return (
-    <>
+    <div className="collections-page">
       <section className="relative isolate overflow-hidden bg-ink text-bone">
         {collection.coverImageId && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -71,6 +71,6 @@ export default async function CollectionPage({ params, searchParams }: { params:
         )}
         <Pagination page={page} totalPages={totalPages} basePath={`/collections/${collection.slug}`} />
       </Container>
-    </>
+    </div>
   );
 }

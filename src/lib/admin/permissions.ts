@@ -55,6 +55,11 @@ export const PERMISSIONS = [
   ["orders", "view"],
   ["orders", "update"],
 
+  // Orders after the sale and discount management.
+  ["returns", "view"],
+  ["returns", "manage"],
+  ["discounts", "manage"],
+
   // Payments. `view` reads payments and their history; `verify` asks the
   // provider what really happened (it can never force a success); `refund`
   // records money returned to a customer and is SUPER_ADMIN only.
@@ -203,7 +208,10 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, PermissionSet> = {
     "orders.view",
     "orders.update",
     "payments.view",
-    "payments.verify"
+    "payments.verify",
+    "returns.view",
+    "returns.manage",
+    "discounts.manage"
   ],
 
   CONTENT_ADMIN: [
@@ -261,7 +269,9 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, PermissionSet> = {
     "orders.view",
     "orders.update",
     "payments.view",
-    "passports.view"
+    "passports.view",
+    "returns.view",
+    "returns.manage"
   ],
 
   ANALYTICS_ADMIN: [

@@ -2,7 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "@/db/schema";
 import { withBusyRetry } from "@/db/retry";
-import { bracelets, inventoryMovements, ledgerEntries, orderItems, orders, paymentEvents, payments } from "@/db/schema";
+import { bracelets, discountCodes, inventoryMovements, ledgerEntries, orderItems, orders, paymentEvents, payments } from "@/db/schema";
 import { splitAmount } from "@/lib/money";
 import type { PaymentRecord, PaymentStore } from "./settle";
 import type { PaymentStatus } from "./status";
@@ -33,9 +33,11 @@ export async function applyOrderPaid(tx: Tx, orderId: string): Promise<void> {
     .from(orderItems)
     .innerJoin(bracelets, eq(orderItems.braceletId, bracelets.id))
     .where(eq(orderItems.orderId, orderId));
+  // A discount lowers what was actually paid for the pieces; the ledger follows the money.
+  const paidShare = order.subtotalAmount && order.subtotalAmount > 0 ? (order.subtotalAmount - order.discountAmount) / order.subtotalAmount : 1;
   for (const it of items) {
     await tx.update(bracelets).set({ ownerId: order.userId }).where(eq(bracelets.id, it.braceletId));
-    const split = splitAmount(it.priceUSD);
+    const split = splitAmount(it.priceUSD * paidShare);
     await tx.insert(ledgerEntries)
       .values([
         { orderItemId: it.itemId, bucket: "ARTISAN", amountUSD: split.ARTISAN },
@@ -50,10 +52,22 @@ export async function applyOrderPaid(tx: Tx, orderId: string): Promise<void> {
  * cancels the order. Only touches an order still PENDING, so a paid order is
  * never released by a late failure message.
  */
-export async function releaseOrder(tx: Tx, orderId: string, reason: string): Promise<void> {
+export async function releaseOrder(
+  tx: Tx,
+  orderId: string,
+  reason: string,
+  by: { adminId: string | null; adminName: string; anyOpenStatus?: boolean } = { adminId: null, adminName: "Checkout" }
+): Promise<void> {
   const [order] = await tx.select().from(orders).where(eq(orders.id, orderId));
-  if (!order || order.status !== "PENDING") return;
+  if (!order) return;
+  // Automatic release only touches PENDING orders; an administrator's cancellation may also cancel PAID ones.
+  if (order.status === "CANCELLED") return;
+  if (order.status !== "PENDING" && !by.anyOpenStatus) return;
   await tx.update(orders).set({ status: "CANCELLED", updatedAt: new Date() }).where(eq(orders.id, orderId));
+  // An unpaid order gives its discount use back.
+  if (order.discountCode) {
+    await tx.update(discountCodes).set({ usedCount: sql`max(${discountCodes.usedCount} - 1, 0)` }).where(eq(discountCodes.code, order.discountCode));
+  }
   const items = await tx
     .select({ braceletId: orderItems.braceletId, designId: bracelets.designId })
     .from(orderItems)
@@ -61,8 +75,9 @@ export async function releaseOrder(tx: Tx, orderId: string, reason: string): Pro
     .where(eq(orderItems.orderId, orderId));
   const perDesign = new Map<string, number>();
   for (const it of items) {
-    await tx.update(bracelets).set({ status: "IN_STOCK", ownerId: null }).where(and(eq(bracelets.id, it.braceletId), eq(bracelets.status, "SOLD")));
-    perDesign.set(it.designId, (perDesign.get(it.designId) ?? 0) + 1);
+    // Only a piece still SOLD returns to the shop; an ACTIVATED piece is in someone's hands.
+    const back = await tx.update(bracelets).set({ status: "IN_STOCK", ownerId: null }).where(and(eq(bracelets.id, it.braceletId), eq(bracelets.status, "SOLD"))).returning({ id: bracelets.id });
+    if (back.length) perDesign.set(it.designId, (perDesign.get(it.designId) ?? 0) + 1);
   }
   for (const [designId, n] of perDesign) {
     const [now] = await tx
@@ -71,7 +86,7 @@ export async function releaseOrder(tx: Tx, orderId: string, reason: string): Pro
       .where(and(eq(bracelets.designId, designId), eq(bracelets.status, "IN_STOCK")));
     const after = Number(now?.n ?? 0);
     await tx.insert(inventoryMovements)
-      .values({ designId, change: n, previousQty: after - n, newQty: after, source: "ADJUSTMENT", reason: `Released: ${reason}`, adminId: null, adminName: "Checkout" });
+      .values({ designId, change: n, previousQty: after - n, newQty: after, source: "ADJUSTMENT", reason: `Released: ${reason}`, adminId: by.adminId, adminName: by.adminName });
   }
 }
 
