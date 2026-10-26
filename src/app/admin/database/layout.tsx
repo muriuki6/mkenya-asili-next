@@ -9,6 +9,7 @@ export default async function DatabaseLayout({ children }: { children: React.Rea
     return (
       <div>
         <AdminPageHeader title="Database Management" description="Your site is connected to a hosted database (Turso)." />
+        <DbTabs />
         <div className="mt-6 max-w-2xl rounded-lg border border-line bg-paper p-6 text-sm text-stone">
           <p>
             The file-based tools on these pages (backups, explorer, read-only SQL, export) work on a local SQLite file and are

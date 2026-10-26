@@ -2,6 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Story pages still use their original `sp-*` vocabulary. Keep these
+   utilities available while the rest of the site uses the shared tokens. */
+@layer utilities {
+  .text-sp-red { color: rgb(var(--brand-deep-rgb)); }
+  .text-sp-gold { color: #c6922e; }
+  .bg-sp-red { background-color: rgb(var(--brand-rgb)); }
+  .bg-sp-deep { background-color: rgb(var(--brand-deep-rgb)); }
+  .bg-sp-gold { background-color: #c6922e; }
+  .bg-sp-dark { background-color: rgb(var(--charcoal-rgb)); }
+  .bg-sp-cream { background-color: #faf7f1; }
+  .bg-sp-gold\/15 { background-color: rgb(198 146 46 / 0.15); }
+  .border-sp-gold\/70 { border-color: rgb(198 146 46 / 0.7); }
+  .from-sp-dark { --tw-gradient-from: rgb(var(--charcoal-rgb)) var(--tw-gradient-from-position); --tw-gradient-to: rgb(var(--charcoal-rgb) / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+  .to-sp-red { --tw-gradient-to: rgb(var(--brand-rgb)) var(--tw-gradient-to-position); }
+  .sp-grad { background: linear-gradient(135deg, rgb(var(--brand-deep-rgb)) 0%, rgb(var(--brand-rgb)) 58%, #ce2c36 100%); }
+  .sp-card-shadow { box-shadow: 0 5px 18px rgb(23 23 23 / 0.07); }
+  .sp-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .sp-scroll::-webkit-scrollbar { display: none; }
+  .sp-rise { animation: sp-rise 0.45s ease-out both; }
+  @keyframes sp-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .sp-print-area { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
 /* ======================================================================
    MKENYA ASILI — DESIGN TOKENS
    ----------------------------------------------------------------------

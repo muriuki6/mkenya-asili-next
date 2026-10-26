@@ -143,6 +143,20 @@ export const ADMIN_NAV: AdminNavEntry[] = [
         href: "/admin/payments",
         permission: "payments.view",
         blurb: "M-Pesa and card payments, their history, and re-checks with the provider."
+      },
+      {
+        label: "Discounts",
+        status: "coming",
+        permission: "products.view",
+        blurb: "Create and manage discount codes for the shop.",
+        note: "Planned"
+      },
+      {
+        label: "Returns",
+        status: "coming",
+        permission: "orders.view",
+        blurb: "Review return and exchange requests from customers.",
+        note: "Planned"
       }
     ]
   },
