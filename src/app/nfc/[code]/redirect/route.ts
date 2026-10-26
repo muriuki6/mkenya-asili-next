@@ -1,4 +1,4 @@
-/** Redirect each printed NFC URL to that bracelet's public passport. */
+/** Redirect legacy NFC requests to the bracelet's public passport. */
 export function GET(_request: Request, { params }: { params: { code: string } }) {
   if (!/^[A-Z0-9]{3,12}$/.test(params.code)) {
     return new Response("Not found", { status: 404 });

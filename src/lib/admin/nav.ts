@@ -117,6 +117,13 @@ export const ADMIN_NAV: AdminNavEntry[] = [
         blurb: "The individual pieces. A design's stock is the count of its unsold pieces."
       },
       {
+        label: "Story pages",
+        status: "live",
+        href: "/admin/stories",
+        permission: "products.update",
+        blurb: "The NFC story shown to customers for each piece."
+      },
+      {
         label: "Stock",
         status: "live",
         href: "/admin/inventory",

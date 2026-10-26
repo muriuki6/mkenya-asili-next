@@ -1,7 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { isLocalHost, normalizeSiteUrl, resolveSiteUrl, siteUrlFromHeaders } from "../src/lib/site";
-import { GET as nfcRedirect } from "../src/app/nfc/[code]/route";
+import { GET as nfcRedirect } from "../src/app/nfc/[code]/redirect/route";
 
 const hdr = (values: Record<string, string>) => (name: string) => values[name.toLowerCase()] ?? null;
 
@@ -121,12 +121,12 @@ describe("isLocalHost", () => {
 
 describe("NFC redirect", () => {
   test("redirects each valid bracelet code with a relative location", () => {
-    const response = nfcRedirect(new Request("https://current.example/nfc/MB012"), { params: { code: "MB012" } });
+    const response = nfcRedirect(new Request("https://current.example/nfc/MB012/redirect"), { params: { code: "MB012" } });
     assert.equal(response.status, 307);
     assert.equal(response.headers.get("location"), "/bracelet/MB012");
   });
   test("rejects malformed bracelet codes", () => {
-    const response = nfcRedirect(new Request("https://current.example/nfc/x"), { params: { code: "evil/path" } });
+    const response = nfcRedirect(new Request("https://current.example/nfc/x/redirect"), { params: { code: "evil/path" } });
     assert.equal(response.status, 404);
   });
 });

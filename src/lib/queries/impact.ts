@@ -34,12 +34,17 @@ export async function getImpactSummary() {
     .from(bracelets)
     .where(sql`${bracelets.status} in ('SOLD','ACTIVATED')`);
 
+  const [{ braceletsCreated }] = await db
+    .select({ braceletsCreated: sql<number>`count(*)` })
+    .from(bracelets);
+
   return {
     totals,
     grandTotal: totals.ARTISAN + totals.PLATFORM + totals.COMMUNITY,
     artisansSupported: Number(artisansSupported) || 0,
     communitiesSupported: Number(communitiesSupported) || 0,
-    braceletsSold: Number(braceletsSold) || 0
+    braceletsSold: Number(braceletsSold) || 0,
+    braceletsCreated: Number(braceletsCreated) || 0
   };
 }
 

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getPassportView } from "@/lib/queries/passport-view";
 import { passportMetadata } from "@/lib/passport-meta";
 import { getCurrentUser } from "@/lib/auth";
-import { SITE_URL } from "@/lib/site";
+import { staticSiteUrl } from "@/lib/site";
 import { WAYS_TO_EARN } from "@/lib/circle";
 import { pick } from "@/lib/story-content";
 import SharePanel from "@/components/story/SharePanel";
@@ -18,7 +18,7 @@ export default async function SharePage({ params }: { params: { code: string } }
   const { bracelet, images, content: c } = view;
   const user = await getCurrentUser();
   const isOwner = Boolean(user && bracelet.ownerId === user.id);
-  const url = `${SITE_URL}/nfc/${bracelet.code}`;
+  const url = `${staticSiteUrl()}/nfc/${bracelet.code}`;
   const d = String(pick(c?.itemName, bracelet.design.name));
   const a = String(pick(c?.artisanName, bracelet.artisan.name));
   const comm = bracelet.community.name;
