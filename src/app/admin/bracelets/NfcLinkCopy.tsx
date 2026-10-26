@@ -19,17 +19,16 @@ export default function NfcLinkCopy({ url }: { url: string }) {
   }
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-      <p className="min-w-0 flex-1 break-all font-mono text-[.65rem] text-stone select-all">NFC link: {url}</p>
+    <div className="mt-2 flex flex-wrap items-center gap-2">
       <button
         type="button"
         onClick={copyLink}
-        className="shrink-0 text-xs font-medium text-brand underline underline-offset-4"
+        className="text-xs font-medium text-brand underline underline-offset-4"
         aria-label={`Copy NFC link for ${url}`}
       >
         {copied ? "Copied ✓" : "Copy link"}
       </button>
-      {failed && <span role="status" className="w-full text-xs text-stone">Copy unavailable; select the link text to copy it.</span>}
+      {failed && <span role="status" className="text-xs text-stone">Copy unavailable; select the link above to copy it.</span>}
     </div>
   );
 }

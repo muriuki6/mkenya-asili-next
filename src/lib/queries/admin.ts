@@ -14,6 +14,7 @@ import {
   impactInitiatives,
   users,
   ledgerEntries,
+  designImages,
   adminAuditLog
 } from "@/db/schema";
 
@@ -283,6 +284,29 @@ export async function listBracelets(search: string | undefined, page: number) {
 export async function getBracelet(id: string) {
   const [row] = await db.select().from(bracelets).where(eq(bracelets.id, id)).limit(1);
   return row ?? null;
+}
+
+/** Design, artisan, community, and primary-photo options for the passport editor. */
+export async function getPassportEditorOptions() {
+  const [designRows, artisanRows, communityRows] = await Promise.all([
+    db
+      .select({
+        id: designs.id,
+        name: designs.name,
+        communityId: designs.communityId,
+        artisanId: designs.artisanId,
+        imageId: designImages.id
+      })
+      .from(designs)
+      .leftJoin(designImages, and(eq(designImages.designId, designs.id), eq(designImages.position, 0)))
+      .orderBy(designs.name),
+    db
+      .select({ id: artisanProfiles.id, name: artisanProfiles.name, origin: artisanProfiles.origin, communityId: artisanProfiles.communityId })
+      .from(artisanProfiles)
+      .orderBy(artisanProfiles.name),
+    db.select({ id: communities.id, name: communities.name, county: communities.county }).from(communities).orderBy(communities.name)
+  ]);
+  return { designs: designRows, artisans: artisanRows, communities: communityRows };
 }
 
 export async function isCodeTaken(code: string, excludeId?: string) {

@@ -1,9 +1,14 @@
 import { assignableNames } from "@/lib/queries/collections";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getBracelet, getDesignOptions, getArtisanOptions, getCommunityOptions } from "@/lib/queries/admin";
+import { eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { storyContent } from "@/db/schema";
+import { getBracelet, getPassportEditorOptions } from "@/lib/queries/admin";
+import { loadPassportExtras } from "@/lib/queries/passport-doc";
 import { updateBraceletAction } from "@/lib/admin-actions/bracelets";
-import BraceletForm from "@/components/admin/BraceletForm";
+import PassportEditor from "@/components/admin/PassportEditor";
+import { can } from "@/lib/admin/permissions";
 import { requirePermission } from "@/lib/admin/actor";
 import { getRequestSiteOrigin } from "../../../site-origin";
 
@@ -14,23 +19,32 @@ export default async function EditBraceletPage({
   searchParams
 }: {
   params: { id: string };
-  searchParams: { error?: string };
+  searchParams: { error?: string; saved?: string };
 }) {
-  await requirePermission("products.update", "/admin/bracelets");
-  const [bracelet, designs, artisans, communities, collections] = await Promise.all([
+  const actor = await requirePermission("products.update", "/admin/bracelets");
+  const [bracelet, options, collections] = await Promise.all([
     getBracelet(params.id),
-    getDesignOptions(),
-    getArtisanOptions(),
-    getCommunityOptions(),
+    getPassportEditorOptions(),
     assignableNames("collection")
   ]);
   if (!bracelet) notFound();
 
   const siteOrigin = getRequestSiteOrigin();
+  const [content] = await db
+    .select({ artisanVideoUrl: storyContent.artisanVideoUrl })
+    .from(storyContent)
+    .where(eq(storyContent.braceletId, bracelet.id))
+    .limit(1);
+  const live = await loadPassportExtras({
+    braceletId: bracelet.id,
+    status: bracelet.status,
+    videoUrl: content?.artisanVideoUrl,
+    rewardsFor: bracelet.ownerId
+  });
 
   return (
     <div className="mx-auto max-w-[1440px]">
-      <h1 className="text-2xl font-bold">Edit {bracelet.code}</h1>
+      <h1 className="text-2xl font-bold">Edit passport &middot; {bracelet.code}</h1>
       <section className="mt-3 rounded-lg border border-ink/10 bg-white p-4 text-sm">
         <h2 className="!font-sans !text-base font-semibold">NFC tag address</h2>
         <p className="mt-1"><a className="font-semibold underline" href={`/admin/stories/${bracelet.id}`}>Edit what customers see after tapping →</a></p>
@@ -41,14 +55,22 @@ export default async function EditBraceletPage({
           {" · "}This is a plain link. Anyone can copy it, so it identifies the record but does not prove the physical item is genuine.
         </p>
       </section>
-      <BraceletForm
-        collections={collections}
+      <PassportEditor
         action={updateBraceletAction}
-        bracelet={bracelet}
-        designs={designs}
-        artisans={artisans}
-        communities={communities}
+        bracelet={{
+          ...bracelet,
+          createdAt: bracelet.createdAt.toISOString(),
+          activatedAt: bracelet.activatedAt ? bracelet.activatedAt.toISOString() : null
+        }}
+        designs={options.designs}
+        artisans={options.artisans}
+        communities={options.communities}
+        collections={collections}
+        live={live}
+        siteHost={siteOrigin.replace(/^https?:\/\//, "")}
+        showCost={can(actor.roles, "finance.view")}
         error={searchParams.error}
+        saved={Boolean(searchParams.saved)}
       />
     </div>
   );
