@@ -17,24 +17,23 @@ import { ANALYTICS, hasOptionalScripts, staticSiteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   metadataBase: new URL(staticSiteUrl()),
   title: {
-    default: "Mkenya Asili — Kenyan Craft, Provenance & Community Impact",
+    default: "Mkenya Asili — Discover Kenya's Culture & Heritage",
     template: "%s · Mkenya Asili"
   },
-  description:
-    "One-off Kenyan bracelets, each with a digital passport: the community it came from, the maker it documents, and the ledger showing where the money lands.",
+  description: "Explore Kenya's cultural heritage through handmade crafts, artisan stories, traditional creativity and local communities. Discover the people and traditions behind every creation.",
   openGraph: {
     type: "website",
     siteName: "Mkenya Asili",
-    title: "Mkenya Asili — Kenyan Craft, Provenance & Community Impact",
-    description:
-      "One-off Kenyan bracelets, each with a digital passport and a published impact ledger.",
+    title: "Mkenya Asili — Discover Kenya's Culture & Heritage",
+    description: "Explore Kenya's cultural heritage through handmade crafts, artisan stories, traditional creativity and local communities. Discover the people and traditions behind every creation.",
+    images: [{ url: "/img/feat-beadwork-set.webp", width: 1536, height: 1024, alt: "Handmade Kenyan beadwork set in the savannah" }],
     locale: "en_KE"
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mkenya Asili — Kenyan Craft, Provenance & Community Impact",
-    description:
-      "One-off Kenyan bracelets, each with a digital passport and a published impact ledger."
+    title: "Mkenya Asili — Discover Kenya's Culture & Heritage",
+    description: "Explore Kenya's cultural heritage through handmade crafts, artisan stories, traditional creativity and local communities. Discover the people and traditions behind every creation.",
+    images: ["/img/feat-beadwork-set.webp"]
   },
   robots: { index: true, follow: true }
 };

@@ -24,9 +24,8 @@ import SplitCalculator from "@/components/home/SplitCalculator";
 import GoldenRule from "@/components/home/GoldenRule";
 
 export const metadata: Metadata = {
-  title: "Mkenya Asili — Kenyan Craft, Provenance & Community Impact",
-  description:
-    "One-off Kenyan bracelets, each with a digital passport: the community it came from, the maker it documents, and the ledger showing where the money lands."
+  title: "Mkenya Asili — Discover Kenya's Culture & Heritage",
+  description: "Explore Kenya's cultural heritage through handmade crafts, artisan stories, traditional creativity and local communities. Discover the people and traditions behind every creation."
 };
 
 const QUESTIONS = [
