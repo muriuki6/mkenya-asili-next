@@ -47,7 +47,7 @@ export default function CertificateActions() {
           Share Certificate
         </button>
       </div>
-      <p className="mt-2 h-4 text-center text-[11px] text-gray-500" role="status" aria-live="polite">{note}</p>
+      <p className="mt-2 h-4 text-center text-xs text-gray-500" role="status" aria-live="polite">{note}</p>
     </div>
   );
 }

@@ -33,7 +33,7 @@ export function PassportTopBar({ code }: { code: string }) {
         </Link>
         <Link href="/" className="absolute left-1/2 -translate-x-1/2 text-center leading-none" aria-label="Mkenya Asili home">
           <span className="block font-display text-[1.05rem] text-brand-deep">Mkenya Asili</span>
-          <span className="mt-1 block font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-ink/55">Carry the culture</span>
+          <span className="mt-1 block font-mono text-xs uppercase tracking-[0.2em] text-ink/55">Carry the culture</span>
         </Link>
       </div>
     </header>
@@ -58,7 +58,7 @@ export function PassportBottomNav({ code }: { code: string }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
-                  "flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-[0.625rem] font-medium transition-colors",
+                  "flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-xs font-medium transition-colors",
                   active ? "bg-brand/10 text-brand-deep" : "text-ink/60 hover:text-ink"
                 )}
               >

@@ -27,7 +27,7 @@ export function HeaderLogo({
     <Link
       href="/"
       aria-label="Mkenya Asili — home"
-      className="group/logo -ml-1 flex shrink-0 items-center gap-3 rounded-[3px] py-1 pr-1"
+      className="group/logo -ml-1 flex min-h-11 shrink-0 items-center gap-3 rounded-[3px] py-1 pr-1"
     >
       <Seal
         tone={tone}
@@ -49,8 +49,8 @@ export function HeaderLogo({
 
         <span
           className={clsx(
-            "mt-1 font-mono text-[0.5625rem] uppercase leading-none transition-[letter-spacing,color,opacity] duration-500 ease-editorial",
-            "tracking-[0.19em] group-hover/logo:tracking-[0.235em] max-[340px]:hidden",
+            "mt-1 font-mono text-[0.55rem] uppercase leading-none tracking-[0.08em] transition-[letter-spacing,color,opacity] duration-500 ease-editorial",
+            "group-hover/logo:tracking-[0.12em] sm:text-xs sm:tracking-[0.19em] sm:group-hover/logo:tracking-[0.235em]",
             tone === "dark" ? "text-brand-tint/85" : "text-brand/80"
           )}
         >

@@ -60,11 +60,11 @@ export function ProductImage({
         <div role="img" aria-label={alt} className="absolute inset-0 grid place-items-center bg-[#e8e1d4] text-stone/70">
           {placeholderSize === "sm" ? null : (
             <span className="flex max-w-full flex-col items-center gap-1.5 overflow-hidden px-2 text-center">
-              <span aria-hidden="true" className="font-display text-[0.6rem] font-semibold tracking-[0.08em]">Mkenya Asili</span>
+              <span aria-hidden="true" className="font-display text-xs font-semibold tracking-[0.08em]">Mkenya Asili</span>
               <span
                 className={clsx(
                   "font-mono uppercase tracking-[0.14em]",
-                  placeholderSize === "lg" ? "text-[0.62rem]" : "text-[0.5rem]"
+                  placeholderSize === "lg" ? "text-xs" : "text-xs"
                 )}
               >
                 Photo coming soon

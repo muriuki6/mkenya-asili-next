@@ -173,23 +173,22 @@ export default async function HomePage() {
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-14 xl:gap-20">
             {/* Type */}
             <div className="on-dark order-2 lg:order-1">
-              <p className="eyebrow-inv animate-fade-rise flex items-center gap-3">
-                <span aria-hidden="true" className="h-px w-10 bg-brand-tint/70" />
-                Kenyan craft, one piece at a time
+              <p className="eyebrow-inv animate-fade-rise flex items-start gap-3">
+                <span aria-hidden="true" className="mt-2 h-px w-10 shrink-0 bg-brand-tint/70" />
+                <span>A Kenyan cultural commerce, storytelling and community-impact platform.</span>
               </p>
 
-              <h1 className="animate-fade-rise mt-7 text-display text-bone" style={{ animationDelay: "80ms" }}>
-                Every bracelet
+              <h1 className="animate-fade-rise mt-7 text-display-2 text-bone" style={{ animationDelay: "80ms" }}>
+                Carry the culture.
                 <br />
-                is a <span className="text-brand-tint">passport</span>.
+                <span className="text-brand-tint">Discover the story.</span>
               </h1>
 
               <p
                 className="lede animate-fade-rise mt-7 max-w-lg text-bone/70"
                 style={{ animationDelay: "160ms" }}
               >
-                One-off beadwork, registered with an NFC tag, carrying the name of its maker,
-                the community it came from, and a published ledger of where its money went.
+                Rooted in Kenya. Created by communities. Carried by the world.
               </p>
 
               {!liveDataAvailable && (
@@ -425,9 +424,11 @@ export default async function HomePage() {
               lede="Each one is made once. When it is gone, the passport stays — but the object does not return."
               action={{ href: "/shop", label: "Browse all" }}
             />
-            <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="snap-row -mx-4 mt-8 gap-4 px-4 pb-3 sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
               {newest.map((item) => (
-                <ProductCard key={item.code} item={item} image={primaryImages.get(item.designSlug) ?? null} />
+                <div key={item.code} className="w-[76vw] max-w-[19rem] flex-none snap-item sm:w-auto sm:max-w-none">
+                  <ProductCard item={item} image={primaryImages.get(item.designSlug) ?? null} />
+                </div>
               ))}
             </div>
           </Container>
@@ -447,9 +448,9 @@ export default async function HomePage() {
               lede="Reading, place and the thinking behind each piece."
               action={{ href: "/journal", label: "All stories" }}
             />
-            <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-3">
+            <div className="snap-row -mx-4 mt-8 gap-4 px-4 pb-3 sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-3 sm:gap-x-6 sm:gap-y-12 sm:overflow-visible sm:px-0 sm:pb-0">
               {featuredStories.map((entry) => (
-                <Link key={entry.id} href={`/journal/${entry.slug}`} className="group block">
+                <Link key={entry.id} href={`/journal/${entry.slug}`} className="group block w-[82vw] max-w-[21rem] flex-none snap-item sm:w-auto sm:max-w-none">
                   {entry.cover ? (
                     <div className="media media-zoom relative h-52 overflow-hidden">
                       <Image
@@ -650,7 +651,7 @@ export default async function HomePage() {
                   ))}
                   <g
                     fontFamily="var(--font-mono), monospace"
-                    fontSize="10.5"
+                    fontSize="12"
                     letterSpacing="1.2"
                     fill="rgb(var(--stone-rgb))"
                     textAnchor="middle"
@@ -679,9 +680,9 @@ export default async function HomePage() {
             title="The bracelet is the first product, not the last."
             lede="A single object that carries identity, provenance and proof. The same record works for leather, textiles, art and home goods."
           />
-          <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="snap-row -mx-4 mt-8 gap-4 px-4 pb-3 sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
             {ROADMAP.map((r, i) => (
-              <li key={r.name} className="paper-card relative flex flex-col p-6">
+              <li key={r.name} className="paper-card relative flex w-[78vw] max-w-[20rem] flex-none snap-item flex-col p-6 sm:w-auto sm:max-w-none">
                 <div className="flex items-start justify-between">
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-bone-dim font-mono text-label tabular-nums text-stone">
                     {String(i + 1).padStart(2, "0")}

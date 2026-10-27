@@ -65,7 +65,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
         ) : (
           <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {items.map((item) => (
-              <ProductCard key={item.code} item={item} image={primaryImages.get(item.designSlug) ?? null} />
+              <ProductCard key={item.code} item={item} image={primaryImages.get(item.designSlug) ?? null} motion={false} />
             ))}
           </div>
         )}

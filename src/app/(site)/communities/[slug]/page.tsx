@@ -43,7 +43,7 @@ export default async function CommunityDetailPage({ params }: { params: { slug: 
           <nav aria-label="Breadcrumb" className="mb-6">
             <ol className="flex flex-wrap items-center gap-2 font-mono text-label uppercase tracking-wider">
               <li>
-                <Link href="/communities" className="text-bone/60 transition-colors hover:text-bone">
+                <Link href="/communities" className="hit-link text-bone/60 transition-colors hover:text-bone">
                   Communities
                 </Link>
               </li>

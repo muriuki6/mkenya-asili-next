@@ -32,7 +32,7 @@ export default function WhyAccordion({ items }: { items: Q[] }) {
                   <span
                     aria-hidden="true"
                     className={clsx(
-                      "mt-1 font-mono text-[0.6875rem] tabular-nums transition-colors duration-200",
+                      "mt-1 font-mono text-xs tabular-nums transition-colors duration-200",
                       isOpen ? "text-brand" : "text-stone"
                     )}
                   >

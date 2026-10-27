@@ -70,7 +70,7 @@ export function ImpactMenu({
               <span className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="grid h-6 w-6 flex-none place-items-center rounded-full border border-ink/20 font-mono text-[0.5625rem] tabular-nums text-stone"
+                  className="grid h-6 w-6 flex-none place-items-center rounded-full border border-ink/20 font-mono text-xs tabular-nums text-stone"
                 >
                   {i + 1}
                 </span>

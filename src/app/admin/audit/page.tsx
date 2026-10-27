@@ -120,7 +120,7 @@ export default async function AdminAuditPage({
             <thead>
               <tr>
                 {["Date & time", "User", "Action", "Resource", "Details"].map((h) => (
-                  <th key={h} scope="col" className="px-4 py-3 font-mono text-[0.625rem] uppercase tracking-wider text-stone">
+                  <th key={h} scope="col" className="px-4 py-3 font-mono text-xs uppercase tracking-wider text-stone">
                     {h}
                   </th>
                 ))}
@@ -137,7 +137,7 @@ export default async function AdminAuditPage({
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2.5">
-                        <UserAvatar name={r.actorName} initialsOf={2} className="h-8 w-8" initialsClassName="text-[0.625rem]" />
+                        <UserAvatar name={r.actorName} initialsOf={2} className="h-8 w-8" initialsClassName="text-xs" />
                         <span className="text-[0.8125rem] text-ink">{r.actorName}</span>
                       </div>
                     </td>
@@ -149,7 +149,7 @@ export default async function AdminAuditPage({
                     <td className="px-4 py-4 text-[0.8125rem] text-ink">
                       <span>{r.resource ?? "—"}</span>
                       {r.resourceId && (
-                        <span title={r.resourceId} className="mt-0.5 block max-w-[11rem] truncate font-mono text-[0.625rem] text-stone">
+                        <span title={r.resourceId} className="mt-0.5 block max-w-[11rem] truncate font-mono text-xs text-stone">
                           {r.resourceId}
                         </span>
                       )}
@@ -161,13 +161,13 @@ export default async function AdminAuditPage({
                         <ul className="space-y-1">
                           {changes.map((c) => (
                             <li key={c.key} className="flex flex-wrap items-baseline gap-x-1.5">
-                              <span className="font-mono text-[0.625rem] uppercase tracking-wider text-ink/60">{c.key}</span>
+                              <span className="font-mono text-xs uppercase tracking-wider text-ink/60">{c.key}</span>
                               {c.from !== undefined && <span className="text-stone line-through decoration-ink/25">{c.from}</span>}
                               {c.from !== undefined && c.to !== undefined && <span aria-hidden="true">→</span>}
                               {c.to !== undefined && <span className="text-ink">{c.to}</span>}
                             </li>
                           ))}
-                          {extra > 0 && <li className="font-mono text-[0.625rem] text-stone">+{extra} more</li>}
+                          {extra > 0 && <li className="font-mono text-xs text-stone">+{extra} more</li>}
                         </ul>
                       )}
                     </td>

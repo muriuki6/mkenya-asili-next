@@ -81,7 +81,7 @@ export function Wordmark({
         </span>
         <span
           className={clsx(
-            "mt-1 font-mono text-[0.5625rem] uppercase leading-none tracking-[0.19em]",
+            "mt-1 font-mono text-xs uppercase leading-none tracking-[0.19em]",
             tone === "dark" ? "text-brand-tint/85" : "text-brand/80"
           )}
         >

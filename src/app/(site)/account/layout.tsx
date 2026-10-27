@@ -5,7 +5,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   await requireUser("/account");
 
   return (
-    <div className="shell py-10">
+    <div className="shell py-8 md:py-10">
       <AccountTabs />
       {children}
     </div>

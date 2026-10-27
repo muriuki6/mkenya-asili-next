@@ -34,7 +34,7 @@ export default async function BackupsPage() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-[0.8125rem]">
               <thead>
-                <tr className="font-mono text-[0.625rem] uppercase tracking-wider text-stone">
+                <tr className="font-mono text-xs uppercase tracking-wider text-stone">
                   <th className="py-2 pr-3">Created (EAT)</th><th className="pr-3">By</th><th className="pr-3">Size</th><th className="pr-3">Contents</th><th className="pr-3">Status</th><th>Actions</th>
                 </tr>
               </thead>
@@ -43,15 +43,15 @@ export default async function BackupsPage() {
                   <tr key={b.file}>
                     {"createdAt" in b ? (
                       <>
-                        <td className="py-2.5 pr-3 text-ink">{when(b.createdAt)}<span className="block font-mono text-[0.65rem] text-stone">{b.file}</span></td>
+                        <td className="py-2.5 pr-3 text-ink">{when(b.createdAt)}<span className="block font-mono text-xs text-stone">{b.file}</span></td>
                         <td className="pr-3 text-ink">{b.createdBy}</td>
                         <td className="pr-3 text-ink">{bytes(b.sizeBytes)}</td>
                         <td className="pr-3 text-ink">{b.tables} tables · {b.rows.toLocaleString()} rows</td>
-                        <td className="pr-3 text-ink">{b.integrity === "ok" ? "Verified" : "Failed check"}<span className="block font-mono text-[0.6rem] text-stone" title={b.sha256}>sha256 {b.sha256.slice(0, 12)}…</span></td>
+                        <td className="pr-3 text-ink">{b.integrity === "ok" ? "Verified" : "Failed check"}<span className="block font-mono text-xs text-stone" title={b.sha256}>sha256 {b.sha256.slice(0, 12)}…</span></td>
                       </>
                     ) : (
                       <>
-                        <td className="py-2.5 pr-3 font-mono text-[0.7rem] text-ink">{b.file}</td>
+                        <td className="py-2.5 pr-3 font-mono text-xs text-ink">{b.file}</td>
                         <td className="pr-3 text-stone">unknown</td>
                         <td className="pr-3 text-ink">{bytes(b.sizeBytes)}</td>
                         <td className="pr-3 text-stone">—</td>

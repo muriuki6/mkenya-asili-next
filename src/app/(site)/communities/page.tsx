@@ -80,7 +80,7 @@ export default async function CommunitiesPage({
                   href={href(f.key)}
                   aria-current={status === f.key ? "page" : undefined}
                   className={clsx(
-                    "rounded-full border px-4 py-2 text-[0.8125rem] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                    "inline-flex min-h-11 items-center rounded-full border px-4 text-[0.8125rem] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                     status === f.key
                       ? "border-brand bg-brand text-bone"
                       : "border-ink/20 text-ink/80 hover:border-ink/50 hover:text-ink"
@@ -102,9 +102,9 @@ export default async function CommunitiesPage({
                 name="q"
                 defaultValue={searchParams.q ?? ""}
                 placeholder="Search communities…"
-                className="min-h-[44px] w-full rounded-full border border-ink/15 bg-white pl-5 pr-11 text-[0.875rem] text-ink placeholder:text-stone focus:border-brand focus:outline-none"
+                className="min-h-11 w-full rounded-full border border-ink/15 bg-white pl-5 pr-14 text-base text-ink placeholder:text-stone focus:border-brand focus:outline-none sm:text-[0.875rem]"
               />
-              <button type="submit" aria-label="Search" className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-ink/60 transition-colors hover:text-brand">
+              <button type="submit" aria-label="Search" className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-ink/60 transition-colors hover:text-brand">
                 <svg viewBox="0 0 24 24" className="h-[1.05rem] w-[1.05rem]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
               </button>
             </form>
@@ -147,7 +147,7 @@ export default async function CommunitiesPage({
             Photography here documents <em>places</em> and living craft. It is never used as a
             stand-in portrait of a named artisan — the makers are identified in text, from what they
             have told us. Image credits are on the{" "}
-            <Link href="/credits" className="text-brand underline underline-offset-4 hover:decoration-brand">
+            <Link href="/credits" className="hit-inline text-brand underline underline-offset-4 hover:decoration-brand">
               photography credits
             </Link>{" "}
             page.
@@ -192,7 +192,7 @@ function CommunityCard({ community, makers, index }: { community: Community; mak
           </h3>
           <span
             className={clsx(
-              "flex-none rounded-full px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.08em]",
+              "flex-none rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em]",
               isActive ? "bg-[#def3e5] text-[#1c6b3a]" : "bg-[#fbe0e0] text-[#9a1520]"
             )}
           >

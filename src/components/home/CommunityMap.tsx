@@ -141,7 +141,7 @@ export default function CommunityMap({ communities }: { communities: MapCommunit
 
           {/* compass */}
           <div aria-hidden="true" className="absolute bottom-5 left-5 grid h-14 w-14 place-items-center rounded-full border border-brand/25 bg-white/70 text-brand sm:bottom-7 sm:left-7">
-            <span className="absolute -top-4 font-mono text-[0.625rem] text-brand-deep">N</span>
+            <span className="absolute -top-4 font-mono text-xs text-brand-deep">N</span>
             <svg width="20" height="26" viewBox="0 0 20 26" fill="currentColor"><path d="M10 1 17 24 10 19 3 24Z" /></svg>
           </div>
 

@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { createContext, useContext } from "react";
 
 const control =
-  "w-full min-h-[46px] rounded-[10px] border border-ink/20 bg-white px-3.5 py-2 text-[0.9375rem] text-ink " +
+  "w-full min-h-[46px] rounded-[10px] border border-ink/20 bg-white px-3.5 py-2 text-base text-ink sm:text-[0.9375rem] " +
   "placeholder:text-stone transition-colors duration-150 hover:border-ink/35 " +
   "focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 focus-visible:outline-none " +
   "disabled:cursor-not-allowed disabled:bg-bone-dim disabled:text-stone";

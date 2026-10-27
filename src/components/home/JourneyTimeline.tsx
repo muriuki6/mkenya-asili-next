@@ -73,7 +73,7 @@ export default function JourneyTimeline({ steps }: { steps: Step[] }) {
               <div className="flex items-baseline gap-3">
                 <span
                   aria-hidden="true"
-                  className="font-mono text-[0.625rem] tabular-nums text-brand-tint"
+                  className="font-mono text-xs tabular-nums text-brand-tint"
                 >
                   {String(i + 1).padStart(2, "0")}
                 </span>

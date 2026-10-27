@@ -34,11 +34,11 @@ export default function CertificateCard({ d }: { d: PassportDocData }) {
       <span aria-hidden="true" className={`${corner} bottom-4 right-4 rounded-br-lg border-b-2 border-r-2`} />
 
       <header className="text-center">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-orange-700">Bracelet record</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.34em] text-orange-700">Bracelet record</p>
         <p className="mt-1 font-display text-[28px] leading-tight text-sp-red">Mkenya Asili</p>
         <div className="mt-1 flex items-center justify-center gap-3">
           <span aria-hidden="true" className="h-px w-12 bg-amber-300" />
-          <p className="text-[8.5px] font-medium uppercase tracking-[0.3em] text-gray-400">Certificate of Authenticity</p>
+          <p className="text-xs font-medium uppercase tracking-[0.3em] text-gray-400">Certificate of Authenticity</p>
           <span aria-hidden="true" className="h-px w-12 bg-amber-300" />
         </div>
       </header>
@@ -46,7 +46,7 @@ export default function CertificateCard({ d }: { d: PassportDocData }) {
       <div className="mt-7 flex items-center gap-4 rounded-2xl bg-stone-50 p-4">
         <Thumb d={d} />
         <div className="min-w-0">
-          <p className="text-[9px] font-medium uppercase tracking-[0.14em] text-gray-400">Design</p>
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-400">Design</p>
           <p className="mt-0.5 font-display text-[22px] leading-tight text-sp-red">{d.designName}</p>
           <p className="mt-0.5 text-[12px] text-gray-500">{d.community}</p>
         </div>
@@ -57,7 +57,7 @@ export default function CertificateCard({ d }: { d: PassportDocData }) {
         <dl className="relative">
           {rows.map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-5 border-b border-gray-100 py-3 last:border-b-0">
-              <dt className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-gray-400">{k}</dt>
+              <dt className="text-xs font-medium uppercase tracking-[0.14em] text-gray-400">{k}</dt>
               <dd className="text-right text-[14px] font-semibold text-gray-900">{v}</dd>
             </div>
           ))}
@@ -71,18 +71,18 @@ export default function CertificateCard({ d }: { d: PassportDocData }) {
         <div className="min-w-0">
           <p className="text-[15px] font-bold text-gray-900">Registered with Mkenya Asili</p>
           <p className="text-[12px] text-gray-500">Mkenya Asili Smart Bracelet</p>
-          <p className="mt-0.5 break-all font-mono text-[11.5px] text-orange-700">{d.displayUrl}</p>
+          <p className="mt-0.5 break-all font-mono text-xs text-orange-700">{d.displayUrl}</p>
         </div>
       </div>
 
       <div className="mt-10 grid grid-cols-2 gap-8 border-t border-amber-100 pt-6">
         <div className="border-t border-gray-300 pt-2">
-          <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-gray-500">{d.artisanName}</p>
-          <p className="text-[10px] text-gray-400">Artisan</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">{d.artisanName}</p>
+          <p className="text-xs text-gray-400">Artisan</p>
         </div>
         <div className="border-t border-gray-300 pt-2 text-right">
-          <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-gray-500">Mkenya Asili</p>
-          <p className="text-[10px] text-gray-400">Issued by</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">Mkenya Asili</p>
+          <p className="text-xs text-gray-400">Issued by</p>
         </div>
       </div>
     </article>

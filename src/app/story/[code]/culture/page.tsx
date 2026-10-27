@@ -49,9 +49,9 @@ export default async function CulturePage({ params }: { params: { code: string }
             <ProductImage imageId={null} alt={`${design.name} design`} size="full" placeholderSize="lg" className="aspect-[16/9] w-full" />
           )}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-4 pb-4 pt-20">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-sp-gold">Discover the Culture</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-sp-gold">Discover the Culture</p>
             <h1 className="mt-1 font-display text-[22px] leading-tight text-white">{name}</h1>
-            <p className="mt-0.5 text-[11px] text-white/80">{community.name} Community</p>
+            <p className="mt-0.5 text-xs text-white/80">{community.name} Community</p>
           </div>
         </div>
 
@@ -78,7 +78,7 @@ export default async function CulturePage({ params }: { params: { code: string }
                     <span className="h-[42px] w-[42px] flex-none rounded-xl border border-black/10" style={{ backgroundColor: beadHex(s.name) }} aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold capitalize text-gray-900">{s.name}</p>
-                      {s.text && <p className="mt-0.5 text-[11.5px] leading-relaxed text-gray-600">{s.text}</p>}
+                      {s.text && <p className="mt-0.5 text-xs leading-relaxed text-gray-600">{s.text}</p>}
                     </div>
                   </li>
                 ))}
@@ -101,7 +101,7 @@ export default async function CulturePage({ params }: { params: { code: string }
             </section>
           )}
 
-          <p className="px-4 pt-2 text-center text-[9.5px] leading-relaxed text-gray-400">
+          <p className="px-4 pt-2 text-center text-xs leading-relaxed text-gray-400">
             Cultural meanings presented here reflect the artisan&rsquo;s own community knowledge and context. Interpretations may vary across different communities and regions.
           </p>
         </div>

@@ -32,7 +32,7 @@ export function StatTile({
       </span>
       <p className="mt-3 font-display text-[1.75rem] leading-none tabular-nums text-ink">{value}</p>
       <p className="mt-1.5 text-[0.8125rem] text-stone">{label}</p>
-      {note && <p className="mt-0.5 text-[0.6875rem] text-stone/80">{note}</p>}
+      {note && <p className="mt-0.5 text-xs text-stone/80">{note}</p>}
     </div>
   );
 }

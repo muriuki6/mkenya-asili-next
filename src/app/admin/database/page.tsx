@@ -17,7 +17,7 @@ const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "2-digit", mon
 function Stat({ label, value, note }: { label: string; value: string | number; note?: string }) {
   return (
     <div className="admin-stat">
-      <p className="font-mono text-[0.625rem] uppercase tracking-wider text-stone">{label}</p>
+      <p className="font-mono text-xs uppercase tracking-wider text-stone">{label}</p>
       <p className="mt-1.5 font-display text-[1.6rem] leading-none text-ink">{value}</p>
       {note && <p className="mt-2 text-[0.75rem] text-stone">{note}</p>}
     </div>
@@ -71,7 +71,7 @@ export default async function DatabaseOverviewPage() {
           <div className="mt-4 max-h-[26rem] overflow-auto">
             <table className="w-full text-left text-[0.8125rem]">
               <thead>
-                <tr className="font-mono text-[0.625rem] uppercase tracking-wider text-stone">
+                <tr className="font-mono text-xs uppercase tracking-wider text-stone">
                   <th className="py-2 pr-4">Name</th>
                   <th className="py-2 text-right">Rows</th>
                 </tr>
@@ -111,9 +111,9 @@ export default async function DatabaseOverviewPage() {
           <div className="rounded-[20px] bg-white p-6 shadow-[0_18px_40px_-34px_rgb(60_20_20/0.5)]">
             <h2 className="font-display text-[1.15rem] text-ink">Query statistics · last 30 days</h2>
             <dl className="mt-3 grid grid-cols-3 gap-3 text-center">
-              <div><dt className="text-[0.7rem] uppercase tracking-wider text-stone">Run</dt><dd className="font-display text-[1.4rem] text-ink">{ok + bad}</dd></div>
-              <div><dt className="text-[0.7rem] uppercase tracking-wider text-stone">Succeeded</dt><dd className="font-display text-[1.4rem] text-ink">{ok}</dd></div>
-              <div><dt className="text-[0.7rem] uppercase tracking-wider text-stone">Refused / failed</dt><dd className="font-display text-[1.4rem] text-brand">{bad}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wider text-stone">Run</dt><dd className="font-display text-[1.4rem] text-ink">{ok + bad}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wider text-stone">Succeeded</dt><dd className="font-display text-[1.4rem] text-ink">{ok}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wider text-stone">Refused / failed</dt><dd className="font-display text-[1.4rem] text-brand">{bad}</dd></div>
             </dl>
             <p className="mt-3 text-[0.75rem] text-stone">
               {firstLog[0] ? `Counted from ${when(firstLog[0].at)}, when database activity logging began.` : "Database activity logging starts with the first action; there is no earlier history."}
@@ -138,7 +138,7 @@ export default async function DatabaseOverviewPage() {
             {recentOps.map((r) => (
               <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-[0.8125rem]">
                 <span><span className="font-medium text-brand">{r.action}</span> <span className="text-stone">by {r.actorName}</span></span>
-                <span className="font-mono text-[0.7rem] text-stone">{when(r.createdAt)}</span>
+                <span className="font-mono text-xs text-stone">{when(r.createdAt)}</span>
               </li>
             ))}
           </ul>

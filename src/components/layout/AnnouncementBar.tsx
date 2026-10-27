@@ -11,7 +11,7 @@ export function AnnouncementBar() {
   if (usePathname() === "/") return null;
   return (
     <div className="fixed inset-x-0 top-0 z-[51] hidden h-8 items-center bg-[#4a1219] text-[#f4e3dc] sm:flex">
-      <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-6 px-6 font-mono text-[0.625rem] uppercase tracking-[0.16em] lg:px-10">
+      <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-6 px-6 font-mono text-xs uppercase tracking-[0.16em] lg:px-10">
         <p className="truncate">Authentic Kenyan crafts <span aria-hidden="true">·</span> Empowering communities <span aria-hidden="true">·</span> Preserving our heritage</p>
         <p className="hidden shrink-0 md:block">Every piece carries a digital passport</p>
       </div>

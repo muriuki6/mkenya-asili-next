@@ -29,7 +29,7 @@ export function Pagination({
   }
 
   const nav =
-    "inline-flex min-h-[40px] min-w-[40px] items-center justify-center px-2 font-mono text-[0.8125rem] transition-colors duration-150";
+    "inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-mono text-[0.8125rem] transition-colors duration-150";
 
   return (
     <nav className="mt-14 flex items-center justify-center gap-1" aria-label="Pagination">

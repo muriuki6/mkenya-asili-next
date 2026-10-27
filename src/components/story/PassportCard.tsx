@@ -31,9 +31,9 @@ export default function PassportCard({ d, interactive = true, className }: { d: 
           <span className="relative mx-auto grid h-14 w-14 place-items-center rounded-full border-2 border-sp-gold/70 bg-sp-gold/15 text-sp-gold">
             <IconBook className="h-6 w-6" />
           </span>
-          <p className="relative mt-4 text-[10px] font-semibold uppercase tracking-[0.3em] text-sp-gold">Made in Kenya</p>
+          <p className="relative mt-4 text-xs font-semibold uppercase tracking-[0.3em] text-sp-gold">Made in Kenya</p>
           <p className="relative mt-1.5 font-display text-[24px] leading-tight text-white">Mkenya Asili</p>
-          <p className="relative mt-1 text-[10.5px] font-medium uppercase tracking-[0.2em] text-white/80">Digital Bracelet Passport</p>
+          <p className="relative mt-1 text-xs font-medium uppercase tracking-[0.2em] text-white/80">Digital Bracelet Passport</p>
         </header>
 
         {/* ── The piece ── */}
@@ -70,7 +70,7 @@ export default function PassportCard({ d, interactive = true, className }: { d: 
             {d.stories.map((s) => (
               <li key={s.label} className="flex items-center justify-between gap-3">
                 <span className={`text-[13px] ${s.unlocked ? "font-medium text-white" : "text-gray-500"}`}>{s.label}</span>
-                <span className={`rounded-full px-2.5 py-[3px] text-[10px] font-semibold ${s.unlocked ? "bg-green-600 text-white" : "bg-white/10 text-gray-400"}`}>
+                <span className={`rounded-full px-2.5 py-[3px] text-xs font-semibold ${s.unlocked ? "bg-green-600 text-white" : "bg-white/10 text-gray-400"}`}>
                   {s.unlocked ? "Unlocked" : "Locked"}
                 </span>
               </li>
@@ -88,7 +88,7 @@ export default function PassportCard({ d, interactive = true, className }: { d: 
                   {r.label} &mdash; {r.points} pts
                 </span>
                 {r.state && (
-                  <span className={`rounded-full px-2.5 py-[3px] text-[10px] font-semibold ${r.state === "earned" ? "bg-amber-700 text-amber-50" : "bg-white/10 text-gray-400"}`}>
+                  <span className={`rounded-full px-2.5 py-[3px] text-xs font-semibold ${r.state === "earned" ? "bg-amber-700 text-amber-50" : "bg-white/10 text-gray-400"}`}>
                     {r.state === "earned" ? "Earned" : "Pending"}
                   </span>
                 )}
@@ -98,7 +98,7 @@ export default function PassportCard({ d, interactive = true, className }: { d: 
         </section>
 
         {/* ── Machine-readable style footer ── */}
-        <div className="bg-black/25 py-3.5 pl-8 pr-6 font-mono text-[9px] leading-relaxed tracking-[0.14em] text-gray-500" aria-hidden="true">
+        <div className="bg-black/25 py-3.5 pl-8 pr-6 font-mono text-xs leading-relaxed tracking-[0.14em] text-gray-500" aria-hidden="true">
           <p className="break-all">{d.mrz[0]}</p>
           <p className="break-all">{d.mrz[1]}</p>
         </div>
@@ -109,7 +109,7 @@ export default function PassportCard({ d, interactive = true, className }: { d: 
         <Tile href={interactive ? `${base}/rewards` : undefined} label="View Rewards" icon={<IconStar className="h-[22px] w-[22px]" />} />
       </div>
 
-      <p className="mt-4 text-center text-[11px] leading-relaxed text-gray-500">
+      <p className="mt-4 text-center text-xs leading-relaxed text-gray-500">
         This passport is unique to bracelet {d.code} &middot; Mkenya Asili {d.collection}
       </p>
     </div>
@@ -117,12 +117,12 @@ export default function PassportCard({ d, interactive = true, className }: { d: 
 }
 
 function Label({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <dt className={`text-[9px] font-medium uppercase tracking-[0.14em] text-gray-500 ${className}`}>{children}</dt>;
+  return <dt className={`text-xs font-medium uppercase tracking-[0.14em] text-gray-500 ${className}`}>{children}</dt>;
 }
 
 function Caption({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
   return (
-    <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-gray-500">
+    <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-gray-500">
       {icon}
       {children}
     </p>

@@ -134,7 +134,7 @@ export default async function AdminContentPage({
                 <div className="absolute inset-0 admin-scrim"/><span className="absolute bottom-4 left-4"><Chip tone={STATUS_TONE[e.status] ?? "neutral"}>{e.status.toLowerCase().replace(/_/g, " ")}</Chip></span>
               </div>
               <div className="p-5">
-                <p className="font-mono text-[.6rem] uppercase tracking-[.17em] text-brand-deep">{CONTENT_KINDS.find((k) => k.key === e.kind)?.label ?? e.kind}</p>
+                <p className="font-mono text-xs uppercase tracking-[.17em] text-brand-deep">{CONTENT_KINDS.find((k) => k.key === e.kind)?.label ?? e.kind}</p>
                 <Link
                   href={`/admin/content/${e.id}`}
                   className="mt-2 block font-display text-2xl leading-tight text-ink underline-offset-4 hover:underline"
@@ -144,7 +144,7 @@ export default async function AdminContentPage({
                 <p className="mt-2 min-h-[3.8rem] text-sm leading-relaxed text-stone">
                   {e.summary}
                 </p>
-                <p className="mt-4 border-t border-line pt-3 font-mono text-[.59rem] uppercase tracking-wider text-stone">
+                <p className="mt-4 border-t border-line pt-3 font-mono text-xs uppercase tracking-wider text-stone">
                   {e.author} &middot; Updated {formatDate(e.updatedAt)}
                 </p>
               </div>

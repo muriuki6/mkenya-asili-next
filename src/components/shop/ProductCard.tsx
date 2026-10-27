@@ -17,9 +17,9 @@ export type ShopCardItem = {
 };
 
 /** A collection item: its primary photograph when it has one, otherwise its drawn colourway. */
-export function ProductCard({ item, priorityLabel, image }: { item: ShopCardItem; priorityLabel?: boolean; image?: { id: string; alt: string } | null }) {
+export function ProductCard({ item, priorityLabel, image, motion = true }: { item: ShopCardItem; priorityLabel?: boolean; image?: { id: string; alt: string } | null; motion?: boolean }) {
   return (
-    <Link href={`/shop/${item.code}`} className="group -m-2 flex flex-col rounded-[14px] p-2 transition-[transform,box-shadow,background-color] duration-300 ease-editorial hover:-translate-y-1 hover:bg-bone hover:shadow-[0_22px_40px_-28px_rgb(20_18_15/0.55)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <Link href={`/shop/${item.code}`} className={`group -m-2 flex flex-col rounded-[14px] p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${motion ? "transition-[transform,box-shadow,background-color] duration-300 ease-editorial hover:-translate-y-1 hover:bg-bone hover:shadow-[0_22px_40px_-28px_rgb(20_18_15/0.55)] motion-reduce:transition-none motion-reduce:hover:translate-y-0" : ""}`}>
       <div className="media relative aspect-[5/4] overflow-hidden rounded-[10px] bg-bone-dim">
         {image ? (
           <>
@@ -29,7 +29,7 @@ export function ProductCard({ item, priorityLabel, image }: { item: ShopCardItem
               alt={image.alt}
               loading={priorityLabel ? "eager" : "lazy"}
               decoding="async"
-              className="h-full w-full object-cover object-center transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.035]"
+              className={`h-full w-full object-cover object-center ${motion ? "transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.035]" : ""}`}
             />
             <span className="absolute bottom-3 right-3 grid h-[4.25rem] w-[4.25rem] flex-none place-items-center rounded-full border border-bone/70 bg-bone shadow-lg">
               <Swatch colors={item.designColors} size={54} beads={20} />
@@ -50,7 +50,7 @@ export function ProductCard({ item, priorityLabel, image }: { item: ShopCardItem
 
       <div className="mt-4 flex flex-1 flex-col border-b border-ink/12 pb-4">
         <p className="font-mono text-label uppercase tracking-wider text-brand">{item.communityName}</p>
-        <h3 className="mt-2 font-display text-[1.3rem] leading-tight text-ink transition-colors duration-200 group-hover:text-brand">
+        <h3 className={`mt-2 font-display text-[1.3rem] leading-tight text-ink ${motion ? "transition-colors duration-200 group-hover:text-brand" : ""}`}>
           {item.designName}
         </h3>
         <p className="mt-1.5 text-[0.875rem] text-stone">Made by {item.artisanName}</p>
@@ -62,7 +62,7 @@ export function ProductCard({ item, priorityLabel, image }: { item: ShopCardItem
           <span className="font-mono text-meta tabular-nums text-stone">{formatKes(usdToKes(item.priceUSD))}</span>
         </div>
         <span className="mt-3 inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-brand">
-          View bracelet <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+          View bracelet <span aria-hidden="true" className={motion ? "transition-transform group-hover:translate-x-1" : ""}>→</span>
           <span className="sr-only">, item {item.code}{priorityLabel ? ", one of the newest pieces" : ""}</span>
         </span>
       </div>

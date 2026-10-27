@@ -65,7 +65,7 @@ export default async function AdminRolesPage() {
                   {permissions.map((p) => (
                     <li
                       key={p}
-                      className="rounded-[2px] border border-ink/15 px-2 py-0.5 font-mono text-[0.6875rem] tracking-wide text-stone"
+                      className="rounded-[2px] border border-ink/15 px-2 py-0.5 font-mono text-xs tracking-wide text-stone"
                     >
                       {p}
                     </li>

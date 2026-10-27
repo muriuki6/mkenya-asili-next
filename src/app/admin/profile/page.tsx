@@ -88,7 +88,7 @@ export default async function AdminProfilePage() {
             initialsClassName="font-display text-3xl"
           />
           <div className="min-w-[12rem] flex-1">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#a8242f]/80 px-3.5 py-1.5 text-[0.72rem] font-semibold uppercase tracking-[0.08em] ring-1 ring-white/15">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#a8242f]/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] ring-1 ring-white/15">
               <AdminIcon name="crown" className="h-3.5 w-3.5" />
               {actor.roles.includes("SUPER_ADMIN") ? "Super admin" : `${heldRoles.length} role${heldRoles.length === 1 ? "" : "s"}`}
             </span>
@@ -125,18 +125,18 @@ export default async function AdminProfilePage() {
             </div>
             <dl className="mt-6 grid divide-y divide-ink/10 sm:grid-cols-[0.85fr_1.7fr_0.8fr] sm:divide-x sm:divide-y-0">
               <div className="pb-4 sm:pb-0 sm:pr-6">
-                <dt className="text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Name</dt>
+                <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-ink/55">Name</dt>
                 <dd className="mt-2.5 text-[1.05rem] font-bold text-ink">{actor.user.name}</dd>
               </div>
               <div className="py-4 sm:px-6 sm:py-0">
-                <dt className="text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Email</dt>
+                <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-ink/55">Email</dt>
                 <dd className="mt-2.5 flex items-center gap-2.5 [overflow-wrap:anywhere] text-[1.05rem] text-ink">
                   <AdminIcon name="mail" className="h-5 w-5 flex-none text-brand" />
                   {actor.user.email}
                 </dd>
               </div>
               <div className="pt-4 sm:pl-6 sm:pt-0">
-                <dt className="text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-ink/55">State</dt>
+                <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-ink/55">State</dt>
                 <dd className="mt-2">
                   <span className={accountState.bad ? "pill-active pill-bad" : "pill-active"}>{accountState.label}</span>
                 </dd>
@@ -178,7 +178,7 @@ export default async function AdminProfilePage() {
                 <li key={r.key} className="admin-tile">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <h3 className="text-[1rem] font-bold text-ink">{r.label}</h3>
-                    <code className="font-mono text-[0.6875rem] text-stone">{r.key}</code>
+                    <code className="font-mono text-xs text-stone">{r.key}</code>
                   </div>
                   <p className="mt-1.5 max-w-prose text-[0.875rem] leading-relaxed text-ink/65">
                     {ROLE_DESCRIPTIONS[r.key]}
@@ -223,7 +223,7 @@ export default async function AdminProfilePage() {
                       <h3 className="text-[0.75rem] font-bold uppercase tracking-[0.08em] text-ink">
                         {resource.replace(/_/g, " ")}
                       </h3>
-                      <span className="text-[0.7rem] font-semibold tabular-nums text-ink/55">
+                      <span className="text-xs font-semibold tabular-nums text-ink/55">
                         {mine.length}/{permissions.length}
                       </span>
                     </div>
@@ -241,8 +241,8 @@ export default async function AdminProfilePage() {
                             key={p}
                             className={
                               on
-                                ? "rounded-full border border-brand/25 bg-white px-2.5 py-0.5 font-mono text-[0.6875rem] tracking-wide text-ink"
-                                : "rounded-full border border-ink/10 px-2.5 py-0.5 font-mono text-[0.6875rem] tracking-wide text-stone/70 line-through decoration-ink/20"
+                                ? "rounded-full border border-brand/25 bg-white px-2.5 py-0.5 font-mono text-xs tracking-wide text-ink"
+                                : "rounded-full border border-ink/10 px-2.5 py-0.5 font-mono text-xs tracking-wide text-stone/70 line-through decoration-ink/20"
                             }
                           >
                             {p}
@@ -251,7 +251,7 @@ export default async function AdminProfilePage() {
                       })}
                     </ul>
                     {mine.length === 0 && (
-                      <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-stone/70">none</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-stone/70">none</p>
                     )}
                   </div>
                 );
@@ -298,11 +298,11 @@ export default async function AdminProfilePage() {
                       <span className="text-[0.8125rem] text-stone">
                         {a.resource}
                         {a.resourceId && (
-                          <span className="ml-1.5 font-mono text-[0.6875rem] text-stone">{a.resourceId}</span>
+                          <span className="ml-1.5 font-mono text-xs text-stone">{a.resourceId}</span>
                         )}
                       </span>
                     )}
-                    <span className="ml-auto font-mono text-[0.6875rem] text-stone">
+                    <span className="ml-auto font-mono text-xs text-stone">
                       {formatDateTime(a.createdAt)}
                     </span>
                   </li>

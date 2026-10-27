@@ -93,9 +93,9 @@ export default function SharePanel({
             <div className="aspect-[16/9] w-full bg-gradient-to-br from-sp-dark to-sp-red" />
           )}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pb-3.5 pt-20">
-            <p className="text-[8.5px] font-semibold uppercase tracking-[0.2em] text-sp-gold">Mkenya Asili</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sp-gold">Mkenya Asili</p>
             <p className="mt-0.5 font-display text-[18px] leading-tight text-white">{itemName}</p>
-            <p className="mt-0.5 text-[10px] text-white/80">{byline}</p>
+            <p className="mt-0.5 text-xs text-white/80">{byline}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 bg-gray-50 p-3">
@@ -104,7 +104,7 @@ export default function SharePanel({
             value={url}
             aria-label="Story link"
             onFocus={(e) => e.currentTarget.select()}
-            className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2.5 font-mono text-[10.5px] text-gray-600"
+            className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2.5 font-mono text-xs text-gray-600"
           />
           <button
             type="button"
@@ -123,19 +123,19 @@ export default function SharePanel({
         <div className="mt-3 grid grid-cols-2 gap-3">
           <button type="button" onClick={() => viaApp("Instagram", "https://www.instagram.com/", "Open Instagram and paste it into your story or post.")} className={`${tile} bg-gradient-to-br from-purple-600 to-pink-600`}>
             <IconInstagram className="h-[18px] w-[18px]" />
-            <span><span className="block text-[12.5px] font-semibold">Instagram</span><span className="block text-[10px] text-white/75">Share to your Story</span></span>
+            <span><span className="block text-[12.5px] font-semibold">Instagram</span><span className="block text-xs text-white/75">Share to your Story</span></span>
           </button>
           <button type="button" onClick={() => viaApp("TikTok", "https://www.tiktok.com/", "Paste it into your video's caption.")} className={`${tile} bg-gradient-to-br from-stone-700 to-stone-900`}>
             <IconVideo className="h-[18px] w-[18px]" />
-            <span><span className="block text-[12.5px] font-semibold">TikTok</span><span className="block text-[10px] text-white/75">Share a short video</span></span>
+            <span><span className="block text-[12.5px] font-semibold">TikTok</span><span className="block text-xs text-white/75">Share a short video</span></span>
           </button>
           <a href={`https://wa.me/?text=${text}`} target="_blank" rel="noopener noreferrer" onClick={award} className={`${tile} bg-gradient-to-br from-green-500 to-green-600`}>
             <IconWhatsapp className="h-[18px] w-[18px]" />
-            <span><span className="block text-[12.5px] font-semibold">WhatsApp</span><span className="block text-[10px] text-white/75">Send to contacts</span></span>
+            <span><span className="block text-[12.5px] font-semibold">WhatsApp</span><span className="block text-xs text-white/75">Send to contacts</span></span>
           </a>
           <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" onClick={award} className={`${tile} bg-gradient-to-br from-blue-600 to-blue-700`}>
             <IconFacebook className="h-[18px] w-[18px]" />
-            <span><span className="block text-[12.5px] font-semibold">Facebook</span><span className="block text-[10px] text-white/75">Post to timeline</span></span>
+            <span><span className="block text-[12.5px] font-semibold">Facebook</span><span className="block text-xs text-white/75">Post to timeline</span></span>
           </a>
         </div>
         {canShare && (
@@ -143,7 +143,7 @@ export default function SharePanel({
             <IconShare className="h-4 w-4" /> More apps&hellip;
           </button>
         )}
-        {msg && <p role="status" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">{msg}</p>}
+        {msg && <p role="status" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">{msg}</p>}
       </section>
 
       {hero && (
@@ -151,9 +151,9 @@ export default function SharePanel({
           <span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-amber-50 text-amber-600"><IconDownload className="h-4 w-4" /></span>
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-semibold text-gray-900">Download &amp; Share</p>
-            <p className="text-[10.5px] text-gray-500">Save your bracelet image</p>
+            <p className="text-xs text-gray-500">Save your bracelet image</p>
           </div>
-          <a href={hero.src} download className="flex-none rounded-lg border border-gray-200 px-3 py-1.5 text-[11px] font-medium text-gray-800">Download</a>
+          <a href={hero.src} download className="flex-none rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-800">Download</a>
         </div>
       )}
 
@@ -167,7 +167,7 @@ export default function SharePanel({
               <button
                 type="button"
                 onClick={() => copy(`c${i}`, `${c} ${url}`)}
-                className="mt-3 flex min-h-[38px] w-full items-center justify-center gap-2 rounded-lg border border-red-100 bg-red-50/50 text-[11px] font-medium text-gray-800"
+                className="mt-3 flex min-h-[38px] w-full items-center justify-center gap-2 rounded-lg border border-red-100 bg-red-50/50 text-xs font-medium text-gray-800"
               >
                 {copied === `c${i}` ? <IconCheck className="h-3.5 w-3.5 text-green-600" /> : <IconCopy className="h-3.5 w-3.5" />}
                 {copied === `c${i}` ? "Copied" : "Copy Caption"}
@@ -182,13 +182,13 @@ export default function SharePanel({
         <h2 id="tags" className="font-display text-[15px] text-sp-red">Hashtags</h2>
         <ul className="mt-4 flex flex-wrap gap-2">
           {hashtags.map((h) => (
-            <li key={h} className="rounded-full border border-red-200 bg-white px-2.5 py-1 text-[10px] font-medium text-sp-red">{h}</li>
+            <li key={h} className="rounded-full border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-sp-red">{h}</li>
           ))}
         </ul>
         <button
           type="button"
           onClick={() => copy("tags", hashtags.join(" "))}
-          className="mt-4 flex min-h-[38px] w-full items-center justify-center gap-2 rounded-lg border border-amber-200 bg-white/60 text-[11px] font-medium text-gray-800"
+          className="mt-4 flex min-h-[38px] w-full items-center justify-center gap-2 rounded-lg border border-amber-200 bg-white/60 text-xs font-medium text-gray-800"
         >
           {copied === "tags" ? <IconCheck className="h-3.5 w-3.5 text-green-600" /> : <IconCopy className="h-3.5 w-3.5" />}
           {copied === "tags" ? "Copied" : "Copy All Hashtags"}

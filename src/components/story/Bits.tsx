@@ -3,7 +3,7 @@ import { ProductImage } from "@/components/ui/ProductImage";
 
 /** A story page. Every page paints its own ground, as in the prototype. */
 export function Screen({ bg, children, className = "" }: { bg: string; children: ReactNode; className?: string }) {
-  return <div className={`${bg} min-h-[calc(100vh-44px)] pb-24 ${className}`}>{children}</div>;
+  return <div className={`${bg} min-h-[calc(100svh-44px)] pb-24 ${className}`}>{children}</div>;
 }
 
 export const TILE_TONES = {
@@ -49,7 +49,7 @@ export function Card({ children, className = "", as: Tag = "section" }: { childr
 
 /** Small spaced capitals above a heading ("YOUR JOURNEY"). */
 export function Caption({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <p className={`text-[9.5px] font-medium uppercase tracking-[0.14em] text-gray-400 ${className}`}>{children}</p>;
+  return <p className={`text-xs font-medium uppercase tracking-[0.14em] text-gray-400 ${className}`}>{children}</p>;
 }
 
 export function Heading({ children, id, className = "" }: { children: ReactNode; id?: string; className?: string }) {
@@ -57,7 +57,7 @@ export function Heading({ children, id, className = "" }: { children: ReactNode;
 }
 
 export function Body({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <p className={`whitespace-pre-line text-[12.5px] leading-relaxed text-gray-700 ${className}`}>{children}</p>;
+  return <p className={`whitespace-pre-line text-[13px] leading-relaxed text-gray-700 ${className}`}>{children}</p>;
 }
 
 /** A square portrait, or the neutral placeholder when no photograph has been added. */

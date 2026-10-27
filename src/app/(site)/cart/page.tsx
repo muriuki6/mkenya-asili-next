@@ -9,6 +9,8 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { formatUSD, formatKes, usdToKes } from "@/lib/money";
 import RemoveFromCartButton from "@/components/shop/RemoveFromCartButton";
+import { SummaryDisclosure } from "@/components/shop/SummaryDisclosure";
+import { MobileCheckoutBar } from "@/components/shop/MobileCheckoutBar";
 
 export const metadata: Metadata = { title: "Your cart" };
 
@@ -44,7 +46,7 @@ export default async function CartPage() {
         actions={count === 0 ? <LinkButton href="/shop" size="lg">Browse the collection</LinkButton> : undefined}
       />
 
-      <Container className="pb-24">
+      <Container className="pb-32 lg:pb-24">
         {items.length === 0 ? (
           <ul className="mt-2 grid gap-6 border-t border-ink/12 pt-10 sm:grid-cols-3">
             {[
@@ -64,7 +66,7 @@ export default async function CartPage() {
             ))}
           </ul>
         ) : (
-          <div className="mt-4 grid gap-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
+          <div className="mt-4 grid gap-8 md:grid-cols-[minmax(0,1fr)_20rem] md:gap-12 lg:gap-20">
             <section aria-label="Items in your cart">
               <ul className="space-y-4">
                 {items.map((item) => (
@@ -91,7 +93,7 @@ export default async function CartPage() {
                       <h2 className="mt-2 font-display text-[1.3rem] leading-tight">
                         <Link
                           href={`/shop/${item.code}`}
-                          className="text-ink transition-colors duration-200 hover:text-brand"
+                          className="hit-link text-ink transition-colors duration-200 hover:text-brand"
                         >
                           {item.designName}
                         </Link>
@@ -102,7 +104,7 @@ export default async function CartPage() {
                       <p className="mt-4">
                         <Link
                           href={`/shop/${item.code}`}
-                          className="font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
+                          className="hit-link font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
                         >
                           Read what this pattern means &nearr;
                         </Link>
@@ -123,7 +125,7 @@ export default async function CartPage() {
               <p className="mt-8">
                 <Link
                   href="/shop"
-                  className="font-mono text-label uppercase tracking-wider text-stone underline decoration-1 underline-offset-[6px] transition-colors hover:text-ink"
+                  className="hit-link font-mono text-label uppercase tracking-wider text-stone underline decoration-1 underline-offset-[6px] transition-colors hover:text-ink"
                 >
                   Keep browsing
                 </Link>
@@ -131,9 +133,10 @@ export default async function CartPage() {
             </section>
 
             {/* ── Summary ── */}
-            <aside className="lg:sticky lg:top-28 lg:self-start">
+            <aside className="order-first md:order-last md:sticky md:top-28 md:self-start">
+              <SummaryDisclosure title="Summary" amount={formatUSD(total)}>
               <div className="rounded-[14px] border border-ink/12 bg-bone p-6 shadow-[0_22px_40px_-34px_rgb(20_18_15/0.45)]">
-                <h2 className="font-mono text-label uppercase tracking-wider text-stone">
+                <h2 className="hidden font-mono text-label uppercase tracking-wider text-stone md:block">
                   Summary
                 </h2>
 
@@ -189,10 +192,13 @@ export default async function CartPage() {
                   </p>
                 </div>
               </div>
+              </SummaryDisclosure>
             </aside>
           </div>
         )}
       </Container>
+
+      {count > 0 && <MobileCheckoutBar href="/checkout" label="Proceed to checkout" amount={formatUSD(total)} />}
     </>
   );
 }

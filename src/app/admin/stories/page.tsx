@@ -43,12 +43,12 @@ export default async function AdminStoriesPage({ searchParams }: { searchParams:
               <div className="min-w-0">
                 <p className="font-mono text-xs uppercase tracking-wider text-stone">{b.code}</p>
                 <p className="font-display text-lg leading-tight">{b.designName}</p>
-                <p className="mt-1 break-all font-mono text-[0.7rem] text-stone select-all">{`${siteOrigin}/nfc/${b.code}`}</p>
+                <p className="mt-1 flex min-h-11 items-center break-all font-mono text-xs text-stone select-all">{`${siteOrigin}/nfc/${b.code}`}</p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <Badge tone={customised.has(b.id) ? "brand" : "quiet"}>{customised.has(b.id) ? "Customised" : "Default text"}</Badge>
-                <a href={`/story/${b.code}`} target="_blank" rel="noreferrer" className="text-sm underline">Preview</a>
-                <Link href={`/admin/stories/${b.id}`} className="inline-flex min-h-[40px] items-center rounded-full bg-ink px-4 text-sm font-semibold text-white">Edit page</Link>
+                <a href={`/story/${b.code}`} target="_blank" rel="noreferrer" className="hit-link text-sm underline">Preview</a>
+                <Link href={`/admin/stories/${b.id}`} className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-semibold text-white">Edit page</Link>
               </div>
             </li>
           ))}

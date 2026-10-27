@@ -20,7 +20,7 @@ function MethodForm({ m }: { m?: typeof shippingMethods.$inferSelect }) {
       <L label="Description"><input name="description" defaultValue={m?.description} className={inputCls} /></L>
       <L label="Countries served" hint="Comma-separated. Empty: everywhere."><input name="countries" defaultValue={m?.countries ?? ""} className={inputCls} /></L>
       <L label="Order in list"><input name="position" inputMode="numeric" defaultValue={m?.position ?? 0} className={inputCls} /></L>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={m ? m.active : true} /> Offered at checkout</label>
+      <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={m ? m.active : true} /> Offered at checkout</label>
       <div className="flex gap-3 md:col-span-2"><button className={btnCls}>{m ? "Save" : "Add method"}</button></div>
     </form>
   );

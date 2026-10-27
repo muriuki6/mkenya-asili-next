@@ -98,7 +98,7 @@ export default async function AdminCommunitiesPage({
                   <div className="p-5">
                     <div className="flex items-center justify-between gap-3">
                       <h2 className="font-display text-[1.45rem] leading-tight">{c.name}</h2>
-                      <span className={active ? "admin-chip is-good !text-[0.65rem] uppercase tracking-wide" : "admin-chip is-warn !text-[0.65rem] uppercase tracking-wide"}>
+                      <span className={active ? "admin-chip is-good !text-xs uppercase tracking-wide" : "admin-chip is-warn !text-xs uppercase tracking-wide"}>
                         {active ? "Active" : "Upcoming"}
                       </span>
                     </div>

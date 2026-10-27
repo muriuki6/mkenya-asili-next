@@ -46,10 +46,17 @@ export function AuthShell({
             <p className="absolute inset-x-10 bottom-12 max-w-sm font-display text-[1.75rem] leading-tight text-bone">{caption}</p>
           )}
         </aside>
-        <div className="flex items-center px-5 py-12 sm:px-10 lg:px-16">
+        <div className="flex items-center px-5 py-10 sm:px-10 sm:py-12 lg:px-16">
           <div className="mx-auto w-full max-w-md">
             {header}
             <div className="mt-8">{children}</div>
+            {/* On a phone the photograph is not shown, so its caption moves
+                below the form rather than being lost. */}
+            {caption && (
+              <p className="mt-10 border-t border-ink/12 pt-6 font-display text-[1.25rem] leading-snug text-ink lg:hidden">
+                {caption}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -70,7 +77,7 @@ export function AuthSwitch({ prompt, href, label }: { prompt: string; href: stri
   return (
     <p className="mt-6 text-center text-[0.875rem] text-stone">
       {prompt}{" "}
-      <Link href={href} className="font-semibold text-brand underline-offset-4 hover:underline">
+      <Link href={href} className="hit-inline font-semibold text-brand underline-offset-4 hover:underline">
         {label}
       </Link>
     </p>

@@ -56,7 +56,7 @@ export default async function AccountOverviewPage() {
       <PassportCard profile={profile} braceletBeads={beads} ownedCount={bracelets.length} points={rewards.earnedPoints} />
 
       {/* One strip, three facts. Dotted dividers like the rest of the site, not three boxes. */}
-      <dl className="mt-6 grid gap-4 sm:grid-cols-3 [&>div]:rounded-[18px] [&>div]:border [&>div]:border-[rgb(236_221_215)] [&>div]:bg-white [&>div]:shadow-[0_20px_40px_-34px_rgb(120_40_40/0.4)]">
+      <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 [&>div]:rounded-[18px] [&>div]:border [&>div]:border-[rgb(236_221_215)] [&>div]:bg-white [&>div]:shadow-[0_20px_40px_-34px_rgb(120_40_40/0.4)]">
         <div className="px-5 py-5">
           <dt className="font-mono text-label uppercase tracking-wider text-stone">Pieces owned</dt>
           <dd className="mt-1 font-display text-title-sm">{bracelets.length}</dd>
@@ -97,7 +97,7 @@ export default async function AccountOverviewPage() {
             {completeness.steps.map((s) => (
               <li key={s.key}>
                 {s.done ? (
-                  <span className="inline-flex min-h-[40px] items-center gap-2 border border-ink/15 px-3 text-[0.8125rem] text-stone">
+                  <span className="inline-flex min-h-11 items-center gap-2 border border-ink/15 px-3 text-[0.8125rem] text-stone">
                     <span aria-hidden="true" className="h-3 w-3 rounded-full bg-brand" />
                     {s.label}
                     <span className="sr-only"> done</span>
@@ -105,7 +105,7 @@ export default async function AccountOverviewPage() {
                 ) : (
                   <Link
                     href="/account/settings#profile"
-                    className="inline-flex min-h-[40px] items-center gap-2 border border-dashed border-ink/35 px-3 text-[0.8125rem] font-medium text-ink transition-colors hover:border-brand hover:text-brand-deep"
+                    className="inline-flex min-h-11 items-center gap-2 border border-dashed border-ink/35 px-3 text-[0.8125rem] font-medium text-ink transition-colors hover:border-brand hover:text-brand-deep"
                   >
                     <span aria-hidden="true" className="h-3 w-3 rounded-full border border-ink/40" />
                     {s.prompt}

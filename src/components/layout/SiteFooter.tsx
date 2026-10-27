@@ -11,10 +11,10 @@ import { hasContactDetails } from "@/lib/site";
  */
 export default function SiteFooter() {
   return (
-    <footer className="relative isolate grain bg-ink text-bone on-dark">
+    <footer className="site-footer relative isolate grain bg-ink text-bone on-dark">
       <div className="shell section-y-tight">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-16">
-          <div className="max-w-md">
+        <div className="grid gap-10 sm:grid-cols-2 sm:gap-12 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-16">
+          <div className="max-w-md sm:col-span-2 lg:col-span-1">
             <Wordmark tone="dark" />
             <p className="mt-6 text-[0.9375rem] leading-relaxed text-bone/65">
               A Kenyan cultural commerce, storytelling and community-impact platform. Every piece is
@@ -22,7 +22,7 @@ export default function SiteFooter() {
             </p>
             <Link
               href="/shop"
-              className="mt-7 inline-flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-brand-tint"
+              className="hit-link mt-7 gap-2.5 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-brand-tint"
             >
               <Seal size={18} tone="dark" />
               Browse the collection
@@ -32,7 +32,7 @@ export default function SiteFooter() {
           {FOOTER_NAV.map((group) => (
             <nav key={group.heading} aria-label={group.heading}>
               <h2 className="font-mono text-label uppercase tracking-wider text-brand-tint">{group.heading}</h2>
-              <ul className="mt-5 space-y-3">
+              <ul className="mt-4">
                 {group.links.map((l) => (
                   <li key={l.href + l.label}>
                     <Link
@@ -56,7 +56,7 @@ export default function SiteFooter() {
             <p className="text-meta leading-relaxed text-bone/55">
               Every piece, maker, community and figure published here is drawn from our own records
               and reported as it stands. Photographs are openly licensed and credited on the{" "}
-              <Link href="/credits" className="text-bone underline underline-offset-4 hover:text-brand">
+              <Link href="/credits" className="hit-inline text-bone underline underline-offset-4 hover:text-brand">
                 photography credits
               </Link>{" "}
               page; they document Kenyan places and living craft, and never stand in as portraits of

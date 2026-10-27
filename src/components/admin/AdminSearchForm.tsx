@@ -8,15 +8,15 @@ export default function AdminSearchForm({
   defaultValue?: string;
 }) {
   return (
-    <form method="get" action={action} className="flex gap-2">
+    <form method="get" action={action} className="flex w-full max-w-md gap-2">
       <input
         type="search"
         name="q"
         defaultValue={defaultValue}
         placeholder={placeholder}
-        className="min-h-[42px] w-64 max-w-full rounded-lg border border-ink/15 bg-bone px-3 text-sm"
+        className="min-h-11 min-w-0 flex-1 rounded-lg border border-ink/15 bg-bone px-3 text-base sm:text-sm"
       />
-      <button type="submit" className="min-h-[42px] px-4 rounded-lg border border-ink/15 text-sm font-semibold">
+      <button type="submit" className="min-h-11 flex-none rounded-lg border border-ink/15 px-4 text-base font-semibold sm:text-sm">
         Search
       </button>
     </form>

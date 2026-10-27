@@ -48,7 +48,7 @@ export default function LoginPage({
           </div>
         </Field>
         <p className="text-right">
-          <Link href="/forgot-password" className="text-[0.8125rem] font-semibold text-brand-deep transition-colors hover:text-brand">
+          <Link href="/forgot-password" className="hit-link justify-end text-[0.8125rem] font-semibold text-brand-deep transition-colors hover:text-brand">
             Forgot your password?
           </Link>
         </p>

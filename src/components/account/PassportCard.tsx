@@ -114,7 +114,7 @@ export function PassportCard({
         </div>
       </div>
 
-      <div aria-hidden="true" className="select-none overflow-hidden whitespace-nowrap border-t border-bone/15 px-6 py-3 font-mono text-[0.6875rem] leading-5 tracking-[0.22em] text-bone/30 sm:px-9">
+      <div aria-hidden="true" className="select-none overflow-hidden whitespace-nowrap border-t border-bone/15 px-6 py-3 font-mono text-xs leading-5 tracking-[0.22em] text-bone/30 sm:px-9">
         <div>{mrz1}</div>
         <div>{mrz2}</div>
       </div>

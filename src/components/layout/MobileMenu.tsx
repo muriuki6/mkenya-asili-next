@@ -13,6 +13,7 @@ type Props = {
   onClose: () => void;
   accountHref: string;
   signedIn: boolean;
+  unreadCount?: number;
   firstName: string;
   roleLabel?: string;
   onSignOut: () => void;
@@ -32,6 +33,7 @@ export function MobileMenu({
   onClose,
   accountHref,
   signedIn,
+  unreadCount = 0,
   firstName,
   roleLabel,
   onSignOut
@@ -39,6 +41,16 @@ export function MobileMenu({
   const pathname = usePathname();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  // A closed drawer is removed from the tab order and from the accessibility
+  // tree entirely: `inert` plus `visibility: hidden`, not just an off-screen
+  // transform, so nothing can be reached by keyboard while it is shut.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    if (open) panel.removeAttribute("inert");
+    else panel.setAttribute("inert", "");
+  }, [open]);
 
   // Scroll lock + focus handling while the dialog is open.
   useEffect(() => {
@@ -80,7 +92,7 @@ export function MobileMenu({
     <div
       className={clsx(
         "fixed inset-0 z-[60] lg:hidden",
-        open ? "pointer-events-auto" : "pointer-events-none"
+        open ? "pointer-events-auto visible" : "pointer-events-none invisible"
       )}
       aria-hidden={!open}
     >
@@ -113,7 +125,7 @@ export function MobileMenu({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="-mr-2 grid h-10 w-10 place-items-center rounded-[3px] text-ink transition-colors hover:bg-ink/5"
+            className="-mr-2 grid h-11 w-11 place-items-center rounded-[3px] text-ink transition-colors hover:bg-ink/5"
             aria-label="Close menu"
             tabIndex={open ? 0 : -1}
           >
@@ -138,7 +150,7 @@ export function MobileMenu({
                   >
                     <span
                       aria-hidden="true"
-                      className="mt-[0.35rem] font-mono text-[0.625rem] tabular-nums text-stone"
+                      className="mt-[0.35rem] font-mono text-xs tabular-nums text-stone"
                     >
                       0{i + 1}
                     </span>
@@ -175,6 +187,45 @@ export function MobileMenu({
                 >
                   {roleLabel ?? "Your account"}
                 </Link>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/account/notifications"
+                    onClick={onClose}
+                    tabIndex={open ? 0 : -1}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[3px] border border-ink/20 px-4 text-[0.875rem] text-ink transition-colors hover:border-ink"
+                  >
+                    Notifications
+                    {unreadCount > 0 && (
+                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 font-mono text-xs font-medium leading-none text-bone">
+                        {unreadCount > 9 ? "9+" : unreadCount}
+                      </span>
+                    )}
+                  </Link>
+                  <Link
+                    href="/account/wishlist"
+                    onClick={onClose}
+                    tabIndex={open ? 0 : -1}
+                    className="inline-flex min-h-[46px] items-center justify-center rounded-[3px] border border-ink/20 px-4 text-[0.875rem] text-ink transition-colors hover:border-ink"
+                  >
+                    Wishlist
+                  </Link>
+                  <Link
+                    href="/account/settings"
+                    onClick={onClose}
+                    tabIndex={open ? 0 : -1}
+                    className="inline-flex min-h-[46px] items-center justify-center rounded-[3px] border border-ink/20 px-4 text-[0.875rem] text-ink transition-colors hover:border-ink"
+                  >
+                    Settings
+                  </Link>
+                  <Link
+                    href="/cart"
+                    onClick={onClose}
+                    tabIndex={open ? 0 : -1}
+                    className="inline-flex min-h-[46px] items-center justify-center rounded-[3px] border border-ink/20 px-4 text-[0.875rem] text-ink transition-colors hover:border-ink"
+                  >
+                    Cart
+                  </Link>
+                </div>
                 <button
                   type="button"
                   onClick={onSignOut}
@@ -202,6 +253,24 @@ export function MobileMenu({
                 >
                   Sign in
                 </Link>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/search"
+                    onClick={onClose}
+                    tabIndex={open ? 0 : -1}
+                    className="inline-flex min-h-[46px] items-center justify-center rounded-[3px] border border-ink/20 px-4 text-[0.875rem] text-ink transition-colors hover:border-ink"
+                  >
+                    Search
+                  </Link>
+                  <Link
+                    href="/cart"
+                    onClick={onClose}
+                    tabIndex={open ? 0 : -1}
+                    className="inline-flex min-h-[46px] items-center justify-center rounded-[3px] border border-ink/20 px-4 text-[0.875rem] text-ink transition-colors hover:border-ink"
+                  >
+                    Cart
+                  </Link>
+                </div>
               </div>
             )}
           </div>

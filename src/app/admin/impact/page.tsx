@@ -68,7 +68,7 @@ export default async function AdminImpactPage({
               <div className="flex items-center gap-5">
                 <Link
                   href={`/admin/impact/${i.id}/edit`}
-                  className="font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
+                  className="hit-link font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
                 >
                   Edit
                 </Link>

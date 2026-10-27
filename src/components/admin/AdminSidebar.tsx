@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { AdminIcon } from "./AdminIcon";
@@ -33,16 +34,61 @@ export function AdminSidebar({
   adminName,
   adminAvatar,
   mobileOpen,
-  onCloseMobile
+  onCloseMobile,
+  onNavigate
 }: {
   roles: readonly AdminRoleKey[];
   adminName: string;
   adminAvatar?: string | null;
   mobileOpen: boolean;
+  /** Dismiss the drawer and return focus to the control that opened it. */
   onCloseMobile: () => void;
+  /** Close after a navigation; the destination, not the trigger, takes focus. */
+  onNavigate: () => void;
 }) {
   const pathname = usePathname();
   const allowed = (permission: Permission) => can(roles, permission);
+  const panelRef = useRef<HTMLElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const [isWide, setIsWide] = useState(false);
+
+  // The rail is a permanent column from `xl` and an off-canvas drawer below
+  // it. The same element plays both roles, so "closed" only means hidden on
+  // the smaller widths.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1280px)");
+    const sync = () => setIsWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  // A shut drawer must be out of the tab order and out of the accessibility
+  // tree, not merely translated off-screen.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    if (!mobileOpen && !isWide) panel.setAttribute("inert", "");
+    else panel.removeAttribute("inert");
+  }, [mobileOpen, isWide]);
+
+  // While the drawer is open it behaves like every other modal surface:
+  // the page behind it does not scroll, Escape dismisses it, and focus
+  // starts on the first control inside it.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onCloseMobile();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen, onCloseMobile]);
 
   return (
     <>
@@ -58,6 +104,7 @@ export function AdminSidebar({
 
       <aside
         id="admin-nav"
+        ref={panelRef}
         className={clsx(
           "admin-rail fixed inset-y-0 left-0 z-50 flex w-[20rem] flex-col",
           "transition-transform duration-300 ease-editorial xl:sticky xl:top-0 xl:z-auto xl:h-dvh xl:translate-x-0 xl:shadow-none",
@@ -67,8 +114,8 @@ export function AdminSidebar({
         <div className="admin-rail-head flex items-center justify-between px-5 pb-3 pt-6">
           <Link
             href="/admin"
-            onClick={onCloseMobile}
-            className="group flex items-center gap-3 rounded-full"
+            onClick={onNavigate}
+            className="group flex min-h-11 items-center gap-3 rounded-full"
           >
             <span className="admin-logo-disc grid h-[3.25rem] w-[3.25rem] flex-none place-items-center rounded-full">
               <svg width="30" height="30" viewBox="0 0 48 48" fill="none" aria-hidden="true" className="text-white">
@@ -97,10 +144,11 @@ export function AdminSidebar({
           </Link>
 
           <button
+            ref={closeRef}
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation"
-            className="-mr-2 grid h-9 w-9 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white xl:hidden"
+            className="-mr-2 grid h-11 w-11 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white xl:hidden"
           >
             <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
               <path d="M1 1l13 13M14 1L1 14" stroke="currentColor" strokeWidth="1.4" />
@@ -116,7 +164,7 @@ export function AdminSidebar({
                 entry={entry}
                 pathname={pathname}
                 allowed={allowed}
-                onNavigate={onCloseMobile}
+                onNavigate={onNavigate}
               />
             ))}
           </ul>
@@ -124,7 +172,7 @@ export function AdminSidebar({
 
         {/* The account, pinned to the foot of the rail. */}
         <div className="px-3.5 pb-4 pt-2">
-          <AdminAccountCard roles={roles} name={adminName} avatar={adminAvatar} />
+          <AdminAccountCard roles={roles} name={adminName} avatar={adminAvatar} onNavigate={onNavigate} />
         </div>
 
       </aside>
@@ -250,7 +298,7 @@ function UnavailableItem({
       <AdminIcon label={label} className="h-[1.75rem] w-[1.75rem] flex-none" />
       {label}
       {note && (
-        <span className="ml-auto text-[0.55rem] font-semibold uppercase tracking-[0.12em] opacity-60">
+        <span className="ml-auto text-xs font-semibold uppercase tracking-[0.12em] opacity-60">
           {note}
         </span>
       )}
@@ -259,11 +307,22 @@ function UnavailableItem({
   );
 }
 
-function AdminAccountCard({ roles, name, avatar }: { roles: readonly AdminRoleKey[]; name: string; avatar?: string | null }) {
+function AdminAccountCard({
+  roles,
+  name,
+  avatar,
+  onNavigate
+}: {
+  roles: readonly AdminRoleKey[];
+  name: string;
+  avatar?: string | null;
+  onNavigate: () => void;
+}) {
   return (
     <Link
       href="/admin/profile"
-      className="admin-account-card group flex items-center gap-3 rounded-2xl p-3 transition-colors duration-150"
+      onClick={onNavigate}
+      className="admin-account-card group flex min-h-11 items-center gap-3 rounded-2xl p-3 transition-colors duration-150"
     >
       <UserAvatar
         name={name}

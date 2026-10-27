@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-export const inputCls = "mt-1.5 block min-h-[44px] w-full rounded-[10px] border border-ink/20 bg-white px-3.5 text-[0.95rem] text-ink focus:border-brand-deep focus:outline-none";
-export const btnCls = "rounded-full bg-brand-deep px-5 py-2.5 text-sm font-semibold text-bone hover:bg-brand";
-export const btnGhost = "rounded-full border border-ink/25 px-4 py-2 text-sm font-semibold text-ink hover:bg-bone-dim";
+export const inputCls = "mt-1.5 block min-h-11 w-full rounded-[10px] border border-ink/20 bg-white px-3.5 text-base text-ink focus:border-brand-deep focus:outline-none sm:text-[0.95rem]";
+export const btnCls = "inline-flex min-h-11 items-center justify-center rounded-full bg-brand-deep px-5 text-sm font-semibold text-bone hover:bg-brand";
+export const btnGhost = "inline-flex min-h-11 items-center justify-center rounded-full border border-ink/25 px-4 text-sm font-semibold text-ink hover:bg-bone-dim";
 
 export function PageHead({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
   return (

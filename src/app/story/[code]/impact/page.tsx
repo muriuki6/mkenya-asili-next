@@ -73,7 +73,7 @@ export default async function ImpactPage({ params }: { params: { code: string } 
             <li key={label} className={`flex min-h-[132px] flex-col items-center justify-center rounded-xl bg-gradient-to-br ${grad} p-4 text-center text-white shadow-md`}>
               <Icon className="h-5 w-5" />
               <p className="mt-3 text-[28px] font-light leading-none">{value}</p>
-              <p className="mt-2 text-[10.5px] text-white/90">{label}</p>
+              <p className="mt-2 text-xs text-white/90">{label}</p>
             </li>
           ))}
         </ul>
@@ -91,12 +91,12 @@ export default async function ImpactPage({ params }: { params: { code: string } 
                       <span className={`grid h-9 w-9 flex-none place-items-center rounded-lg ${tile}`}><Icon className="h-[18px] w-[18px]" /></span>
                       <div className="min-w-0">
                         <p className="text-[12.5px] font-semibold leading-snug text-gray-900">{i.title}</p>
-                        <p className="mt-0.5 text-[10.5px] leading-snug text-gray-500">{i.description}</p>
+                        <p className="mt-0.5 text-xs leading-snug text-gray-500">{i.description}</p>
                       </div>
                     </div>
                     {shares[n] > 0 && (
                       <div className="mt-3">
-                        <div className="flex items-baseline justify-between text-[10px] text-gray-500">
+                        <div className="flex items-baseline justify-between text-xs text-gray-500">
                           <span>Share of allocated funding &middot; {formatUSD(i.amountUSD)}</span>
                           <span className="font-semibold text-gray-700">{shares[n]}%</span>
                         </div>
@@ -123,16 +123,16 @@ export default async function ImpactPage({ params }: { params: { code: string } 
           </Body>
           <ul className="mt-3 space-y-2.5">
             <li className="rounded-lg border-l-[3px] border-orange-500 bg-orange-50 p-3">
-              <p className="text-[11px] font-semibold text-orange-900">Direct Income</p>
-              <p className="mt-1 text-[10.5px] leading-relaxed text-orange-800">{pct("ARTISAN")}% of the sale price goes directly to the artisan who created your bracelet, providing sustainable income for their family.</p>
+              <p className="text-xs font-semibold text-orange-900">Direct Income</p>
+              <p className="mt-1 text-xs leading-relaxed text-orange-800">{pct("ARTISAN")}% of the sale price goes directly to the artisan who created your bracelet, providing sustainable income for their family.</p>
             </li>
             <li className="rounded-lg border-l-[3px] border-blue-500 bg-blue-50 p-3">
-              <p className="text-[11px] font-semibold text-blue-900">Community Fund</p>
-              <p className="mt-1 text-[10.5px] leading-relaxed text-blue-800">{pct("COMMUNITY")}% is set aside for the community, to support the initiatives the community agrees on, such as education, healthcare and materials sourcing.</p>
+              <p className="text-xs font-semibold text-blue-900">Community Fund</p>
+              <p className="mt-1 text-xs leading-relaxed text-blue-800">{pct("COMMUNITY")}% is set aside for the community, to support the initiatives the community agrees on, such as education, healthcare and materials sourcing.</p>
             </li>
             <li className="rounded-lg border-l-[3px] border-green-600 bg-green-50 p-3">
-              <p className="text-[11px] font-semibold text-green-900">Platform &amp; Storytelling</p>
-              <p className="mt-1 text-[10.5px] leading-relaxed text-green-800">{pct("PLATFORM")}% keeps the platform running: NFC registration, story capture, quality control and logistics.</p>
+              <p className="text-xs font-semibold text-green-900">Platform &amp; Storytelling</p>
+              <p className="mt-1 text-xs leading-relaxed text-green-800">{pct("PLATFORM")}% keeps the platform running: NFC registration, story capture, quality control and logistics.</p>
             </li>
           </ul>
         </section>
@@ -141,7 +141,7 @@ export default async function ImpactPage({ params }: { params: { code: string } 
           <section className="sp-card-shadow mt-4 overflow-hidden rounded-2xl bg-white" aria-label={`${community.name} community`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo} alt={`People of the ${community.name} community`} className="aspect-[16/8] w-full object-cover" loading="lazy" />
-            <p className="bg-gradient-to-r from-orange-500 to-red-600 px-4 py-3 text-[11.5px] font-medium text-white">
+            <p className="bg-gradient-to-r from-orange-500 to-red-600 px-4 py-3 text-xs font-medium text-white">
               Artisan communities working together to preserve tradition and build a sustainable future
             </p>
           </section>
@@ -156,15 +156,15 @@ export default async function ImpactPage({ params }: { params: { code: string } 
                 <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-1 rounded-r ${a.bar}`} />
                 <p className="flex items-center gap-2 text-[13.5px] font-semibold text-gray-900">
                   {a.name}
-                  <span className="rounded-full bg-white/80 px-2 py-0.5 font-mono text-[9px] font-normal text-gray-500">{Math.round(LEDGER_SPLIT[a.key] * 100)}% of each sale</span>
+                  <span className="rounded-full bg-white/80 px-2 py-0.5 font-mono text-xs font-normal text-gray-500">{Math.round(LEDGER_SPLIT[a.key] * 100)}% of each sale</span>
                 </p>
-                <p className="mt-1 text-[9.5px] font-medium uppercase tracking-[0.1em] text-gray-500">{a.note}</p>
-                <p className="mt-2 text-[11.5px] leading-relaxed text-gray-700">{a.text}</p>
+                <p className="mt-1 text-xs font-medium uppercase tracking-[0.1em] text-gray-500">{a.note}</p>
+                <p className="mt-2 text-xs leading-relaxed text-gray-700">{a.text}</p>
                 {showAmounts && <p className="mt-2 text-[12px] font-semibold text-gray-900">From your piece: {formatUSD(impact[a.key])}</p>}
               </li>
             ))}
           </ul>
-          {!showAmounts && <p className="mt-2 px-1 text-[10.5px] text-gray-500">Amounts from this piece appear here once it has been sold and activated.</p>}
+          {!showAmounts && <p className="mt-2 px-1 text-xs text-gray-500">Amounts from this piece appear here once it has been sold and activated.</p>}
         </section>
 
         <section className="mt-6" aria-labelledby="ini">
@@ -183,16 +183,16 @@ export default async function ImpactPage({ params }: { params: { code: string } 
                       {active ? <IconCheckCircle className="mt-0.5 h-4 w-4 flex-none text-green-600" /> : <IconClock className="mt-0.5 h-4 w-4 flex-none text-orange-500" />}
                       <div className="min-w-0 flex-1">
                         <p className="text-[12px] font-semibold leading-snug text-gray-900">{i.title}</p>
-                        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[10.5px] text-gray-500">
+                        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-gray-500">
                           <IconPin className="h-3 w-3" />
                           {i.county}
                           <span>&middot; {monthYear(i.targetDate)}</span>
-                          {mine && <span className="rounded-full bg-red-50 px-1.5 py-px text-[9px] font-semibold text-sp-red">Your bracelet&rsquo;s community</span>}
+                          {mine && <span className="rounded-full bg-red-50 px-1.5 py-px text-xs font-semibold text-sp-red">Your bracelet&rsquo;s community</span>}
                         </p>
-                        <p className="mt-1.5 text-[11px] leading-relaxed text-gray-600">{i.description}</p>
-                        <p className="mt-1 text-[10px] text-gray-400">Partner: {i.partner}</p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-gray-600">{i.description}</p>
+                        <p className="mt-1 text-xs text-gray-400">Partner: {i.partner}</p>
                       </div>
-                      <span className={`flex-none rounded-full px-2 py-0.5 text-[9px] font-semibold text-white ${active ? "bg-green-700" : "bg-orange-500"}`}>{STATUS[i.status]}</span>
+                      <span className={`flex-none rounded-full px-2 py-0.5 text-xs font-semibold text-white ${active ? "bg-green-700" : "bg-orange-500"}`}>{STATUS[i.status]}</span>
                     </div>
                   </li>
                 );
@@ -207,10 +207,10 @@ export default async function ImpactPage({ params }: { params: { code: string } 
             <span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-amber-500/20 text-sp-gold"><IconBox className="h-[18px] w-[18px]" /></span>
             <div>
               <h2 id="station" className="font-display text-[16px] leading-tight text-white">Community Station</h2>
-              <p className="text-[10.5px] text-gray-400">The bridge between craft and commerce</p>
+              <p className="text-xs text-gray-400">The bridge between craft and commerce</p>
             </div>
           </div>
-          <p className="mt-3 text-[11.5px] leading-relaxed text-gray-300">
+          <p className="mt-3 text-xs leading-relaxed text-gray-300">
             Each Mkenya Asili Community Station supports artisans at the source &mdash; where the bracelets are actually made &mdash; with the tools and infrastructure to bring their work to the world.
           </p>
           <ul className="mt-3 grid grid-cols-2 gap-2">
@@ -220,7 +220,7 @@ export default async function ImpactPage({ params }: { params: { code: string } 
               { Icon: IconCheckCircle, label: "Quality Control" },
               { Icon: IconHammer, label: "Materials Support" }
             ].map(({ Icon, label }) => (
-              <li key={label} className="flex items-center gap-2 rounded-lg bg-white/[0.06] px-3 py-2.5 text-[10.5px] text-gray-200">
+              <li key={label} className="flex items-center gap-2 rounded-lg bg-white/[0.06] px-3 py-2.5 text-xs text-gray-200">
                 <Icon className="h-3.5 w-3.5 flex-none text-sp-gold" />
                 {label}
               </li>
@@ -234,7 +234,7 @@ export default async function ImpactPage({ params }: { params: { code: string } 
           <p className="mt-3 text-[12px] leading-relaxed text-gray-700">
             By choosing Mkenya Asili, you are supporting traditional artisans, preserving cultural heritage, and creating real economic opportunities in Kenyan communities.
           </p>
-          <p className="mt-5 text-[11px] text-gray-600">Share your impact using <strong className="text-sp-red">#MkenyaAsili</strong></p>
+          <p className="mt-5 text-xs text-gray-600">Share your impact using <strong className="text-sp-red">#MkenyaAsili</strong></p>
         </section>
       </div>
     </Screen>

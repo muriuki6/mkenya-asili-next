@@ -159,7 +159,7 @@ export default function PassportEditor({
               <div className="rounded border border-line p-3">
                 <p className="text-sm font-medium">Photos for this design</p>
                 <p className="mt-1 text-xs text-stone">Photos are shared by every piece of this design.</p>
-                <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-wider text-stone">{selectedDesign.imageId ? "Primary photo" : "No photo"}</p>
+                <p className="mt-1 font-mono text-xs uppercase tracking-wider text-stone">{selectedDesign.imageId ? "Primary photo" : "No photo"}</p>
                 <ProductImage imageId={selectedDesign.imageId} alt={`${selectedDesign.name} design`} placeholderSize="sm" className="mt-3 h-14 w-20 rounded" />
                 <Link href={`/admin/designs/${selectedDesign.id}/edit#photos`} className="mt-2 inline-block text-xs font-medium text-brand underline underline-offset-4">Manage design photos →</Link>
               </div>

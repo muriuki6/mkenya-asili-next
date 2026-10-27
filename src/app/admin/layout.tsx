@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover" as const
+};
+
 /** Recent entries, for the badge. Counted, not faked, and not a notification system. */
 const RECENT_WINDOW_MS = 24 * 60 * 60 * 1000;
 

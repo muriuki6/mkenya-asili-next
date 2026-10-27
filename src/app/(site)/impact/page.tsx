@@ -77,7 +77,7 @@ export default async function ImpactPage() {
           <Container>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 className="font-display text-title-sm text-ink">Recent impact activity</h2>
-              <a href="#initiatives" className="text-[0.85rem] font-semibold text-brand hover:text-brand-deep">View full ledger →</a>
+              <a href="#initiatives" className="hit-link text-[0.85rem] font-semibold text-brand hover:text-brand-deep">View full ledger →</a>
             </div>
             <div className="mt-6 overflow-x-auto">
               <table className="w-full min-w-[40rem] text-left">

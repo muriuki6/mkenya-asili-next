@@ -77,6 +77,7 @@ export default function HeaderBar({
   const [open, setOpen] = useState<Open>(null);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
 
   // The home hero is a full-bleed dark field, so the header floats over it and
@@ -140,7 +141,13 @@ export default function HeaderBar({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
-  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+    // The trigger is the only element that opened the dialog, so focus goes
+    // back to it when the dialog closes — whether by Esc, the close button,
+    // a backdrop press or a route change.
+    window.requestAnimationFrame(() => menuButtonRef.current?.focus());
+  }, []);
 
   return (
     <>
@@ -167,7 +174,7 @@ export default function HeaderBar({
           </span>
         )}
 
-        <div className="shell flex h-full items-center gap-4 lg:gap-6">
+        <div className="shell flex h-full items-center gap-2 sm:gap-4 lg:gap-6">
           <HeaderLogo tone={dark ? "dark" : "light"} condensed={scrolled && !overlay} />
 
           {/* Hidden below lg, where the drawer takes over. */}
@@ -247,12 +254,13 @@ export default function HeaderBar({
 
           {/* The cluster. Beads, not buttons — see `beadControl`. */}
           <div className={clsx("flex items-center gap-1 lg:ml-2", !overlay && "shrink-0")}>
-            <Link href="/search" aria-label="Search the collection" className={clsx("rounded-full max-[400px]:hidden", isHome && "hidden", beadControl(dark))}>
+            <Link href="/search" aria-label="Search the collection" className={clsx("hidden rounded-full sm:grid", isHome && "hidden", beadControl(dark))}>
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="m20 20-4.2-4.2" />
               </svg>
             </Link>
+            {/* The cart stays in the header on phones so it is one tap away. */}
             <Link
               href="/cart"
               aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
@@ -274,22 +282,61 @@ export default function HeaderBar({
                 <path d="M2.5 3h2l2.2 11.2a2 2 0 0 0 2 1.8h8.3a2 2 0 0 0 2-1.7L21 7H6" />
               </svg>
               {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-brand px-1 font-mono text-[0.5625rem] font-medium leading-none text-ink">
+                <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-brand px-1 font-mono text-xs font-medium leading-none text-ink">
                   {cartCount > 9 ? "9+" : cartCount}
                 </span>
               )}
             </Link>
 
+            {/* Phone: the bell and the account trigger move into the drawer.
+                Four 44px controls plus the logo cannot fit at 320px. */}
             {user && (
-              <NotificationBell
-                items={notifications}
-                unreadCount={unreadCount}
-                tone={dark ? "dark" : "light"}
-              />
+              <div className="sm:hidden">
+                <NotificationBell
+                  items={notifications}
+                  unreadCount={unreadCount}
+                  tone={dark ? "dark" : "light"}
+                />
+              </div>
+            )}
+            {user && (
+              <div className="hidden sm:block">
+                <NotificationBell
+                  items={notifications}
+                  unreadCount={unreadCount}
+                  tone={dark ? "dark" : "light"}
+                />
+              </div>
+            )}
+
+            {user && (
+              <Link
+                href={
+                  user.role === "ADMIN"
+                    ? "/admin"
+                    : user.role === "ARTISAN"
+                      ? "/artisan/dashboard"
+                      : "/account"
+                }
+                aria-label={`Your account — ${user.name}`}
+                className={clsx(
+                  "grid h-11 w-11 flex-none place-items-center rounded-full sm:hidden",
+                  "transition-colors duration-300 ease-editorial",
+                  dark ? "hover:bg-bone/12" : "hover:bg-ink/8"
+                )}
+              >
+                <UserAvatar
+                  name={user.name}
+                  src={user.avatarSrc}
+                  className="h-8 w-8"
+                  initialsClassName="text-xs"
+                />
+              </Link>
             )}
 
             {user ? (
               <div
+                className="hidden sm:block"
                 onMouseEnter={() => show("account")}
                 onMouseLeave={hideSoon}
                 onFocus={() => show("account")}
@@ -328,15 +375,22 @@ export default function HeaderBar({
             )}
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-expanded={drawerOpen}
               aria-controls="site-menu"
               aria-label="Open menu"
-              className={clsx("ml-0.5 lg:hidden", beadControl(dark))}
+              className={clsx(
+                "ml-1 inline-flex h-11 flex-none items-center gap-2 rounded-full px-3 lg:hidden",
+                "font-mono text-xs uppercase tracking-[0.12em] transition-colors duration-300 ease-editorial",
+                dark
+                  ? "text-bone/85 hover:bg-bone/12 hover:text-bone"
+                  : "text-ink/80 hover:bg-ink/8 hover:text-ink"
+              )}
             >
-              <svg width="17" height="12" viewBox="0 0 15 11" aria-hidden="true">
-                <path d="M0 1h15M0 5.5h15M0 10h15" stroke="currentColor" strokeWidth="1.4" />
+              <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
+                <path d="M0.5 1h15M0.5 6h15M0.5 11h15" stroke="currentColor" strokeWidth="1.4" />
               </svg>
             </button>
           </div>
@@ -355,6 +409,7 @@ export default function HeaderBar({
               : "/account"
         }
         signedIn={Boolean(user)}
+        unreadCount={unreadCount}
         firstName={user?.name.split(" ")[0] ?? ""}
         roleLabel={
           user?.role === "ADMIN"
@@ -399,7 +454,7 @@ function AccountTrigger({
       aria-controls="nav-panel-account"
       aria-label={`Account — ${name}`}
       className={clsx(
-        "group flex items-center gap-2 rounded-full py-1 pl-1 pr-2",
+        "group flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-2",
         "transition-colors duration-300 ease-editorial",
         dark ? "hover:bg-bone/12" : "hover:bg-ink/8"
       )}
@@ -411,7 +466,7 @@ function AccountTrigger({
           "h-7 w-7 transition-transform duration-[600ms] ease-editorial",
           active ? "scale-105" : "group-hover:scale-105"
         )}
-        initialsClassName="text-[0.6875rem]"
+        initialsClassName="text-xs"
       />
 
       <span

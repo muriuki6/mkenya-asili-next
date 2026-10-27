@@ -92,7 +92,7 @@ export default function NotificationBell({
         <BellIcon className="transition-transform duration-300 ease-editorial" />
         {unreadCount > 0 && (
           <span
-            className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-brand px-1 font-mono text-[0.5625rem] font-medium leading-none text-ink"
+            className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-brand px-1 font-mono text-xs font-medium leading-none text-ink"
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>

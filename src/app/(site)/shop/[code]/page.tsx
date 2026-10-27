@@ -64,9 +64,9 @@ export default async function ProductDetailPage({ params }: { params: { code: st
           </ol>
         </nav>
 
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12 lg:gap-20">
           {/* the object */}
-          <div className="lg:sticky lg:top-28 lg:self-start">
+          <div className="md:sticky md:top-28 md:self-start">
             <ProductGallery
               images={images}
               name={bracelet.design.name}

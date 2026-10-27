@@ -276,26 +276,27 @@
 
 @layer components {
   /* --- Rhythm ---------------------------------------------------------- */
+  /* 16px gutter on a phone, easing to 32px by 1440px. */
   .shell {
     width: 100%;
     max-width: theme("maxWidth.shell");
     margin-inline: auto;
-    padding-inline: clamp(1.125rem, 0.35rem + 3.2vw, 4.5rem);
+    padding-inline: clamp(1rem, 0.55rem + 1.6vw, 4.5rem);
   }
 
   .shell-narrow {
     width: 100%;
     max-width: 72rem;
     margin-inline: auto;
-    padding-inline: clamp(1.125rem, 0.35rem + 3.2vw, 4.5rem);
+    padding-inline: clamp(1rem, 0.55rem + 1.6vw, 4.5rem);
   }
 
   .section-y {
-    padding-block: clamp(3.5rem, 2rem + 6vw, 8rem);
+    padding-block: clamp(2.75rem, 1.9rem + 5.2vw, 8rem);
   }
 
   .section-y-tight {
-    padding-block: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
+    padding-block: clamp(2rem, 1.4rem + 3.2vw, 5rem);
   }
 
   /* --- The bead ---------------------------------------------------------
@@ -659,6 +660,101 @@
     white-space: nowrap;
     border-width: 0;
   }
+
+  /* --- Responsive foundations -----------------------------------------
+     One hit-area recipe for small-looking controls: the target grows to
+     44px, the type, colour and rule stay exactly as drawn. Use on icon
+     buttons and on text links that sit in a row of their own. */
+  .hit-area {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* A text link that must keep its compact line but still be tappable. */
+  .hit-link {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* A link inside running prose. The padding buys the 44px target and the
+     equal negative margin gives the space back, so the line box — and the
+     reading rhythm — is untouched. */
+  .hit-inline {
+    display: inline-block;
+    padding-block: 0.95rem;
+    margin-block: -0.95rem;
+  }
+
+  /* Safe areas: fixed bars and drawers add the notch/home-bar inset. */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .px-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .bottom-safe {
+    bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* A horizontal shelf of cards: snap, no scrollbar, and the next card
+     peeking in so the row reads as scrollable without an arrow. */
+  .snap-row {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .snap-row::-webkit-scrollbar {
+    display: none;
+  }
+  .snap-item {
+    scroll-snap-align: start;
+  }
+
+  /* A tab row on a phone: scrolls, snaps, and fades at the right edge so
+     a cut-off pill is visibly a cue rather than a bug. */
+  .tab-scroll {
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-snap-type: x proximity;
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2.5rem), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2.5rem), transparent 100%);
+  }
+  .tab-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* The shared scrim for type set over a photograph. Dark enough at the
+     bottom that ivory body copy clears 4.5:1 on any image. */
+  .scrim-photo {
+    background-image: linear-gradient(
+      180deg,
+      rgb(20 16 14 / 0.28) 0%,
+      rgb(20 16 14 / 0.5) 46%,
+      rgb(20 16 14 / 0.78) 100%
+    );
+  }
+  .scrim-photo-top {
+    background-image: linear-gradient(
+      180deg,
+      rgb(20 16 14 / 0.72) 0%,
+      rgb(20 16 14 / 0.42) 55%,
+      rgb(20 16 14 / 0.6) 100%
+    );
+  }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -844,6 +940,24 @@
   );
 }
 
+/* A legal or article body: links in running text keep the line box but take
+   a 44px target. */
+.legal :is(p, li) a,
+.prose :is(p, li) a {
+  display: inline-block;
+  padding-block: 0.95rem;
+  margin-block: -0.95rem;
+}
+
+/* Footer navigation is a list of destinations, so each one is a full
+   44px row rather than a 19px line of type. */
+.site-footer nav a,
+.site-footer nav button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 /* --- The workspace ------------------------------------------------------ */
 .admin-workspace main {
   min-height: calc(100dvh - 3.5rem);
@@ -859,7 +973,7 @@
   padding-top: 0.8rem;
   padding-bottom: 0.8rem;
   font-family: var(--font-mono, monospace);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   color: rgb(var(--muted-rgb));
 }
@@ -1039,6 +1153,11 @@
 
 /* Tables sit in a card; the card scrolls, the page never does. */
 .admin-workspace main .overflow-x-auto {
+  /* A scroll container is also a containing block for the visually hidden
+     labels inside its table headers. Without this, an absolutely positioned
+     `.sr-only` escapes the clip and widens the document by the table's width
+     — which is how a table that scrolls correctly still caused page overflow. */
+  position: relative;
   max-width: 100%;
   border: 1px solid rgb(var(--border-rgb));
   border-radius: 12px;
@@ -1054,6 +1173,16 @@
 .admin-workspace main .overflow-x-auto thead th { padding-top: 0.85rem; padding-bottom: 0.85rem; }
 .admin-workspace main tbody tr:hover td:first-child {
   box-shadow: inset 3px 0 0 rgb(var(--brand-rgb));
+}
+
+/* Inline actions — "Edit", "Delete", "Copy link", "Preview" — keep their
+   type size and rule, but take a 44px touch target. */
+.admin-workspace main :is(a, button, summary)[class*="underline"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 /* Divided lists (stock rows and similar) become one raised card. */
@@ -1140,7 +1269,7 @@
 @media (max-width: 639px) {
   .admin-stat { padding: 0.85rem 0.8rem !important; }
   .admin-stat p:first-child { font-size: 1.6rem; }
-  .admin-stat p:nth-child(2) { font-size: 0.55rem; letter-spacing: 0.08em; }
+  .admin-stat p:nth-child(2) { font-size: 0.75rem; letter-spacing: 0.08em; }
   .admin-stat p:nth-child(3) { display: none; }
 }
 
@@ -1457,5 +1586,5 @@ body { overflow-x: clip; }
   .paper-card { background: rgb(255 255 255 / 0.78); border: 1px solid rgb(var(--border-rgb) / 0.7); border-radius: 14px;
     box-shadow: 0 18px 40px -30px rgb(60 30 20 / 0.45); }
   .pill-badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.2rem 0.65rem;
-    font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
 }

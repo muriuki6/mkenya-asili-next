@@ -65,7 +65,7 @@ export default async function AdminPaymentDetail({ params, searchParams }: { par
         <h2 className="font-mono text-label uppercase tracking-wider text-stone">History</h2>
         <ol className="mt-4 border-l border-ink/20 pl-5 space-y-4">
           {events.map((e) => (
-            <li key={e.id}><p className="text-sm"><span className="font-mono text-xs">{e.fromStatus ?? "—"} → {e.toStatus}</span> <span className="text-stone">· {e.source}</span></p><p className="text-xs text-stone">{formatDateTime(e.createdAt)}</p>{e.detail && <p className="mt-1 break-words font-mono text-[.7rem] text-stone">{e.detail}</p>}</li>
+            <li key={e.id}><p className="text-sm"><span className="font-mono text-xs">{e.fromStatus ?? "—"} → {e.toStatus}</span> <span className="text-stone">· {e.source}</span></p><p className="text-xs text-stone">{formatDateTime(e.createdAt)}</p>{e.detail && <p className="mt-1 break-words font-mono text-xs text-stone">{e.detail}</p>}</li>
           ))}
         </ol>
       </section>

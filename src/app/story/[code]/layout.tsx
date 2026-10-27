@@ -19,10 +19,12 @@ export default async function StoryLayout({
   if (!view) notFound();
   const code = view.bracelet.code;
   return (
-    <div className="sp min-h-screen bg-white">
-      <StoryTopBar code={code} />
-      <main>{children}</main>
-      <StoryBottomNav code={code} />
+    <div className="sp min-h-svh bg-[#f2ede4] lg:py-6">
+      <div className="mx-auto min-h-svh bg-white lg:max-w-[780px] lg:border-x lg:border-black/10 lg:shadow-[0_30px_80px_-50px_rgb(20_18_15/0.5)]">
+        <StoryTopBar code={code} />
+        <main>{children}</main>
+        <StoryBottomNav code={code} />
+      </div>
     </div>
   );
 }

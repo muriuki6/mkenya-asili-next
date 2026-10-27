@@ -46,11 +46,11 @@ export default async function ArtisanPage({ params }: { params: { code: string }
         {/* ── Portrait ── */}
         <div className="relative overflow-hidden bg-sp-dark">
           <Portrait src={photo} alt={`Portrait of ${name}`} colors={bracelet.design.colors} swatchSize={240} className="aspect-[4/3] w-full" />
-          <span className="absolute left-3 top-3 rounded-full bg-amber-500 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white">Meet your maker</span>
+          <span className="absolute left-3 top-3 rounded-full bg-amber-500 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-white">Meet your maker</span>
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-4 pb-7 pt-24">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.25em] text-sp-gold">Mkenya Asili Artisan</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sp-gold">Mkenya Asili Artisan</p>
             <h1 className="mt-1 font-display text-[24px] leading-tight text-white">{name}</h1>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-white/85">
+            <p className="mt-1 flex items-center gap-1 text-xs text-white/85">
               <IconPin className="h-3 w-3 text-sp-gold" />
               {a.origin}
             </p>
@@ -64,7 +64,7 @@ export default async function ArtisanPage({ params }: { params: { code: string }
               <li key={label} className="rounded-xl bg-white px-2 py-3 text-center shadow-lg shadow-black/10">
                 <Icon className={`mx-auto h-4 w-4 ${tint}`} />
                 <p className="mt-2 text-[17px] font-semibold leading-none text-sp-red">{value}</p>
-                <p className="mt-1.5 text-[8.5px] font-medium uppercase tracking-[0.12em] text-gray-400">{label}</p>
+                <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.12em] text-gray-400">{label}</p>
               </li>
             ))}
           </ul>
@@ -79,18 +79,18 @@ export default async function ArtisanPage({ params }: { params: { code: string }
           <div className="flex items-center gap-3 rounded-xl border border-amber-100 bg-amber-50 p-3">
             <SoftTile tone="amber" size={32}><IconScissors className="h-4 w-4" /></SoftTile>
             <div>
-              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-700">Craft specialisation</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-amber-700">Craft specialisation</p>
               <p className="mt-0.5 text-[12px] font-semibold text-gray-900">{specialisation}</p>
             </div>
           </div>
 
           {quote && (
             <section className="sp-card-shadow rounded-2xl border border-gray-100 bg-white p-4">
-              <p className="text-[9px] font-medium uppercase tracking-[0.14em] text-gray-400">In their own words</p>
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-400">In their own words</p>
               <blockquote className="mt-3 border-l-[3px] border-amber-400 pl-3.5">
                 <p className="font-display text-[13px] italic leading-relaxed text-gray-700">&ldquo;{quote}&rdquo;</p>
               </blockquote>
-              <p className="mt-4 text-[11px] font-medium text-sp-red">&mdash; {name}</p>
+              <p className="mt-4 text-xs font-medium text-sp-red">&mdash; {name}</p>
             </section>
           )}
 
@@ -100,7 +100,7 @@ export default async function ArtisanPage({ params }: { params: { code: string }
               <SoftTile tone="rose" size={26}><IconChat className="h-3.5 w-3.5" /></SoftTile>
               <div>
                 <Heading id="mym" className="!text-[14px]">Meet Your Maker</Heading>
-                <p className="text-[9.5px] text-gray-400">{video ? "Artisan story" : "Artisan video coming soon"}</p>
+                <p className="text-xs text-gray-400">{video ? "Artisan story" : "Artisan video coming soon"}</p>
               </div>
             </div>
             <div className="sp-card-shadow mt-2.5 overflow-hidden rounded-2xl bg-sp-dark">
@@ -117,19 +117,19 @@ export default async function ArtisanPage({ params }: { params: { code: string }
                   <Portrait src={photo} alt="" colors={bracelet.design.colors} swatchSize={150} className="h-full w-full opacity-50" />
                   <div className="absolute inset-0 flex flex-col items-center justify-between py-4 text-center text-white">
                     <div>
-                      <p className="text-[8.5px] font-semibold uppercase tracking-[0.25em] text-sp-gold">Meet your maker</p>
-                      <p className="mt-1 text-[11px] font-semibold">{name}</p>
-                      <p className="text-[9.5px] text-white/70">{community.name} Community</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sp-gold">Meet your maker</p>
+                      <p className="mt-1 text-xs font-semibold">{name}</p>
+                      <p className="text-xs text-white/70">{community.name} Community</p>
                     </div>
                     <div>
                       <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white/90 text-sp-red opacity-80"><IconPlay className="h-5 w-5" /></span>
-                      <p className="mt-2 text-[10px] font-medium text-white/90">Video coming soon</p>
+                      <p className="mt-2 text-xs font-medium text-white/90">Video coming soon</p>
                     </div>
                   </div>
                 </div>
               )}
             </div>
-            {video && <p className="mt-2 px-1 text-[10.5px] text-gray-400">{name}, in their own words.</p>}
+            {video && <p className="mt-2 px-1 text-xs text-gray-400">{name}, in their own words.</p>}
           </section>
 
           {story && (
@@ -145,7 +145,7 @@ export default async function ArtisanPage({ params }: { params: { code: string }
               <ol className="mt-4 space-y-3">
                 {techniques.map((t, i) => (
                   <li key={i} className="flex items-center gap-3 text-[12px] text-gray-700">
-                    <span className="grid h-[22px] w-[22px] flex-none place-items-center rounded-full bg-sp-red text-[10px] font-semibold text-white">{i + 1}</span>
+                    <span className="grid h-[22px] w-[22px] flex-none place-items-center rounded-full bg-sp-red text-xs font-semibold text-white">{i + 1}</span>
                     {t}
                   </li>
                 ))}
@@ -159,7 +159,7 @@ export default async function ArtisanPage({ params }: { params: { code: string }
             <p className="mt-3 text-[12px] text-white/90">
               By choosing this bracelet, you directly support {name} and the {community.name} Community.
             </p>
-            <ul className="mt-4 space-y-2 text-[11.5px] text-white/90">
+            <ul className="mt-4 space-y-2 text-xs text-white/90">
               {[
                 `${split.artisan}% of each sale is allocated to the artisan who made it`,
                 `${split.community}% goes toward agreed community initiatives`,
@@ -188,11 +188,11 @@ export default async function ArtisanPage({ params }: { params: { code: string }
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={`/api/product-image/${m.imageId}?size=thumb`} alt={m.name} className="aspect-square w-full object-cover" loading="lazy" />
                       ) : (
-                        <div className="grid aspect-square place-items-center bg-sp-dark text-[11px] text-white/70">{m.code}</div>
+                        <div className="grid aspect-square place-items-center bg-sp-dark text-xs text-white/70">{m.code}</div>
                       )}
                       <div className="p-2.5">
                         <p className="truncate text-[12px] font-semibold text-gray-900">{m.name}</p>
-                        <p className="text-[11px] text-gray-500">{formatUSD(m.priceUSD)}</p>
+                        <p className="text-xs text-gray-500">{formatUSD(m.priceUSD)}</p>
                       </div>
                     </Link>
                   </li>

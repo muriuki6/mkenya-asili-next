@@ -130,7 +130,7 @@ export default async function AdminFeaturedPage({
                       <div className="flex flex-wrap items-start gap-4">
                         <span
                           aria-hidden="true"
-                          className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-full border border-ink/20 font-mono text-[0.6875rem] tabular-nums text-stone"
+                          className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-full border border-ink/20 font-mono text-xs tabular-nums text-stone"
                         >
                           {index + 1}
                         </span>
@@ -157,7 +157,7 @@ export default async function AdminFeaturedPage({
                             </p>
                           )}
 
-                          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-stone">
+                          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.12em] text-stone">
                             {slot.active ? (
                               <span className="text-brand">Showing on the site</span>
                             ) : (
@@ -183,7 +183,7 @@ export default async function AdminFeaturedPage({
                               href={slot.href}
                               target="_blank"
                               rel="noreferrer"
-                              className="border border-ink/20 px-2.5 py-1 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-stone transition-colors hover:border-ink hover:text-ink"
+                              className="border border-ink/20 px-2.5 py-1 font-mono text-xs uppercase tracking-[0.12em] text-stone transition-colors hover:border-ink hover:text-ink"
                             >
                               View
                             </a>
@@ -220,7 +220,7 @@ export default async function AdminFeaturedPage({
                                 <input type="hidden" name="active" value={slot.active ? "0" : "1"} />
                                 <button
                                   type="submit"
-                                  className="min-h-8 border border-ink/20 px-2.5 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-stone transition-colors hover:border-ink hover:text-ink"
+                                  className="min-h-8 border border-ink/20 px-2.5 font-mono text-xs uppercase tracking-[0.12em] text-stone transition-colors hover:border-ink hover:text-ink"
                                 >
                                   {slot.active ? "Hide" : "Show"}
                                 </button>
@@ -240,7 +240,7 @@ export default async function AdminFeaturedPage({
 
                       {canManage && (
                         <details className="mt-3 border-t border-line pt-3">
-                          <summary className="cursor-pointer font-mono text-[0.625rem] uppercase tracking-[0.12em] text-stone transition-colors hover:text-ink">
+                          <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.12em] text-stone transition-colors hover:text-ink">
                             Editorial note
                           </summary>
                           <form action={setFeaturedNoteAction} className="mt-3 max-w-lg">
@@ -259,7 +259,7 @@ export default async function AdminFeaturedPage({
                             </Field>
                             <button
                               type="submit"
-                              className="mt-3 min-h-[36px] border border-ink/25 px-4 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink"
+                              className="mt-3 min-h-[36px] border border-ink/25 px-4 font-mono text-xs uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink"
                             >
                               Save note
                             </button>

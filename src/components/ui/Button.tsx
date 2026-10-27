@@ -92,7 +92,7 @@ export function CtaLink({
     <Link
       href={href}
       className={clsx(
-        "group/cta inline-flex flex-col gap-2 font-display text-[1.35rem] leading-none transition-colors",
+        "group/cta inline-flex min-h-11 flex-col justify-center gap-2 font-display text-[1.35rem] leading-none transition-colors",
         tone === "dark" ? "text-bone hover:text-brand-tint" : "text-ink hover:text-brand",
         className
       )}

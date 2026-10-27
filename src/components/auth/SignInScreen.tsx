@@ -30,7 +30,7 @@ export function SignInScreen({ registerHref, children }: { registerHref: string;
   return (
     <div className="signin-screen fixed inset-0 z-[80] overflow-y-auto">
       <div className="relative mx-auto flex min-h-full max-w-[1500px] flex-col px-5 sm:px-8 lg:px-12">
-        <header className="flex items-center justify-between gap-4 py-6">
+        <header className="flex items-center justify-between gap-4 py-2 sm:py-6">
           <HeaderLogo />
           <p className="text-[0.8125rem] text-stone">
             <span className="hidden sm:inline">New to Mkenya Asili? </span>
@@ -41,8 +41,8 @@ export function SignInScreen({ registerHref, children }: { registerHref: string;
         </header>
 
         <div className="relative grid flex-1 items-start gap-10 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:gap-8 lg:pb-0 lg:pt-2">
-          <section className="relative z-10 lg:min-h-[calc(100dvh-6rem)] lg:pl-[7%]">
-            <p className="flex items-center gap-3 font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-stone">
+          <section className="relative z-10 order-2 lg:order-none lg:min-h-[calc(100dvh-6rem)] lg:pl-[7%]">
+            <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.18em] text-stone">
               <span aria-hidden="true" className="h-px w-8 bg-brand/50" />
               Welcome back
             </p>
@@ -57,7 +57,7 @@ export function SignInScreen({ registerHref, children }: { registerHref: string;
               {FEATURES.map((f, i) => (
                 <li key={f.label} className={`flex flex-col items-center gap-2 text-center text-brand-deep ${i > 0 ? "sm:border-l sm:border-ink/12" : ""}`}>
                   {f.icon}
-                  <span className="font-mono text-[0.625rem] uppercase leading-snug tracking-[0.1em] text-stone">{f.label}</span>
+                  <span className="font-mono text-xs uppercase leading-snug tracking-[0.1em] text-stone">{f.label}</span>
                 </li>
               ))}
             </ul>
@@ -73,7 +73,7 @@ export function SignInScreen({ registerHref, children }: { registerHref: string;
             </p>
           </section>
 
-          <section className="relative z-10 w-full max-w-[560px] justify-self-center lg:justify-self-end">
+          <section className="relative z-10 order-1 w-full max-w-[560px] justify-self-center lg:order-none lg:justify-self-end">
             <div className="relative overflow-hidden rounded-[18px] border border-ink/10 bg-bone/95 px-6 py-9 shadow-[0_34px_70px_-40px_rgb(60_20_20/0.45)] sm:px-11 sm:py-11">
               <Weave className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 text-[#E9D9C3]" />
               {children}

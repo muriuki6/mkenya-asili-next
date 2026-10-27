@@ -15,6 +15,8 @@ import { PaymentMethodFields } from "@/components/shop/PaymentMethodFields";
 import { CheckoutOptions, QuoteTotals } from "@/components/shop/CheckoutOptions";
 import { activeShipping } from "@/lib/settings";
 import { USD_TO_KES_RATE } from "@/lib/money";
+import { SummaryDisclosure } from "@/components/shop/SummaryDisclosure";
+import { MobileSubmitBar } from "@/components/shop/MobileCheckoutBar";
 
 export const metadata: Metadata = { title: "Checkout" };
 
@@ -34,7 +36,7 @@ export default async function CheckoutPage({
   const live = methods.mpesa || methods.card;
 
   return (
-    <Container className="pb-24 pt-12 lg:pt-16">
+    <Container className="pb-32 pt-10 md:pt-12 lg:pb-24 lg:pt-16">
       <div className="max-w-3xl">
         <p className="eyebrow">Checkout</p>
         <h1 className="mt-6 text-display-2 text-ink">Where should it go?</h1>
@@ -46,8 +48,8 @@ export default async function CheckoutPage({
         </div>
       )}
 
-      <div className="mt-14 grid gap-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
-        <form action={placeOrderAction} className="max-w-xl">
+      <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_22rem] md:gap-12 lg:gap-20">
+        <form id="checkout-form" action={placeOrderAction} className="max-w-xl">
           <h2 className="text-title-sm text-ink">Delivery</h2>
 
           <div className="mt-8 space-y-6">
@@ -127,7 +129,8 @@ export default async function CheckoutPage({
         </form>
 
         {/* ── Summary ── */}
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+        <aside className="order-first md:order-last md:sticky md:top-28 md:self-start">
+          <SummaryDisclosure title="Order summary" amount={formatUSD(total)}>
           <div className="border-t border-ink/15 pt-6">
             <h2 className="font-mono text-label uppercase tracking-wider text-stone">
               Order summary
@@ -152,8 +155,11 @@ export default async function CheckoutPage({
 
             <QuoteTotals subtotalUSD={total} kesRate={USD_TO_KES_RATE} />
           </div>
+          </SummaryDisclosure>
         </aside>
       </div>
+
+      <MobileSubmitBar formId="checkout-form" label={live ? "Pay now" : "Place order"} amount={formatUSD(total)} />
     </Container>
   );
 }

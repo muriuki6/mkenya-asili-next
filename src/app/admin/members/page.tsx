@@ -171,11 +171,11 @@ export default async function AdminMembersPage({
           <table className="w-full min-w-[54rem] border-collapse text-left">
             <thead>
               <tr>
-                <th scope="col" className="px-4 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Member</th>
-                <th scope="col" className="px-4 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Community</th>
-                <th scope="col" className="px-4 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Role</th>
-                <th scope="col" className="px-4 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Consent</th>
-                <th scope="col" className="px-4 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink/55">Joined</th>
+                <th scope="col" className="px-4 py-4 text-xs font-semibold uppercase tracking-[0.1em] text-ink/55">Member</th>
+                <th scope="col" className="px-4 py-4 text-xs font-semibold uppercase tracking-[0.1em] text-ink/55">Community</th>
+                <th scope="col" className="px-4 py-4 text-xs font-semibold uppercase tracking-[0.1em] text-ink/55">Role</th>
+                <th scope="col" className="px-4 py-4 text-xs font-semibold uppercase tracking-[0.1em] text-ink/55">Consent</th>
+                <th scope="col" className="px-4 py-4 text-xs font-semibold uppercase tracking-[0.1em] text-ink/55">Joined</th>
                 <th scope="col" className="px-4 py-4">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -186,7 +186,7 @@ export default async function AdminMembersPage({
                 <tr key={m.id} className="border-t border-[rgb(240_230_226)] align-middle">
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3.5">
-                      <UserAvatar name={m.name} initialsOf={2} className="h-11 w-11 ring-2 ring-white shadow-sm" initialsClassName="text-[0.7rem]" />
+                      <UserAvatar name={m.name} initialsOf={2} className="h-11 w-11 ring-2 ring-white shadow-sm" initialsClassName="text-xs" />
                       <div className="min-w-0">
                         <Link
                           href={`/admin/members/${m.id}`}
@@ -196,7 +196,7 @@ export default async function AdminMembersPage({
                         </Link>
                         <p className="mt-0.5 text-[0.8125rem] text-ink/55">{m.email}</p>
                         {m.userId && (
-                          <p className="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-brand">
+                          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.1em] text-brand">
                             Has an account
                           </p>
                         )}

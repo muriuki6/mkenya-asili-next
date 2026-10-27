@@ -243,7 +243,7 @@ export function SqlWorkspace({ tables, history: initialHistory, saved: initialSa
                 <div className="mt-3 max-h-[26rem] overflow-auto rounded-xl border border-ink/10">
                   <table className="w-full min-w-max text-left text-[0.78rem]">
                     <thead className="sticky top-0 bg-ivory">
-                      <tr>{result.columns.map((c, i) => <th key={i} scope="col" className="whitespace-nowrap px-3 py-2 font-mono text-[0.625rem] uppercase tracking-wider text-stone">{c}</th>)}</tr>
+                      <tr>{result.columns.map((c, i) => <th key={i} scope="col" className="whitespace-nowrap px-3 py-2 font-mono text-xs uppercase tracking-wider text-stone">{c}</th>)}</tr>
                     </thead>
                     <tbody className="divide-y divide-ink/10">
                       {result.rows.map((r, i) => (
@@ -269,7 +269,7 @@ export function SqlWorkspace({ tables, history: initialHistory, saved: initialSa
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[0.7rem] text-stone">Click to insert a name at the cursor.</p>
+          <p className="mt-2 text-xs text-stone">Click to insert a name at the cursor.</p>
         </section>
 
         <section className="rounded-[20px] bg-white p-4 shadow-[0_18px_40px_-34px_rgb(60_20_20/0.5)]">
@@ -293,8 +293,8 @@ export function SqlWorkspace({ tables, history: initialHistory, saved: initialSa
               {history.map((h, i) => (
                 <li key={i}>
                   <button type="button" onClick={() => setSql(h.sql)} className="w-full rounded px-2 py-1 text-left hover:bg-brand/10" title={h.error}>
-                    <span className="block truncate font-mono text-[0.72rem] text-ink">{h.sql.replace(/\s+/g, " ")}</span>
-                    <span className={clsx("text-[0.65rem]", h.ok ? "text-stone" : "text-danger")}>{h.ok ? `${h.rows ?? 0} rows · ${h.ms ?? "?"} ms` : "failed or refused"} · {new Date(h.at).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                    <span className="block truncate font-mono text-xs text-ink">{h.sql.replace(/\s+/g, " ")}</span>
+                    <span className={clsx("text-xs", h.ok ? "text-stone" : "text-danger")}>{h.ok ? `${h.rows ?? 0} rows · ${h.ms ?? "?"} ms` : "failed or refused"} · {new Date(h.at).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
                   </button>
                 </li>
               ))}

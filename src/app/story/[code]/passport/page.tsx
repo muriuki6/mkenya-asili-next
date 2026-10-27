@@ -25,7 +25,7 @@ export default async function PassportPage({ params }: { params: { code: string 
     <Screen bg="bg-[#262221]">
       <div className="mx-auto max-w-[576px] px-4 pb-6 pt-7">
         <header className="text-center">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-sp-gold">Mkenya Asili</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-sp-gold">Mkenya Asili</p>
           <h1 className="mt-2 font-display text-[30px] leading-tight text-white">Bracelet Passport</h1>
           <p className="mt-1.5 text-[12.5px] text-gray-400">Your bracelet&rsquo;s digital identity</p>
         </header>

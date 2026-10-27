@@ -27,7 +27,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
     <Screen bg="bg-[#faf9f7]">
       <div className="sp-print-area mx-auto max-w-[576px] px-4 pb-6 pt-7">
         <header className="text-center">
-          <p className="text-[10.5px] font-medium uppercase tracking-[0.3em] text-gray-400">Mkenya Asili</p>
+          <p className="text-xs font-medium uppercase tracking-[0.3em] text-gray-400">Mkenya Asili</p>
           <h1 className="mt-2 font-display text-[30px] leading-tight text-sp-red">Certificate of Authenticity</h1>
           <p className="mt-1.5 text-[12.5px] text-gray-500">
             {issued ? "Registered to this one piece, and unique to it" : "Issued once this piece has an owner"}
@@ -53,11 +53,11 @@ export default async function CertificatePage({ params }: { params: { code: stri
         {doc && (
           <>
             <div className="mx-auto max-w-[544px]"><CertificateActions /></div>
-            <p className="px-2 text-center text-[11.5px] text-gray-500">
+            <p className="px-2 text-center text-xs text-gray-500">
               This certificate is registered to bracelet {bracelet.code} and is unique to this piece.
             </p>
 
-            <details className="no-print mx-auto mt-5 max-w-[544px] rounded-xl border border-gray-100 bg-white p-3.5 text-[11.5px] text-gray-600">
+            <details className="no-print mx-auto mt-5 max-w-[544px] rounded-xl border border-gray-100 bg-white p-3.5 text-xs text-gray-600">
               <summary className="flex min-h-[32px] cursor-pointer items-center gap-1.5 font-medium text-sp-red">
                 <IconInfo className="h-3.5 w-3.5" /> What this does and doesn&rsquo;t prove
               </summary>

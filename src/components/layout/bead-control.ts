@@ -12,7 +12,7 @@ import clsx from "clsx";
  */
 export function beadControl(dark: boolean, extra?: string) {
   return clsx(
-    "relative grid h-9 w-9 flex-none place-items-center rounded-full",
+    "relative grid h-11 w-11 flex-none place-items-center rounded-full",
     "transition-colors duration-300 ease-editorial",
     dark
       ? "text-bone/75 hover:bg-bone/12 hover:text-bone"

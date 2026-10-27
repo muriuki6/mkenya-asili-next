@@ -57,7 +57,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
       {rows.length === 0 ? <div className="mt-6"><EmptyState title="No payments" body={n === 0 ? "Payments appear here once customers pay at checkout and a provider is connected." : "Nothing matches that filter."} /></div> : (
         <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[720px] border-collapse text-left text-sm">
           <caption className="sr-only">Payments</caption>
-          <thead><tr className="border-b border-ink/25 font-mono text-[.65rem] uppercase tracking-wider text-stone">{["Payment", "Order", "Method", "Amount", "Status", "Created"].map((h) => <th key={h} scope="col" className="py-3 pr-4 font-normal">{h}</th>)}</tr></thead>
+          <thead><tr className="border-b border-ink/25 font-mono text-xs uppercase tracking-wider text-stone">{["Payment", "Order", "Method", "Amount", "Status", "Created"].map((h) => <th key={h} scope="col" className="py-3 pr-4 font-normal">{h}</th>)}</tr></thead>
           <tbody>{rows.map(({ p, email }) => (
             <tr key={p.id} className="border-b border-ink/10">
               <td className="py-3 pr-4"><Link href={`/admin/payments/${p.id}`} className="font-mono text-xs text-brand hover:underline">{p.id.slice(0, 8)}</Link>{late.has(p.id) && <span className="ml-2"><Chip tone="danger">late success</Chip></span>}</td>

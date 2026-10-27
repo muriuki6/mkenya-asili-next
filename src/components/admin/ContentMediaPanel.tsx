@@ -91,7 +91,7 @@ export function ContentMediaPanel({
                   {cover.caption}
                 </p>
               ) : null}
-              <p className="mt-2 break-all font-mono text-[0.6875rem] text-stone-faint">
+              <p className="mt-2 break-all font-mono text-xs text-stone-faint">
                 {cover.url}
               </p>
 

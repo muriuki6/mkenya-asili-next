@@ -16,8 +16,8 @@ const tabs = [
 export function AccountTabs() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Account" className="-mx-4 mb-8 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex gap-2">
+    <nav aria-label="Account" className="tab-scroll -mx-4 mb-8 px-4 sm:mx-0 sm:px-0">
+      <ul className="flex w-max gap-2">
         {tabs.map((t) => {
           const active = t.href === "/account" ? pathname === "/account" : pathname.startsWith(t.href);
           return (
@@ -26,7 +26,7 @@ export function AccountTabs() {
                 href={t.href}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
-                  "block whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-colors",
+                  "flex min-h-11 snap-start items-center whitespace-nowrap rounded-full px-5 text-sm font-medium transition-colors",
                   active ? "bg-brand text-white shadow-[0_10px_20px_-12px_rgb(168_28_40/0.9)]" : "border border-[rgb(236_221_215)] bg-white text-ink/75 hover:border-brand/50 hover:text-brand-deep"
                 )}
               >

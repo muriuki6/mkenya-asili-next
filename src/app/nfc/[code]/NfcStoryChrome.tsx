@@ -30,7 +30,7 @@ export function NfcStoryTopBar({ code }: { code: string }) {
         </Link>
         <Link href="/" className="absolute left-1/2 -translate-x-1/2 text-center leading-none" aria-label="Mkenya Asili website">
           <span className="block font-display text-[13px] font-semibold text-sp-red">Mkenya Asili</span>
-          <span className="mt-[3px] block text-[7.5px] font-semibold uppercase tracking-[0.18em] text-amber-600">Carry the culture</span>
+          <span className="mt-[3px] block text-xs font-semibold uppercase tracking-[0.18em] text-amber-600">Carry the culture</span>
         </Link>
       </div>
     </header>
@@ -50,7 +50,7 @@ export function NfcStoryBottomNav({ code }: { code: string }) {
           return (
             <li key={label} className="flex min-w-0 flex-1 justify-center">
               <Link href={href} aria-current={active ? "page" : undefined} className={clsx(
-                "flex min-h-[48px] w-full max-w-[84px] flex-col items-center justify-center gap-[3px] rounded-xl px-1 text-[10px] font-medium transition-colors",
+                "flex min-h-[48px] w-full max-w-[84px] flex-col items-center justify-center gap-[3px] rounded-xl px-1 text-xs font-medium transition-colors",
                 active ? "bg-red-50 text-sp-red" : "text-gray-500 hover:text-gray-800"
               )}>
                 <Icon className="h-[18px] w-[18px]" />{label}

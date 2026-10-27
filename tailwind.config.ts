@@ -134,9 +134,11 @@ const config: Config = {
         "title-xs": ["1.0625rem", { lineHeight: "1.4", letterSpacing: "-0.01em" }],
         /* Body, lifted for a reading measure. */
         lead: ["clamp(1.0625rem, 1rem + 0.28vw, 1.25rem)", { lineHeight: "1.62" }],
-        meta: ["0.8125rem", { lineHeight: "1.55" }],
-        /* Small labels: uppercase, tracked, never a heading. */
-        label: ["0.6875rem", { lineHeight: "1.45", letterSpacing: "0.15em" }]
+        meta: ["0.875rem", { lineHeight: "1.55" }],
+        /* Small labels: uppercase, tracked, never a heading.
+           12px floor: below this, mono labels stop being readable on a
+           phone, which is where most of this site is read. */
+        label: ["0.75rem", { lineHeight: "1.45", letterSpacing: "0.15em" }]
       },
 
       letterSpacing: {

@@ -54,8 +54,8 @@ export default async function ShopPage({
           fetchPriority="high"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1a0a0c]/95 via-[#2a0e12]/70 to-[#2a0e12]/10" />
-        <Container className="grid min-h-[430px] items-end gap-10 pb-12 pt-32 sm:min-h-[500px] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pb-16">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#1a0a0c]/95 via-[#2a0e12]/80 to-[#2a0e12]/45 md:bg-gradient-to-r md:from-[#1a0a0c]/95 md:via-[#2a0e12]/70 md:to-[#2a0e12]/10" />
+        <Container className="grid min-h-[380px] items-end gap-10 pb-12 pt-28 sm:min-h-[500px] sm:pt-32 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pb-16">
           <div className="max-w-2xl">
             <p className="eyebrow-inv flex items-center gap-3">
               <span aria-hidden="true" className="h-px w-8 bg-brand/70" />
@@ -114,7 +114,7 @@ export default async function ShopPage({
               action={<CtaLink href="/shop">Clear all filters</CtaLink>}
             />
           ) : (
-            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((item) => (
                 <ProductCard key={item.code} item={item} image={primaryImages.get(item.designSlug) ?? null} />
               ))}

@@ -47,7 +47,7 @@ export default function TaxonomyAdminList({ kind, rows, saved, error }: { kind: 
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={`/api/product-image/${r.coverImageId}?size=thumb`} alt="" loading="lazy" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="grid h-full w-full place-items-center font-mono text-[0.6rem] uppercase tracking-wider text-stone">Auto</span>
+                  <span className="grid h-full w-full place-items-center font-mono text-xs uppercase tracking-wider text-stone">Auto</span>
                 )}
               </div>
               <div className="min-w-[12rem] flex-1">

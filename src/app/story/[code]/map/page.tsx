@@ -49,7 +49,7 @@ export default async function MapPage({ params }: { params: { code: string } }) 
             <li key={l} className="rounded-xl border border-gray-100 bg-white px-2 py-3.5 text-center shadow-sm">
               <Icon className={`mx-auto h-4 w-4 ${c}`} />
               <p className="mt-2 text-[20px] leading-none text-gray-900">{v}</p>
-              <p className="mt-1.5 text-[10px] text-gray-500">{l}</p>
+              <p className="mt-1.5 text-xs text-gray-500">{l}</p>
             </li>
           ))}
         </ul>
@@ -70,12 +70,12 @@ export default async function MapPage({ params }: { params: { code: string } }) 
             <ol className="mt-3 space-y-2.5">
               {top.map((p, i) => (
                 <li key={`${p.city}-${p.country}`} className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm">
-                  <span className="grid h-7 w-7 flex-none place-items-center rounded-full bg-gradient-to-br from-orange-500 to-red-600 text-[11px] font-semibold text-white">{i + 1}</span>
+                  <span className="grid h-7 w-7 flex-none place-items-center rounded-full bg-gradient-to-br from-orange-500 to-red-600 text-xs font-semibold text-white">{i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-gray-900">{p.city} <span className="ml-0.5 text-[11px] font-normal text-gray-500">&bull; {p.country}</span></p>
-                    <p className="mt-0.5 flex items-center gap-1 text-[10.5px] text-gray-500"><IconPin className="h-3 w-3 text-orange-500" />{p.pieces} {p.pieces === 1 ? "bracelet" : "bracelets"}</p>
+                    <p className="text-[13px] font-semibold text-gray-900">{p.city} <span className="ml-0.5 text-xs font-normal text-gray-500">&bull; {p.country}</span></p>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-500"><IconPin className="h-3 w-3 text-orange-500" />{p.pieces} {p.pieces === 1 ? "bracelet" : "bracelets"}</p>
                   </div>
-                  {total > 0 && <span className="flex-none rounded-lg bg-red-50 px-2 py-1 text-[11px] font-semibold text-sp-red">{Math.round((p.pieces / total) * 100)}%</span>}
+                  {total > 0 && <span className="flex-none rounded-lg bg-red-50 px-2 py-1 text-xs font-semibold text-sp-red">{Math.round((p.pieces / total) * 100)}%</span>}
                 </li>
               ))}
             </ol>
@@ -89,8 +89,8 @@ export default async function MapPage({ params }: { params: { code: string } }) 
               {places.map((p) => (
                 <li key={`${p.city}-${p.country}`} className="flex items-start gap-2">
                   <IconPin className="mt-0.5 h-3.5 w-3.5 flex-none text-orange-500" />
-                  <span className="min-w-0 flex-1 text-[11.5px] font-medium text-gray-900">{p.city}<span className="block text-[9.5px] font-normal text-gray-400">{p.country}</span></span>
-                  <span className="text-[11px] font-semibold text-orange-600">{p.pieces}</span>
+                  <span className="min-w-0 flex-1 text-xs font-medium text-gray-900">{p.city}<span className="block text-xs font-normal text-gray-400">{p.country}</span></span>
+                  <span className="text-xs font-semibold text-orange-600">{p.pieces}</span>
                 </li>
               ))}
             </ul>
@@ -106,7 +106,7 @@ export default async function MapPage({ params }: { params: { code: string } }) 
               <li className="flex items-center gap-3">
                 <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-orange-500 text-white"><IconHammer className="h-4 w-4" /></span>
                 <span>
-                  <span className="block text-[8.5px] font-medium uppercase tracking-[0.14em] text-gray-400">Made in</span>
+                  <span className="block text-xs font-medium uppercase tracking-[0.14em] text-gray-400">Made in</span>
                   <span className="block text-[12.5px] font-semibold text-gray-900">{bracelet.community.county}, Kenya</span>
                 </span>
               </li>
@@ -114,14 +114,14 @@ export default async function MapPage({ params }: { params: { code: string } }) 
                 <li key={s.id} className="flex items-center gap-3 pt-3">
                   <span className={`grid h-8 w-8 flex-none place-items-center rounded-full text-white ${i % 2 === 0 ? "bg-red-600" : "bg-blue-600"}`}><IconPin className="h-4 w-4" /></span>
                   <span>
-                    <span className="block text-[8.5px] font-medium uppercase tracking-[0.14em] text-gray-400">{s.step}</span>
+                    <span className="block text-xs font-medium uppercase tracking-[0.14em] text-gray-400">{s.step}</span>
                     <span className="block text-[12.5px] font-semibold text-gray-900">{s.value}</span>
                   </span>
                 </li>
               ))}
             </ol>
-            {steps.length === 0 && <p className="mt-3 text-[11px] text-gray-500">More steps appear here as this piece travels.</p>}
-            <p className="mt-4 border-t border-amber-100 pt-3 text-[9.5px] leading-relaxed text-gray-400">
+            {steps.length === 0 && <p className="mt-3 text-xs text-gray-500">More steps appear here as this piece travels.</p>}
+            <p className="mt-4 border-t border-amber-100 pt-3 text-xs leading-relaxed text-gray-400">
               {isOwner
                 ? "You are signed in as the owner, so you can see the places on your bracelet's own journey. Other visitors see the steps without the places."
                 : "Only city-level totals are shown on this page. Nobody's name or address appears here."}
@@ -133,7 +133,7 @@ export default async function MapPage({ params }: { params: { code: string } }) 
         <section className="mt-6" aria-labelledby="cm">
           <Caption>Where it begins</Caption>
           <Heading id="cm" className="mt-1 !text-[17px]">Kenyan Artisan Communities</Heading>
-          <p className="mt-0.5 text-[10px] text-gray-500">Communities + Artisans + Craft + Stories</p>
+          <p className="mt-0.5 text-xs text-gray-500">Communities + Artisans + Craft + Stories</p>
           <ul className="mt-3 space-y-2.5">
             {[...communities].sort((a, b) => Number(b.status === "ACTIVE") - Number(a.status === "ACTIVE") || a.name.localeCompare(b.name)).map((c) => {
               const active = c.status === "ACTIVE";
@@ -143,24 +143,24 @@ export default async function MapPage({ params }: { params: { code: string } }) 
                   <div className="min-w-0">
                     <p className={`flex items-center gap-2 text-[12px] font-semibold ${active ? "text-gray-900" : "text-gray-500"}`}>
                       {c.name}
-                      <span className={`rounded-full px-2 py-px text-[8.5px] font-semibold ${active ? "bg-green-700 text-white" : "border border-gray-200 text-gray-400"}`}>{active ? "Active" : "Future"}</span>
+                      <span className={`rounded-full px-2 py-px text-xs font-semibold ${active ? "bg-green-700 text-white" : "border border-gray-200 text-gray-400"}`}>{active ? "Active" : "Future"}</span>
                     </p>
-                    <p className={`text-[10px] ${active ? "text-gray-500" : "text-gray-400"}`}>{c.county}</p>
-                    <p className={`mt-0.5 text-[10px] ${active ? "text-gray-600" : "text-gray-400"}`}>{c.summary}</p>
+                    <p className={`text-xs ${active ? "text-gray-500" : "text-gray-400"}`}>{c.county}</p>
+                    <p className={`mt-0.5 text-xs ${active ? "text-gray-600" : "text-gray-400"}`}>{c.summary}</p>
                   </div>
                 </li>
               );
             })}
           </ul>
-          <p className="mt-3 px-1 text-[9.5px] text-gray-400">Mkenya Asili works with communities who choose to participate. No community is presented or exploited without consent.</p>
+          <p className="mt-3 px-1 text-xs text-gray-400">Mkenya Asili works with communities who choose to participate. No community is presented or exploited without consent.</p>
         </section>
 
         <section className="mt-6 rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-purple-50 p-4">
           <h2 className="font-display text-[15px] text-sp-red">A Global Movement</h2>
-          <p className="mt-3 text-[11.5px] leading-relaxed text-gray-700">
+          <p className="mt-3 text-xs leading-relaxed text-gray-700">
             Every location on this map represents someone who chose to connect with Kenyan artisans and their stories. Together, we are building a global community that values cultural heritage, traditional craftsmanship, and genuine exchange.
           </p>
-          <p className="mt-5 flex items-center gap-1.5 text-[11px] text-blue-700"><IconGlobe className="h-3.5 w-3.5" /> Rooted in Kenya. Carried by the World.</p>
+          <p className="mt-5 flex items-center gap-1.5 text-xs text-blue-700"><IconGlobe className="h-3.5 w-3.5" /> Rooted in Kenya. Carried by the World.</p>
         </section>
       </div>
     </Screen>

@@ -116,8 +116,8 @@ export default async function AdminInventoryPage({
               aria-current={active ? "page" : undefined}
               className={
                 active
-                  ? "min-h-[40px] rounded-full border border-brand bg-brand px-4 py-2 text-[0.8125rem] font-medium text-white"
-                  : "min-h-[40px] rounded-full border border-line bg-white px-4 py-2 text-[0.8125rem] font-medium text-ink/80 transition-colors hover:border-brand/50 hover:text-brand-deep"
+                  ? "min-h-11 rounded-full border border-brand bg-brand px-4 py-2 text-[0.8125rem] font-medium text-white"
+                  : "min-h-11 rounded-full border border-line bg-white px-4 py-2 text-[0.8125rem] font-medium text-ink/80 transition-colors hover:border-brand/50 hover:text-brand-deep"
               }
             >
               {f.label}
@@ -178,7 +178,7 @@ export default async function AdminInventoryPage({
                   <td className="py-4 text-right">
                     <Link
                       href={`/admin/inventory?design=${row.designId}`}
-                      className="font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
+                      className="inline-flex min-h-11 items-center font-mono text-label uppercase tracking-wider text-brand transition-colors hover:text-ink"
                     >
                       Adjust
                     </Link>

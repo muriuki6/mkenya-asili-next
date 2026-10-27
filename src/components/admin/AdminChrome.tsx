@@ -22,6 +22,7 @@ import { AdminSearch } from "./AdminCommandPalette";
 export function AdminTopbar({
   roles,
   onOpenNav,
+  navButtonRef,
   notificationCount,
   adminName,
   adminAvatar,
@@ -29,6 +30,7 @@ export function AdminTopbar({
 }: {
   roles: readonly AdminRoleKey[];
   onOpenNav: () => void;
+  navButtonRef?: React.Ref<HTMLButtonElement>;
   notificationCount: number;
   adminName: string;
   adminAvatar?: string | null;
@@ -49,6 +51,7 @@ export function AdminTopbar({
     <header className="admin-topbar">
       <div className="flex items-center gap-3 sm:gap-4">
         <button
+          ref={navButtonRef}
           type="button"
           onClick={onOpenNav}
           aria-controls="admin-nav"
@@ -76,7 +79,7 @@ export function AdminTopbar({
             >
               <AdminIcon name="bell" className="h-[1.45rem] w-[1.45rem]" />
               {notificationCount > 0 && (
-                <span className="absolute right-0 top-0 grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full bg-brand px-1 text-[0.65rem] font-bold leading-none text-white ring-2 ring-[#fbf1ee]">
+                <span className="absolute right-0 top-0 grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full bg-brand px-1 text-xs font-bold leading-none text-white ring-2 ring-[#fbf1ee]">
                   {notificationCount > 9 ? "9+" : notificationCount}
                 </span>
               )}
@@ -89,7 +92,7 @@ export function AdminTopbar({
       <nav aria-label="Breadcrumb" className="mt-5">
         <ol className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[0.95rem] text-ink/70">
           <li className="flex items-center">
-            <Link href="/admin" aria-label="Admin home" className="grid h-8 w-8 place-items-center text-ink transition-colors hover:text-brand">
+            <Link href="/admin" aria-label="Admin home" className="grid h-11 w-11 place-items-center text-ink transition-colors hover:text-brand">
               <svg viewBox="0 0 24 24" className="h-[1.2rem] w-[1.2rem]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
                 <path d="M3.500 11 12 3.800 20.500 11" />
                 <path d="M5.500 9.500V20h4.500v-5.500h4V20h4.500V9.500" />
@@ -107,7 +110,7 @@ export function AdminTopbar({
                     {c.label}
                   </span>
                 ) : (
-                  <Link href={c.href} className="truncate transition-colors hover:text-brand">
+                  <Link href={c.href} className="hit-link truncate transition-colors hover:text-brand">
                     {c.label}
                   </Link>
                 )}

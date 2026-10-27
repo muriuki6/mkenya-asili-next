@@ -19,7 +19,7 @@ export default async function OrdersPage() {
     .orderBy(desc(orders.createdAt));
 
   return (
-    <Container className="py-12">
+    <Container className="py-8 md:py-12">
       <header className="mb-8">
         <h1 className="font-display text-3xl">My Orders</h1>
         <p className="mt-2 text-stone">View your order history</p>
@@ -30,7 +30,7 @@ export default async function OrdersPage() {
           title="No orders yet"
           body="Your purchases will appear here once you place an order."
           action={
-            <Link href="/shop" className="text-brand underline underline-offset-4">
+            <Link href="/shop" className="hit-link text-brand underline underline-offset-4">
               Browse the Collection
             </Link>
           }
@@ -43,7 +43,7 @@ export default async function OrdersPage() {
               href={`/account/orders/${order.id}`}
               className="block rounded-[3px] border border-ink/15 bg-bone p-6 hover:border-brand"
             >
-              <div className="flex justify-between items-start">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="font-mono text-sm">Order #{order.id.slice(0, 8)}</p>
                   <p className="mt-1 text-sm text-stone">{formatDate(order.createdAt)}</p>

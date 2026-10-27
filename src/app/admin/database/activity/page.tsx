@@ -41,7 +41,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: { p
         <div className="overflow-x-auto rounded-[20px] bg-white p-4 shadow-[0_18px_40px_-34px_rgb(60_20_20/0.5)]">
           <table className="w-full min-w-[48rem] text-left text-[0.78rem]">
             <thead>
-              <tr className="font-mono text-[0.625rem] uppercase tracking-wider text-stone">
+              <tr className="font-mono text-xs uppercase tracking-wider text-stone">
                 <th className="px-2 py-2">When (EAT)</th><th className="px-2">Administrator</th><th className="px-2">Action</th><th className="px-2">Object</th><th className="px-2">Outcome</th><th className="px-2">Details</th>
               </tr>
             </thead>
@@ -55,9 +55,9 @@ export default async function ActivityPage({ searchParams }: { searchParams: { p
                     <td className="whitespace-nowrap px-2 py-2.5 text-ink">{when(r.createdAt)}</td>
                     <td className="px-2 text-ink">{r.actorName}</td>
                     <td className={`px-2 font-medium ${failed ? "text-danger" : "text-brand"}`}>{r.action}</td>
-                    <td className="px-2 text-ink">{r.resource ?? "—"}{r.resourceId && <span className="block font-mono text-[0.62rem] text-stone">{r.resourceId}</span>}</td>
+                    <td className="px-2 text-ink">{r.resource ?? "—"}{r.resourceId && <span className="block font-mono text-xs text-stone">{r.resourceId}</span>}</td>
                     <td className="px-2 text-ink">{failed ? "Refused / failed" : "Succeeded"}{v.rows !== undefined && <span className="block text-stone">{v.rows} rows{v.ms !== undefined ? ` · ${v.ms} ms` : ""}</span>}</td>
-                    <td className="max-w-[24rem] px-2 text-stone">{v.sql ? <code className="line-clamp-3 break-words font-mono text-[0.68rem] text-ink">{v.sql}</code> : null}{v.error && <span className="block text-danger">{v.error}</span>}</td>
+                    <td className="max-w-[24rem] px-2 text-stone">{v.sql ? <code className="line-clamp-3 break-words font-mono text-xs text-ink">{v.sql}</code> : null}{v.error && <span className="block text-danger">{v.error}</span>}</td>
                   </tr>
                 );
               })}

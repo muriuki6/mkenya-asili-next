@@ -16,10 +16,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: { e
       <PageHead eyebrow="Settings" title="Business and store settings">
         Nothing here has a default. A field left empty means “not configured”, and the site behaves as if it did not exist.
       </PageHead>
-      <nav className="mt-5 flex flex-wrap gap-4 text-sm font-semibold text-brand-deep">
-        <Link href="/admin/settings/shipping" className="hover:underline">Delivery methods</Link>
-        <Link href="/admin/discounts" className="hover:underline">Discount codes</Link>
-        <Link href="/admin/settings/templates" className="hover:underline">Notification wording</Link>
+      <nav className="mt-5 flex flex-wrap gap-x-4 text-sm font-semibold text-brand-deep">
+        <Link href="/admin/settings/shipping" className="hit-link hover:underline">Delivery methods</Link>
+        <Link href="/admin/discounts" className="hit-link hover:underline">Discount codes</Link>
+        <Link href="/admin/settings/templates" className="hit-link hover:underline">Notification wording</Link>
       </nav>
       <Notice error={searchParams.error} success={searchParams.success} />
       <form action={saveSettingsAction} className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -38,7 +38,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: { e
           <div className="mt-4 space-y-4">
             <L label="Rate (%)"><input name="tax.ratePercent" inputMode="decimal" defaultValue={v("tax.ratePercent")} className={inputCls} /></L>
             <L label="Name on the receipt" hint="For example VAT."><input name="tax.label" defaultValue={v("tax.label")} className={inputCls} /></L>
-            <label className="flex items-center gap-3 text-sm"><input type="checkbox" name="tax.inclusive" value="true" defaultChecked={v("tax.inclusive") === "true"} /> Prices already include this tax (shown, not added on top)</label>
+            <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" name="tax.inclusive" value="true" defaultChecked={v("tax.inclusive") === "true"} /> Prices already include this tax (shown, not added on top)</label>
           </div>
         </section>
         <section className={card}>

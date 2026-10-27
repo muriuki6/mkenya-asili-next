@@ -26,7 +26,7 @@ export function CollectionCard({ card, priority = false }: { card: TaxonomyCard;
             alt={`A piece from the ${card.label}`}
             loading={priority ? "eager" : "lazy"}
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.04]"
+            className="h-full w-full object-cover"
           />
         ) : (
           <div className="grid h-full w-full place-items-center text-bone">
@@ -45,10 +45,10 @@ export function CollectionCard({ card, priority = false }: { card: TaxonomyCard;
       </div>
       <div className="mt-4 border-b border-ink/12 pb-5">
         <p className="font-mono text-label uppercase tracking-wider text-brand">{available}</p>
-        <h3 className="mt-2 font-display text-[1.5rem] leading-tight text-ink transition-colors group-hover:text-brand">{card.label}</h3>
+        <h3 className="mt-2 font-display text-[1.5rem] leading-tight text-ink">{card.label}</h3>
         {card.description && <p className="mt-2 line-clamp-2 max-w-measure text-[0.9375rem] leading-relaxed text-stone">{card.description}</p>}
         <span className="mt-4 inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-brand">
-          Explore <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+          Explore <span aria-hidden="true">→</span>
         </span>
       </div>
     </Link>

@@ -92,7 +92,7 @@ export function CollectionMenu({
                       loading="lazy"
                       className="h-full w-full object-cover"
                     />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 to-transparent px-2 pb-2 pt-8 font-mono text-[0.55rem] uppercase tracking-wider text-bone">
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 to-transparent px-2 pb-2 pt-8 font-mono text-xs uppercase tracking-wider text-bone">
                       Collection photograph
                     </span>
                     <span className="absolute left-2.5 top-2.5 font-mono text-label tabular-nums text-stone">

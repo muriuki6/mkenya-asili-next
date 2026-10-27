@@ -36,9 +36,9 @@ export default async function SharePage({ params }: { params: { code: string } }
     <Screen bg="bg-white">
       <div className="mx-auto max-w-[720px] px-4 pb-6 pt-6">
         <header className="text-center">
-          <p className="text-[9.5px] font-medium uppercase tracking-[0.3em] text-gray-400">Mkenya Asili</p>
+          <p className="text-xs font-medium uppercase tracking-[0.3em] text-gray-400">Mkenya Asili</p>
           <h1 className="mt-2 font-display text-[26px] leading-tight text-sp-red">Share Your Story</h1>
-          <p className="mt-1.5 text-[11.5px] text-gray-500">Spread the culture. Inspire others.</p>
+          <p className="mt-1.5 text-xs text-gray-500">Spread the culture. Inspire others.</p>
         </header>
 
         <div className="mt-6">
@@ -56,10 +56,10 @@ export default async function SharePage({ params }: { params: { code: string } }
         </div>
 
         <GradBlock className="mt-6">
-          <p className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-sp-gold">Why share?</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sp-gold">Why share?</p>
           <h2 className="mt-1.5 font-display text-[18px] text-white">More Than a Post</h2>
-          <p className="mt-3 text-[11.5px] text-white/85">When you share your Mkenya Asili story, you become part of a global movement.</p>
-          <ul className="mt-4 space-y-2 text-[11.5px] text-white/90">
+          <p className="mt-3 text-xs text-white/85">When you share your Mkenya Asili story, you become part of a global movement.</p>
+          <ul className="mt-4 space-y-2 text-xs text-white/90">
             {[
               "Raises awareness for handmade Kenyan artisan crafts",
               "Helps preserve traditional Kenyan heritage",

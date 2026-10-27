@@ -67,11 +67,11 @@ export default async function StoryHome({ params }: { params: { code: string } }
   const overlay = (
     <div className="flex items-end justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-sp-gold">{collectionLabel}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sp-gold">{collectionLabel}</p>
         <p className="mt-1 font-display text-[22px] leading-tight text-white">{itemName}</p>
-        <p className="mt-0.5 text-[10.5px] text-white/75">Edition {bracelet.editionNumber} of {bracelet.editionSize}</p>
+        <p className="mt-0.5 text-xs text-white/75">Edition {bracelet.editionNumber} of {bracelet.editionSize}</p>
       </div>
-      <span className="inline-flex flex-none items-center gap-1 rounded-full bg-green-500 px-2.5 py-1 text-[10px] font-semibold text-white">
+      <span className="inline-flex flex-none items-center gap-1 rounded-full bg-green-500 px-2.5 py-1 text-xs font-semibold text-white">
         <IconCheck className="h-3 w-3" strokeWidth={2.5} />
         {statusWord}
       </span>
@@ -85,12 +85,12 @@ export default async function StoryHome({ params }: { params: { code: string } }
         <span aria-hidden="true" className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-white/[0.07]" />
         <span aria-hidden="true" className="pointer-events-none absolute -bottom-12 -left-10 h-32 w-32 rounded-full bg-red-500/25" />
         <div className="relative sp-rise">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-amber-400/20 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-wide text-amber-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-amber-400/20 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-amber-300">
             <IconPhone className="h-3 w-3" /> NFC connected
           </span>
-          <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-sp-gold">Mkenya Asili</p>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.3em] text-sp-gold">Mkenya Asili</p>
           <h1 className="mt-1 font-display text-[28px] leading-tight text-white">Welcome to Your Story</h1>
-          <p className="mx-auto mt-1.5 max-w-sm text-[11.5px] text-white/80">
+          <p className="mx-auto mt-1.5 max-w-sm text-xs text-white/80">
             {c?.welcomeMessage || "You have unlocked a unique piece of Kenyan heritage"}
           </p>
         </div>
@@ -111,25 +111,25 @@ export default async function StoryHome({ params }: { params: { code: string } }
           <div className="p-5">
             <dl className="grid grid-cols-3 items-start gap-2">
               <div>
-                <dt className="text-[9px] font-medium uppercase tracking-[0.12em] text-gray-400">Bracelet ID</dt>
+                <dt className="text-xs font-medium uppercase tracking-[0.12em] text-gray-400">Bracelet ID</dt>
                 <dd className="mt-1 font-mono text-[12px] font-bold text-sp-red">{bracelet.code}</dd>
               </div>
               <div className="text-center">
-                <dt className="text-[9px] font-medium uppercase tracking-[0.12em] text-gray-400">Origin</dt>
+                <dt className="text-xs font-medium uppercase tracking-[0.12em] text-gray-400">Origin</dt>
                 <dd className="mt-1 text-[12px] font-medium text-gray-900">Kenya</dd>
               </div>
               <div className="text-right">
-                <dt className="text-[9px] font-medium uppercase tracking-[0.12em] text-gray-400">Price</dt>
+                <dt className="text-xs font-medium uppercase tracking-[0.12em] text-gray-400">Price</dt>
                 <dd className="mt-1 text-[12px] font-bold text-sp-red">{formatUSD(bracelet.priceUSD)}</dd>
               </div>
             </dl>
 
             {colours.length > 0 && (
               <div className="mt-4 border-t border-gray-100 pt-4">
-                <p className="text-[9px] font-medium uppercase tracking-[0.12em] text-gray-400">Traditional colours</p>
+                <p className="text-xs font-medium uppercase tracking-[0.12em] text-gray-400">Traditional colours</p>
                 <ul className="mt-2.5 flex flex-wrap gap-x-3.5 gap-y-2">
                   {colours.map((n) => (
-                    <li key={n} className="flex items-center gap-1.5 text-[11px] capitalize text-gray-600">
+                    <li key={n} className="flex items-center gap-1.5 text-xs capitalize text-gray-600">
                       <span className="h-[18px] w-[18px] rounded-full border border-black/10" style={{ backgroundColor: beadHex(n) }} aria-hidden="true" />
                       {n}
                     </li>
@@ -144,21 +144,21 @@ export default async function StoryHome({ params }: { params: { code: string } }
             >
               <Portrait src={photo} alt={`${artisanName}`} colors={bracelet.design.colors} swatchSize={36} className="h-11 w-11 flex-none rounded-full border-2 border-white shadow" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-amber-700">Handcrafted by</span>
+                <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-amber-700">Handcrafted by</span>
                 <span className="block truncate text-[13.5px] font-semibold text-gray-900">{artisanName}</span>
-                <span className="block truncate text-[11px] text-gray-500">{bracelet.community.name} Community</span>
+                <span className="block truncate text-xs text-gray-500">{bracelet.community.name} Community</span>
               </span>
               <IconChevron className="h-4 w-4 flex-none text-gray-400" />
             </Link>
 
             {/* What the record can and can't say: never "authentic" from a link alone. */}
             <div className="mt-4 rounded-xl bg-gray-50 p-3">
-              <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-gray-800">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-gray-800">
                 <IconCheck className="h-3.5 w-3.5 text-green-600" strokeWidth={2.4} />
                 {st.label}
               </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-gray-500">{st.detail}</p>
-              <details className="mt-2 text-[11px] text-gray-500">
+              <p className="mt-1 text-xs leading-relaxed text-gray-500">{st.detail}</p>
+              <details className="mt-2 text-xs text-gray-500">
                 <summary className="inline-flex min-h-[28px] cursor-pointer items-center gap-1 font-medium text-sp-red">
                   <IconInfo className="h-3.5 w-3.5" /> What this does and doesn&rsquo;t prove
                 </summary>
@@ -167,7 +167,7 @@ export default async function StoryHome({ params }: { params: { code: string } }
             </div>
 
             <details className="mt-3 text-[12px]">
-              <summary className="flex min-h-[32px] cursor-pointer items-center justify-between text-[11px] font-medium text-gray-500">
+              <summary className="flex min-h-[32px] cursor-pointer items-center justify-between text-xs font-medium text-gray-500">
                 More about this piece <IconChevron className="h-3.5 w-3.5" />
               </summary>
               <dl className="mt-1 divide-y divide-gray-100">
@@ -219,11 +219,11 @@ export default async function StoryHome({ params }: { params: { code: string } }
           <ol className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-1.5">
             {STEPS.map((s, i) => (
               <li key={s} className="flex items-center gap-1">
-                {i > 0 && <span aria-hidden="true" className="text-[9px] text-gray-300">&rarr;</span>}
+                {i > 0 && <span aria-hidden="true" className="text-xs text-gray-300">&rarr;</span>}
                 {s === "The Product" ? (
-                  <span aria-current="step" className="rounded-full bg-sp-red px-2.5 py-1 text-[10px] font-semibold text-white">{s}</span>
+                  <span aria-current="step" className="rounded-full bg-sp-red px-2.5 py-1 text-xs font-semibold text-white">{s}</span>
                 ) : (
-                  <span className="px-1.5 py-1 text-[10px] text-gray-400">{s}</span>
+                  <span className="px-1.5 py-1 text-xs text-gray-400">{s}</span>
                 )}
               </li>
             ))}
@@ -241,7 +241,7 @@ export default async function StoryHome({ params }: { params: { code: string } }
                   <IconTile tone={tone}><Icon className="h-[18px] w-[18px]" /></IconTile>
                   <span className="min-w-0">
                     <span className="block text-[12.5px] font-semibold leading-tight text-gray-900">{label}</span>
-                    <span className="mt-0.5 block text-[10.5px] leading-tight text-gray-400">{sub}</span>
+                    <span className="mt-0.5 block text-xs leading-tight text-gray-400">{sub}</span>
                   </span>
                 </Link>
               </li>
@@ -259,8 +259,8 @@ export default async function StoryHome({ params }: { params: { code: string } }
                 <li key={href}>
                   <Link href={href} className="flex h-full flex-col items-center rounded-xl border border-gray-100 bg-white px-2 py-4 text-center shadow-sm">
                     <span className="grid h-8 w-8 place-items-center rounded-full bg-amber-50 text-amber-600 ring-1 ring-amber-200"><Icon className="h-4 w-4" /></span>
-                    <span className="mt-2 text-[11px] font-semibold text-gray-900">{label}</span>
-                    <span className="mt-0.5 text-[9px] leading-tight text-gray-400">{sub}</span>
+                    <span className="mt-2 text-xs font-semibold text-gray-900">{label}</span>
+                    <span className="mt-0.5 text-xs leading-tight text-gray-400">{sub}</span>
                   </Link>
                 </li>
               ))}
@@ -270,9 +270,9 @@ export default async function StoryHome({ params }: { params: { code: string } }
 
         {/* ── Closing block ── */}
         <GradBlock className="mt-6">
-          <p className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-sp-gold">Mkenya Asili</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-sp-gold">Mkenya Asili</p>
           <p className="mt-2 font-display text-[18px] leading-snug">Rooted in Kenya.<br />Connected to the World.</p>
-          <p className="mt-2.5 text-[11.5px] leading-relaxed text-white/80">
+          <p className="mt-2.5 text-xs leading-relaxed text-white/80">
             Each bracelet connects you to a real Kenyan artisan and their community. The NFC chip is a bridge &mdash; from the hands that made it, to yours.
           </p>
           <Link href={`${base}/share`} className="mt-4 inline-flex min-h-[40px] items-center rounded-lg bg-white px-4 text-[12px] font-semibold text-sp-red">
@@ -280,7 +280,7 @@ export default async function StoryHome({ params }: { params: { code: string } }
           </Link>
         </GradBlock>
 
-        <p className="px-1 pb-6 pt-5 text-center text-[11px] text-gray-400">
+        <p className="px-1 pb-6 pt-5 text-center text-xs text-gray-400">
           Something not right with this piece?{" "}
           <Link href="/contact" className="font-medium text-sp-red underline">Tell us</Link>.
         </p>

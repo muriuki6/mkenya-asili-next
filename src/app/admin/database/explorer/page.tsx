@@ -47,15 +47,15 @@ export default async function ExplorerPage({ searchParams }: { searchParams: SP 
               >
                 <span className="min-w-0 truncate">{o.name}</span>
                 <span className="flex flex-none items-center gap-1.5">
-                  {o.type === "view" && <span className="rounded bg-ink/10 px-1.5 text-[0.6rem] uppercase">view</span>}
-                  <span className="font-mono text-[0.65rem] text-stone">{o.rows ?? "—"}</span>
+                  {o.type === "view" && <span className="rounded bg-ink/10 px-1.5 text-xs uppercase">view</span>}
+                  <span className="font-mono text-xs text-stone">{o.rows ?? "—"}</span>
                 </span>
               </Link>
             </li>
           ))}
           {shown.length === 0 && <li className="px-2 py-3 text-[0.8rem] text-stone">No table matches “{searchParams.find}”.</li>}
         </ul>
-        <p className="mt-3 text-[0.7rem] text-stone">{objects.filter((o) => o.type === "table").length} tables · {objects.filter((o) => o.type === "view").length} views</p>
+        <p className="mt-3 text-xs text-stone">{objects.filter((o) => o.type === "table").length} tables · {objects.filter((o) => o.type === "view").length} views</p>
       </aside>
 
       <div className="min-w-0 space-y-6">
@@ -86,16 +86,16 @@ function TableView({ name, type, sp, href }: { name: string; type: "table" | "vi
       <section className={card}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-[1.3rem] text-ink">
-            {name} <span className="ml-1 rounded-full bg-brand/10 px-2.5 py-0.5 align-middle font-sans text-[0.65rem] font-medium uppercase tracking-wider text-brand">{type}</span>
+            {name} <span className="ml-1 rounded-full bg-brand/10 px-2.5 py-0.5 align-middle font-sans text-xs font-medium uppercase tracking-wider text-brand">{type}</span>
           </h2>
           <p className="text-[0.8rem] text-stone">{info.columns.length} columns · {res.withheld ? "rows withheld" : `${res.total.toLocaleString()} rows (exact)`}</p>
         </div>
 
-        <h3 className="mt-5 font-mono text-[0.625rem] uppercase tracking-wider text-stone">Columns</h3>
+        <h3 className="mt-5 font-mono text-xs uppercase tracking-wider text-stone">Columns</h3>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[34rem] text-left text-[0.8125rem]">
             <thead>
-              <tr className="font-mono text-[0.625rem] uppercase tracking-wider text-stone">
+              <tr className="font-mono text-xs uppercase tracking-wider text-stone">
                 <th className="py-2 pr-3">#</th><th className="pr-3">Name</th><th className="pr-3">Type</th><th className="pr-3">Null</th><th className="pr-3">Default</th><th>Keys</th>
               </tr>
             </thead>
@@ -110,9 +110,9 @@ function TableView({ name, type, sp, href }: { name: string; type: "table" | "vi
                     <td className="pr-3 text-ink">{c.notNull ? "NOT NULL" : "nullable"}</td>
                     <td className="pr-3 font-mono text-[0.75rem] text-stone">{c.default ?? "—"}</td>
                     <td className="space-x-1.5">
-                      {c.pk > 0 && <span className="rounded bg-brand/10 px-1.5 py-0.5 text-[0.65rem] font-medium text-brand">PK</span>}
+                      {c.pk > 0 && <span className="rounded bg-brand/10 px-1.5 py-0.5 text-xs font-medium text-brand">PK</span>}
                       {fk && (
-                        <Link href={`/admin/database/explorer?table=${encodeURIComponent(fk.table)}`} className="rounded bg-ink/10 px-1.5 py-0.5 text-[0.65rem] text-ink hover:text-brand">
+                        <Link href={`/admin/database/explorer?table=${encodeURIComponent(fk.table)}`} className="rounded bg-ink/10 px-1.5 py-0.5 text-xs text-ink hover:text-brand">
                           FK → {fk.table}.{fk.to}
                         </Link>
                       )}
@@ -126,7 +126,7 @@ function TableView({ name, type, sp, href }: { name: string; type: "table" | "vi
 
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div>
-            <h3 className="font-mono text-[0.625rem] uppercase tracking-wider text-stone">Indexes &amp; constraints</h3>
+            <h3 className="font-mono text-xs uppercase tracking-wider text-stone">Indexes &amp; constraints</h3>
             {info.indexes.length === 0 ? <p className="mt-2 text-[0.8rem] text-stone">None.</p> : (
               <ul className="mt-2 space-y-1.5 text-[0.8rem]">
                 {info.indexes.map((i) => (
@@ -136,7 +136,7 @@ function TableView({ name, type, sp, href }: { name: string; type: "table" | "vi
             )}
           </div>
           <div>
-            <h3 className="font-mono text-[0.625rem] uppercase tracking-wider text-stone">Relationships</h3>
+            <h3 className="font-mono text-xs uppercase tracking-wider text-stone">Relationships</h3>
             {info.foreignKeys.length === 0 && info.referencedBy.length === 0 ? <p className="mt-2 text-[0.8rem] text-stone">No foreign keys in or out.</p> : (
               <ul className="mt-2 space-y-1.5 text-[0.8rem] text-ink">
                 {info.foreignKeys.map((f) => (
@@ -152,7 +152,7 @@ function TableView({ name, type, sp, href }: { name: string; type: "table" | "vi
         {info.createSql && (
           <details className="mt-5">
             <summary className="cursor-pointer text-[0.8rem] text-brand">Definition (CREATE statement)</summary>
-            <pre className="mt-2 max-h-72 overflow-auto rounded-xl bg-ink p-4 font-mono text-[0.72rem] leading-relaxed text-bone">{info.createSql}</pre>
+            <pre className="mt-2 max-h-72 overflow-auto rounded-xl bg-ink p-4 font-mono text-xs leading-relaxed text-bone">{info.createSql}</pre>
           </details>
         )}
       </section>
@@ -187,7 +187,7 @@ function TableView({ name, type, sp, href }: { name: string; type: "table" | "vi
                       const next = sp.sort === c && dir === "asc" ? "desc" : "asc";
                       const sortable = !isMaskedColumn(c);
                       return (
-                        <th key={c} scope="col" aria-sort={sp.sort === c ? (dir === "asc" ? "ascending" : "descending") : undefined} className="whitespace-nowrap px-2 py-2 font-mono text-[0.625rem] uppercase tracking-wider text-stone">
+                        <th key={c} scope="col" aria-sort={sp.sort === c ? (dir === "asc" ? "ascending" : "descending") : undefined} className="whitespace-nowrap px-2 py-2 font-mono text-xs uppercase tracking-wider text-stone">
                           {sortable ? <Link href={href({ sort: c, dir: next, page: undefined, row: undefined })} className="hover:text-brand">{c}{sp.sort === c ? (dir === "asc" ? " ↑" : " ↓") : ""}</Link> : c}
                         </th>
                       );
@@ -220,7 +220,7 @@ function TableView({ name, type, sp, href }: { name: string; type: "table" | "vi
           <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-[minmax(8rem,14rem)_1fr]">
             {res.columns.map((c, i) => (
               <div key={c} className="contents">
-                <dt className="font-mono text-[0.7rem] uppercase tracking-wider text-stone">{c}</dt>
+                <dt className="font-mono text-xs uppercase tracking-wider text-stone">{c}</dt>
                 <dd className="break-words text-[0.85rem] text-ink">{displayCell(selected.raw[i], 4000)}</dd>
               </div>
             ))}
