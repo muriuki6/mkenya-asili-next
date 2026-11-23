@@ -1,10 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import clsx from "clsx";
 import HeroBracelet, { type BraceletHandle } from "./HeroBracelet";
-import { DataRow } from "@/components/ui/Stat";
+import PassportPreview from "./PassportPreview";
 
 export type FeaturedBraceletData = {
   code: string;
@@ -33,6 +31,7 @@ export default function HeroTap({ featured }: { featured: FeaturedBraceletData }
   const [scanning, setScanning] = useState(false);
   const timers = useRef<number[]>([]);
   const bracelet = useRef<BraceletHandle>(null);
+  const readBtnRef = useRef<HTMLButtonElement>(null);
 
   const clear = useCallback(() => {
     for (const t of timers.current) window.clearTimeout(t);
@@ -80,9 +79,10 @@ export default function HeroTap({ featured }: { featured: FeaturedBraceletData }
           The featured piece · {featured.designName}
         </p>
         <button
+          ref={readBtnRef}
           type="button"
           onClick={scan}
-          className="group inline-flex min-h-[38px] items-center gap-2 font-mono text-label uppercase tracking-wider text-bone/70 transition-colors duration-300 hover:text-brand-tint focus-visible:text-brand-tint"
+          className="group inline-flex min-h-[44px] items-center gap-2 font-mono text-label uppercase tracking-wider text-bone/70 transition-colors duration-300 hover:text-brand-tint focus-visible:text-brand-tint"
         >
           <span
             aria-hidden="true"
@@ -96,54 +96,12 @@ export default function HeroTap({ featured }: { featured: FeaturedBraceletData }
         </button>
       </div>
 
-      <div
-        className={clsx(
-          "grid transition-[grid-template-rows] duration-[500ms] ease-editorial",
-          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-        )}
-      >
-        <div className="overflow-hidden min-h-0">
-          <div className="mt-4 border border-bone/15 bg-bone p-5 text-ink sm:p-6">
-            <div className="flex items-start justify-between gap-4 border-b border-ink/10 pb-4">
-              <div>
-                <p className="font-mono text-label uppercase tracking-wider text-brand">
-                  Digital passport · {featured.code}
-                </p>
-                <h3 className="mt-2 font-display text-title-sm text-ink">{featured.designName}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={close}
-                aria-label="Close passport preview"
-                className="-mr-1 -mt-1 grid h-9 w-9 flex-none place-items-center rounded-[3px] text-stone transition-colors hover:bg-ink/5 hover:text-ink"
-              >
-                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                  <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-              </button>
-            </div>
-
-            <dl className="mt-4">
-              <DataRow k="Edition" v={`${featured.editionNumber} of ${featured.editionSize}`} />
-              <DataRow k="Artisan" v={featured.artisanName} mono={false} />
-              <DataRow k="Community" v={featured.communityName} mono={false} />
-              <DataRow k="Origin" v={`${featured.county}, Kenya`} mono={false} />
-              <DataRow k="Collection" v={featured.collection || "The Collection"} mono={false} />
-              <DataRow k="Registered" v={featured.createdLabel} />
-            </dl>
-
-            <Link
-              href={`/bracelet/${featured.code}`}
-              className="mt-6 inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-[3px] bg-brand px-5 text-[0.875rem] font-medium text-bone transition-colors hover:bg-brand-deep"
-            >
-              Open the full passport
-              <svg width="16" height="9" viewBox="0 0 18 10" fill="none" aria-hidden="true">
-                <path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" strokeWidth="1.4" />
-              </svg>
-            </Link>
-          </div>
-        </div>
-      </div>
+      <PassportPreview
+        featured={featured}
+        open={open}
+        onClose={close}
+        returnFocusTo={() => readBtnRef.current}
+      />
     </div>
   );
 }
