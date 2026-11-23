@@ -18,11 +18,13 @@ import type { NotificationItem } from "./NotificationBell";
 export default async function SiteHeader({
   user,
   cartCount,
-  unreadCount
+  unreadCount,
+  promo
 }: {
   user: CurrentUser | null;
   cartCount: number;
   unreadCount: number;
+  promo?: { text: string; href?: string } | null;
 }) {
   const notificationsPromise: Promise<NotificationItem[]> = user
     ? (async () => {
@@ -62,6 +64,7 @@ export default async function SiteHeader({
       unreadCount={unreadCount}
       notifications={notifications}
       data={data}
+      promo={promo}
       onSignOut={logoutAction}
     />
   );

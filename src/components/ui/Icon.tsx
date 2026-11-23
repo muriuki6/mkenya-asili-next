@@ -22,12 +22,34 @@ const PATHS = {
   box: <><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z" /><path d="m4 7 8 4 8-4M12 11v10" /></>,
   warn: <><path d="M12 4 2.800 19.500h18.400L12 4Z" /><path d="M12 10v4.500M12 17.300v.1" /></>,
   card: <><rect x="3" y="5.500" width="18" height="13" rx="2.500" /><path d="M3 10h18M7 15h3" /></>,
-  search: <><circle cx="11" cy="11" r="6.500" /><path d="m20 20-4.200-4.200" /></>
+  search: <><circle cx="11" cy="11" r="6.500" /><path d="m20 20-4.200-4.200" /></>,
+  heart: <path d="M12 20.200S3.500 15 3.500 9.300A4.800 4.800 0 0 1 12 6.600a4.800 4.800 0 0 1 8.500 2.700c0 5.700-8.500 10.900-8.500 10.900Z" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  x: <path d="m6 6 12 12M18 6 6 18" />,
+  chevronDown: <path d="m6.500 9.500 5.500 5.500 5.500-5.500" />,
+  chevronRight: <path d="m9.500 6.500 5.500 5.500-5.500 5.500" />,
+  arrowRight: <path d="M4 12h15M13 6l6 6-6 6" />,
+  bell: <><path d="M6 9a6 6 0 1 1 12 0c0 4.200 1.500 5.700 2 6.700H4c.5-1 2-2.500 2-6.700Z" /><path d="M9.700 19a2.500 2.500 0 0 0 4.600 0" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  home: <><path d="M4 10.500 12 4l8 6.500" /><path d="M6 9.500V20h12V9.500" /></>
 } as const;
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 18, className, label }: { name: IconName; size?: number; className?: string; label?: string }) {
+export function Icon({
+  name,
+  size = 18,
+  className,
+  label,
+  strokeWidth = 1.6
+}: {
+  name: IconName;
+  size?: number;
+  className?: string;
+  label?: string;
+  strokeWidth?: number;
+}) {
   return (
     <svg
       width={size}
@@ -35,7 +57,7 @@ export function Icon({ name, size = 18, className, label }: { name: IconName; si
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={clsx("flex-none", className)}

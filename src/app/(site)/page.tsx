@@ -164,7 +164,7 @@ export default async function HomePage() {
           card around it: a transparent render floating in a pool of lamplight
           on the ink field, with the type set beside it. Two columns on wide
           screens, stacked with the object first on narrow ones. */}
-      <section className="grain relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink">
+      <section className="grain relative isolate flex min-h-[calc(100svh-var(--strip-h))] flex-col overflow-hidden bg-ink">
         <div aria-hidden="true" className="light-pool light-pool-right -z-10 hidden lg:block" />
         <div aria-hidden="true" className="light-pool -z-10 lg:hidden" />
         <div aria-hidden="true" className="room-vignette -z-10" />
@@ -581,7 +581,7 @@ export default async function HomePage() {
       {/* ═══════════════ CIRCLE ═══════════════ */}
       <Section id="circle">
         <Container>
-          <div className="grid gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-20">
+          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-20">
             <div>
               <SectionHeader
                 eyebrow="Optional, always"
@@ -598,7 +598,7 @@ export default async function HomePage() {
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-tint/60 text-brand">
                         <RowIcon name={CIRCLE_ICONS[i % CIRCLE_ICONS.length]} />
                       </span>
-                      <span className="flex-1">{p}</span>
+                      <span className="min-w-0 flex-1">{p}</span>
                       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="mr-2 text-stone transition-transform group-hover:translate-x-0.5" {...ico}>
                         <path d="m9 6 6 6-6 6" />
                       </svg>

@@ -7,6 +7,7 @@ import {
   markNotificationRead
 } from "@/lib/notifications-actions";
 import { beadControl } from "./bead-control";
+import { Icon } from "@/components/ui/Icon";
 
 export type NotificationItem = {
   id: string;
@@ -23,28 +24,6 @@ const TYPE_HREF: Record<string, string> = {
   IMPACT: "/impact",
   SYSTEM: "/account/notifications"
 };
-
-/**
- * The bell, drawn at the same weight as the cart beside it so the two read as a
- * pair rather than as an icon and a box.
- */
-const BellIcon = (p: { className?: string }) => (
-  <svg
-    width="19"
-    height="19"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    className={p.className}
-  >
-    <path d="M6 8.5a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6.5H4c.5-1 2-2.5 2-6.5Z" />
-    <path d="M9.5 18a2.5 2.5 0 0 0 5 0" />
-  </svg>
-);
 
 export default function NotificationBell({
   items,
@@ -89,10 +68,10 @@ export default function NotificationBell({
         )}
         aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
       >
-        <BellIcon className="transition-transform duration-300 ease-editorial" />
+        <Icon name="bell" size={20} strokeWidth={1.5} />
         {unreadCount > 0 && (
           <span
-            className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-brand px-1 font-mono text-xs font-medium leading-none text-ink"
+            className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 font-mono text-[0.75rem] font-medium leading-none text-bone"
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
@@ -101,10 +80,6 @@ export default function NotificationBell({
 
       {open && (
         <div className="panel-lift absolute right-0 z-50 mt-2 w-[min(21rem,calc(100vw-1.5rem))] overflow-hidden rounded-[3px] border border-ink/12 bg-bone text-ink">
-          {/* the same stitched seam the header and its panels are sewn with, so
-              this popover belongs to the same object as the bar above it */}
-          <span aria-hidden="true" className="bead-thread block h-[3px] w-full text-ink/25" />
-
           <div className="flex items-center justify-between border-b border-ink/10 px-4 py-3">
             <span className="font-mono text-label uppercase tracking-wider text-ink">Notifications</span>
             {unreadCount > 0 && (

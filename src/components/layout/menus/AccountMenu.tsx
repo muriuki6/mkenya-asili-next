@@ -47,12 +47,12 @@ export function AccountMenu({
         ? "Artisan dashboard"
         : "Your account";
   return (
-    <div className="shell flex justify-end">
-      <div className="panel-lift my-3 w-full max-w-[20rem] border border-ink/12 bg-bone px-5 py-5">
+    <div>
+      <div className="px-4 py-4">
         <Link
           href={roleHref}
           onClick={onNavigate}
-          className="group flex items-center gap-3 rounded-[3px]"
+          className="group flex items-center gap-3 rounded-xl"
         >
           <UserAvatar
             name={user.name}
@@ -64,7 +64,7 @@ export function AccountMenu({
             <span className="block truncate text-[0.9375rem] font-medium leading-tight text-ink">
               {user.name}
             </span>
-            <span className="mt-1 block font-mono text-label uppercase tracking-wider text-brand">
+            <span className="mt-1 block font-mono text-[0.75rem] uppercase tracking-wider text-brand">
               {roleLabel}
             </span>
           </span>
@@ -76,7 +76,7 @@ export function AccountMenu({
               <Link
                 href={l.href}
                 onClick={onNavigate}
-                className="group flex items-center justify-between gap-4 rounded-[3px] px-2 py-2 transition-colors duration-200 hover:bg-ink/[0.045]"
+                className="group flex min-h-11 items-center justify-between gap-4 rounded-xl px-2.5 py-2 transition-colors duration-150 hover:bg-brand-tint/40"
               >
                 <span className="text-[0.9375rem] text-ink/80 transition-colors duration-200 group-hover:text-ink">
                   {l.label}
@@ -98,7 +98,7 @@ export function AccountMenu({
               onNavigate();
               onSignOut();
             }}
-            className="group flex w-full items-center gap-2 rounded-[3px] px-2 py-1.5 font-mono text-label uppercase tracking-wider text-stone transition-colors duration-200 hover:text-ink"
+            className="group flex min-h-11 w-full items-center gap-2 rounded-xl px-2.5 py-1.5 font-mono text-[0.75rem] uppercase tracking-wider text-stone transition-colors duration-150 hover:bg-ink/[0.045] hover:text-ink"
           >
             <span
               aria-hidden="true"

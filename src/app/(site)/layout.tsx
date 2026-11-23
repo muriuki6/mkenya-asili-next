@@ -5,7 +5,6 @@ import { db } from "@/db/client";
 import { notifications as notificationsTable } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { fontVariables } from "@/lib/fonts";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { SiteBackdrop } from "@/components/layout/SiteBackdrop";
@@ -92,7 +91,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
 
       <SiteBackdrop />
-      <AnnouncementBar />
       <SiteHeader user={user} cartCount={cartCount} unreadCount={unreadCount} />
       <MainFrame>{children}</MainFrame>
       <SiteFooter />

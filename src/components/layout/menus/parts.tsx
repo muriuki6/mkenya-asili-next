@@ -4,47 +4,67 @@ import Link from "next/link";
 import clsx from "clsx";
 
 /**
- * Shared furniture for the header's panels.
+ * Shared furniture for the header's dropdowns.
  *
- * The three panels are the same idea at different lengths, so they are built
- * from the same three parts. The only thing that varies between them is how
- * much they have to say.
+ * The dropdowns are small cards that hang under the label that opened them, so
+ * they are built from the same few parts: a row (a title with one line under it),
+ * a chip (a short destination), and a quiet label that names a group.
+ *
+ * Every target is at least 36px tall with a pointer, and 44px on a touch screen
+ * (a tablet in landscape still gets these menus).
  */
 
-/** A column title, set as a classification rather than a heading. */
-export function PanelHeading({
-  children,
-  className
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+/** A bead: the mark in front of a row. It fills when the row is hovered or focused. */
+function Bead() {
   return (
-    <h2
+    <span
+      aria-hidden="true"
       className={clsx(
-        "flex items-center gap-2.5 font-mono text-label uppercase tracking-wider text-stone",
-        className
+        "grid h-9 w-9 flex-none place-items-center rounded-full bg-bone-dim ring-1 ring-ink/10",
+        "transition-colors duration-150 group-hover:bg-bone group-hover:ring-brand/35 group-focus-visible:ring-brand/60"
       )}
     >
-      <span aria-hidden="true" className="inline-block h-1.5 w-1.5 flex-none rounded-full bg-brand-deep" />
-      {children}
-    </h2>
+      <span className="h-2.5 w-2.5 rounded-full bg-[radial-gradient(circle_at_34%_30%,#e8606c,rgb(var(--brand-rgb))_55%,rgb(var(--brand-deep-rgb)))] shadow-[0_1px_2px_rgb(var(--brand-deep-rgb)/0.4)]" />
+    </span>
   );
 }
 
-export function PanelLink({
+/** A destination with a line of explanation under it. */
+export function MenuRow({
+  href,
+  title,
+  hint,
+  onNavigate
+}: {
+  href: string;
+  title: string;
+  hint?: string;
+  onNavigate: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      className="group flex items-center gap-3 rounded-xl px-2.5 py-2 transition-colors duration-150 hover:bg-brand-tint/40 focus-visible:bg-brand-tint/40"
+    >
+      <Bead />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[0.9375rem] font-medium leading-tight text-ink">{title}</span>
+        {hint && <span className="mt-0.5 block text-[0.8125rem] leading-snug text-stone">{hint}</span>}
+      </span>
+      <ArrowHead className="text-transparent transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-brand group-focus-visible:text-brand" />
+    </Link>
+  );
+}
+
+/** A short destination, set as a pill. */
+export function MenuChip({
   href,
   onNavigate,
-  emphasis,
-  quiet,
-  className,
   children
 }: {
   href: string;
   onNavigate: () => void;
-  emphasis?: boolean;
-  quiet?: boolean;
-  className?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -52,30 +72,35 @@ export function PanelLink({
       href={href}
       onClick={onNavigate}
       className={clsx(
-        "group flex items-baseline gap-2 rounded-[3px] py-1.5 transition-colors duration-200",
-        emphasis ? "text-ink" : quiet ? "text-stone hover:text-ink" : "text-ink/80 hover:text-ink",
-        className
+        "inline-flex min-h-9 items-center rounded-full border border-ink/15 bg-bone px-3.5 text-[0.875rem] text-ink/85",
+        "transition-colors duration-150 hover:border-brand/50 hover:bg-brand-tint/40 hover:text-ink focus-visible:border-brand/60",
+        "[@media(pointer:coarse)]:min-h-11"
       )}
     >
-      <span
-        aria-hidden="true"
-        className="h-1 w-1 flex-none translate-y-[-2px] scale-0 rounded-full bg-brand transition-transform duration-300 ease-editorial group-hover:scale-100"
-      />
-      <span className={emphasis ? "font-medium" : ""}>{children}</span>
+      {children}
     </Link>
   );
 }
 
-/** The way on. An arrow, not a chevron — it points forward into the section. */
+/** The name of a group inside a dropdown. */
+export function GroupLabel({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <h2
+      className={clsx(
+        "px-2.5 pb-2 pt-4 font-mono text-[0.75rem] uppercase tracking-wider text-stone first:pt-2",
+        className
+      )}
+    >
+      {children}
+    </h2>
+  );
+}
+
+/** The way on. An arrow, not a chevron: it points forward into the section. */
 export function ArrowHead({ className }: { className?: string }) {
   return (
     <svg width="13" height="9" viewBox="0 0 13 9" aria-hidden="true" className={clsx("flex-none", className)}>
       <path d="M0 4.5h11M8 1l3.5 3.5L8 8" fill="none" stroke="currentColor" strokeWidth="1.2" />
     </svg>
   );
-}
-
-/** A hairline of rule, used to separate one movement of a panel from the next. */
-export function PanelRule({ className }: { className?: string }) {
-  return <span aria-hidden="true" className={clsx("block h-px w-full bg-ink/12", className)} />;
 }

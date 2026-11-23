@@ -2,6 +2,8 @@ import "server-only";
 import { getAllCollections, getShopListing } from "@/lib/queries/shop";
 import { getAllCommunities } from "@/lib/queries/community";
 import { getImpactSummary } from "@/lib/queries/impact";
+import { getPrimaryImagesBySlug } from "@/lib/queries/design-images";
+import { listPublishedCollections, publishedCategoryNames } from "@/lib/queries/collections";
 
 /**
  * Everything the header's floating panels show.
@@ -28,6 +30,22 @@ export type HeaderPiece = {
   priceUSD: number;
   editionNumber: number;
   editionSize: number;
+  /** The design's primary photograph, when one has been uploaded. Never a stand-in. */
+  imageId: string | null;
+  imageAlt: string;
+};
+
+/** A published collection, linked to its own page. */
+export type HeaderCollection = {
+  slug: string;
+  label: string;
+  /**
+   * The cover photograph the collection's own card uses: the one chosen in admin, or
+   * otherwise the first photographed design inside it. Null when there is none.
+   */
+  coverImageId: string | null;
+  /** Pieces on sale in it right now. */
+  pieceCount: number;
 };
 
 export type HeaderCommunity = {
@@ -49,6 +67,10 @@ export type HeaderImpact = {
 
 export type HeaderData = {
   collections: string[];
+  /** Published collections with their own pages (`/collections/[slug]`). */
+  collectionLinks: HeaderCollection[];
+  /** Published category names; the shop filters by them (`/shop?category=`). */
+  categories: string[];
   pieces: HeaderPiece[];
   communities: HeaderCommunity[];
   impact: HeaderImpact;
@@ -57,15 +79,27 @@ export type HeaderData = {
 const FEATURED_COUNT = 3;
 
 export async function getHeaderData(): Promise<HeaderData> {
-  const [collections, listing, allCommunities, summary] = await Promise.all([
+  const [collections, listing, allCommunities, summary, categories, publishedCollections] = await Promise.all([
     getAllCollections(),
     getShopListing({ pageSize: FEATURED_COUNT, sort: "newest" }),
     getAllCommunities(),
-    getImpactSummary()
+    getImpactSummary(),
+    publishedCategoryNames(),
+    listPublishedCollections()
   ]);
+
+  // One query for the photographs of the three pieces shown, none per piece.
+  const photos = await getPrimaryImagesBySlug(listing.items.map((i) => i.designSlug));
 
   return {
     collections,
+    collectionLinks: publishedCollections.map((c) => ({
+      slug: c.slug,
+      label: c.label,
+      coverImageId: c.coverImageId,
+      pieceCount: c.pieceCount
+    })),
+    categories,
     pieces: listing.items.map((i) => ({
       code: i.code,
       designName: i.designName,
@@ -73,7 +107,9 @@ export async function getHeaderData(): Promise<HeaderData> {
       communityName: i.communityName,
       priceUSD: i.priceUSD,
       editionNumber: i.editionNumber,
-      editionSize: i.editionSize
+      editionSize: i.editionSize,
+      imageId: photos.get(i.designSlug)?.id ?? null,
+      imageAlt: photos.get(i.designSlug)?.alt ?? ""
     })),
     communities: allCommunities.map((c) => ({
       slug: c.slug,

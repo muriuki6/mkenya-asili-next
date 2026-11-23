@@ -4,8 +4,10 @@ import { usePathname } from "next/navigation";
 import clsx from "clsx";
 
 /**
- * The header is fixed, so every route except the home page has to reserve its
- * height. The home hero runs underneath it on purpose.
+ * The header sits in the page's flow (a sticky block), so no route has to
+ * reserve space for it. The one exception runs the other way: the home hero is
+ * meant to run underneath the transparent bar, so on `/` the page is pulled up by
+ * the bar's height. `--bar-h` is the same value the bar itself uses.
  *
  * Kept as a client component for one reason: the server layout has no access to
  * the current route, and this is the smallest possible place to read it.
@@ -15,10 +17,7 @@ export function MainFrame({ children }: { children: React.ReactNode }) {
   const overlaysHeader = pathname === "/";
 
   return (
-    <main
-      id="main"
-      className={clsx("flex-1", !overlaysHeader && "pt-[64px] sm:pt-[96px] lg:pt-[108px]")}
-    >
+    <main id="main" className={clsx("flex-1", overlaysHeader && "-mt-[var(--bar-h)]")}>
       {children}
     </main>
   );

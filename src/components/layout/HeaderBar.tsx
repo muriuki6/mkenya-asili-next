@@ -1,18 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { UserAvatar } from "@/components/ui/UserAvatar";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
+import { UserAvatar } from "@/components/ui/UserAvatar";
+import { Icon } from "@/components/ui/Icon";
 import { PRIMARY_NAV, type NavMenu } from "@/lib/nav";
-import { HEADER_H } from "./header-dims";
+import { BAR_H } from "./header-dims";
 import { beadControl } from "./bead-control";
+import { AnnouncementBar } from "./AnnouncementBar";
 import { HeaderLogo } from "./HeaderLogo";
 import { NavLinkItem } from "./NavLinkItem";
 import { HeaderPanel } from "./HeaderPanel";
 import NotificationBell, { type NotificationItem } from "./NotificationBell";
 import { MobileMenu } from "./MobileMenu";
+import { SearchPanel } from "./SearchPanel";
 import { CollectionMenu } from "./menus/CollectionMenu";
 import { CommunitiesMenu } from "./menus/CommunitiesMenu";
 import { ImpactMenu } from "./menus/ImpactMenu";
@@ -20,41 +23,39 @@ import { AccountMenu, type HeaderUser } from "./menus/AccountMenu";
 import type { HeaderData } from "@/lib/header-data";
 
 /**
- * How long the pointer may be away from a menu before it closes.
- *
- * Without this, travelling the diagonal from a nav label into a panel that
- * begins a bar-height below it passes through empty page on the way, and the
- * menu dismisses mid-gesture. Long enough to cross a header, short enough that
- * the menu still feels attached to its label rather than to the cursor.
+ * How long the pointer may rest on a label before its menu opens, and how long
+ * it may be away before the menu closes. The first stops a menu flashing open as
+ * the pointer crosses the bar; the second lets the pointer travel from a label
+ * into the panel below it without the menu dismissing mid-gesture.
  */
+const OPEN_DELAY = 110;
 const CLOSE_DELAY = 150;
 
 type Open = NavMenu | "account" | null;
 
 /**
- * The header.
+ * The header: an announcement strip, then the bar.
  *
- * The destinations, the order and the responsive behaviour are the ones the
- * information architecture already specified; what changed is everything about
- * how they are shown. Three ideas carry it:
+ * Layout. The strip is the first thing in the page and scrolls away with it. The
+ * bar sticks to the top of the window. Nothing is `fixed` and no page needs
+ * padding to clear the bar, and there is no offset to keep in step with the
+ * strip's height, so the bar cannot end up half hidden whatever the phone, the
+ * text size or the browser toolbar does. Its height (`--bar-h`) is set in CSS.
  *
- * 1. The bar is sewn to the page. Its bottom edge is a hairline with a strand of
- *    beads run along it, and a menu panel continues that same seam along its top
- *    edge, so the bar and the menu are one object rather than a bar and a
- *    floating box.
+ * The home page. The hero is a full-bleed dark field, so on `/` the bar floats
+ * over it (with a soft shade behind it, so it reads on any photograph or crop)
+ * and becomes a solid bar after a small scroll. `MainFrame` tucks the page under
+ * the bar on that route only.
  *
- * 2. One interaction system for all five items. A solid hairline draws out from
- *    the left on hover with a single lead bead at its origin; on the section you
- *    are standing in, the hairline becomes a strand of beads. See `NavLinkItem`.
+ * Phones. Below `lg` the bar is the logo, search, cart and menu, each a 44px
+ * target, sized from the screen width so every phone gets the same bar. It is
+ * always on screen: it does not hide when you scroll.
  *
- * 3. The cluster on the right is beads, not buttons. A circle stays a circle
- *    until touched, then fills. No boxes, no borders, no rounded rectangles.
- *
- * The menus themselves show only what this application actually contains. The
- * collection panel offers the sorts and collections the shop route accepts; the
- * communities panel lists real communities and links only the live ones; the
- * impact panel draws the same ledger the impact page does. None of them offers a
- * category, a filter or a figure that does not exist.
+ * Menus. A label with a menu is a real link plus a chevron button. Hover (with a
+ * mouse), Enter or Space on the chevron, and ArrowDown open a small card under
+ * the label; Escape closes it and returns focus to its chevron; Left and Right
+ * move between labels. On a touch screen, the first tap on such a label opens its
+ * card instead of leaving the page, and the card's own links do the navigating.
  */
 export default function HeaderBar({
   user,
@@ -62,6 +63,7 @@ export default function HeaderBar({
   unreadCount,
   notifications,
   data,
+  promo,
   onSignOut
 }: {
   user: HeaderUser | null;
@@ -69,69 +71,106 @@ export default function HeaderBar({
   unreadCount: number;
   notifications: NotificationItem[];
   data: HeaderData | null;
+  promo?: { text: string; href?: string } | null;
   onSignOut: () => void | Promise<void>;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [open, setOpen] = useState<Open>(null);
   const [scrolled, setScrolled] = useState(false);
+
   const headerRef = useRef<HTMLElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const chevrons = useRef<Partial<Record<NavMenu, HTMLButtonElement | null>>>({});
+  const accountBtn = useRef<HTMLButtonElement>(null);
+  const searchBtn = useRef<HTMLButtonElement>(null);
+  const menuBtn = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
+  const openTimer = useRef<number | undefined>(undefined);
+  const focusPanel = useRef<Open>(null);
+  const wasDrawer = useRef(false);
+  const wasSearch = useRef(false);
 
   // The home hero is a full-bleed dark field, so the header floats over it and
-  // only becomes a solid bar once you leave the top of the page. Every other
-  // route is solid from the start.
+  // only becomes a solid bar once you leave the top. Every other route is solid.
   const isHome = pathname === "/";
   const overlay = isHome && !scrolled;
   const dark = overlay;
 
+  // Scroll: the bar turns solid after a little distance.
   useEffect(() => {
-    if (!isHome) {
-      setScrolled(true);
-      return;
-    }
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      setScrolled(window.scrollY > 12);
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [isHome]);
+  }, []);
 
-  // A menu belongs to the page you are on. Changing route retires it, and so
-  // does opening the drawer, which is the same navigation one step later.
-  useEffect(() => setOpen(null), [pathname]);
+  // Everything open belongs to the page you are on.
   useEffect(() => {
-    if (drawerOpen) setOpen(null);
-  }, [drawerOpen]);
+    setOpen(null);
+    setSearchOpen(false);
+    setDrawerOpen(false);
+  }, [pathname]);
 
-  const cancelClose = useCallback(() => {
+  useEffect(() => {
+    if (drawerOpen || searchOpen) setOpen(null);
+  }, [drawerOpen, searchOpen]);
+
+  // Give focus back to what opened a dialog once it closes.
+  useEffect(() => {
+    if (wasDrawer.current && !drawerOpen) menuBtn.current?.focus();
+    wasDrawer.current = drawerOpen;
+  }, [drawerOpen]);
+  useEffect(() => {
+    if (wasSearch.current && !searchOpen) searchBtn.current?.focus();
+    wasSearch.current = searchOpen;
+  }, [searchOpen]);
+
+  const cancelTimers = useCallback(() => {
     if (closeTimer.current !== undefined) window.clearTimeout(closeTimer.current);
+    if (openTimer.current !== undefined) window.clearTimeout(openTimer.current);
   }, []);
 
   const show = useCallback(
     (id: Open) => {
-      cancelClose();
+      cancelTimers();
       setOpen(id);
     },
-    [cancelClose]
+    [cancelTimers]
+  );
+
+  const showSoon = useCallback(
+    (id: Open) => {
+      cancelTimers();
+      if (open !== null) setOpen(id);
+      else openTimer.current = window.setTimeout(() => setOpen(id), OPEN_DELAY);
+    },
+    [cancelTimers, open]
   );
 
   const hideSoon = useCallback(() => {
-    cancelClose();
+    cancelTimers();
     closeTimer.current = window.setTimeout(() => setOpen(null), CLOSE_DELAY);
-  }, [cancelClose]);
+  }, [cancelTimers]);
 
   const hide = useCallback(() => {
-    cancelClose();
+    cancelTimers();
     setOpen(null);
-  }, [cancelClose]);
+  }, [cancelTimers]);
 
-  useEffect(() => cancelClose, [cancelClose]);
+  useEffect(() => cancelTimers, [cancelTimers]);
 
-  // Pressing anywhere off the bar retires the open menu. The panels are
-  // descendants of the bar in the document, so a press inside one does not match
-  // and the menu survives until the link in it navigates.
+  // Pressing anywhere off the header retires the open menu.
   useEffect(() => {
     if (!open) return;
     function onPointerDown(e: PointerEvent) {
@@ -141,283 +180,273 @@ export default function HeaderBar({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
-  const closeDrawer = useCallback(() => {
-    setDrawerOpen(false);
-    // The trigger is the only element that opened the dialog, so focus goes
-    // back to it when the dialog closes — whether by Esc, the close button,
-    // a backdrop press or a route change.
-    window.requestAnimationFrame(() => menuButtonRef.current?.focus());
-  }, []);
+  // After ArrowDown opens a panel, move focus into it once it has rendered.
+  useEffect(() => {
+    if (open && focusPanel.current === open) {
+      focusPanel.current = null;
+      const id = open === "account" ? "nav-panel-account" : `nav-panel-${open}`;
+      requestAnimationFrame(() => {
+        document.getElementById(id)?.querySelector<HTMLElement>("a[href], button")?.focus();
+      });
+    }
+  }, [open]);
+
+  const triggerFor = (id: Open): HTMLElement | null | undefined =>
+    id === "account" ? accountBtn.current : id ? chevrons.current[id] : null;
+
+  function onHeaderKeyDown(e: React.KeyboardEvent<HTMLElement>) {
+    if (e.key === "Escape" && open) {
+      const trigger = triggerFor(open);
+      hide();
+      trigger?.focus();
+      return;
+    }
+
+    const target = e.target as HTMLElement;
+    const inNav = target.closest("[data-primary-nav]");
+    if (inNav && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      const links = Array.from(inNav.querySelectorAll<HTMLElement>("[data-nav-link]"));
+      const here = links.findIndex((l) => l === target || l.parentElement?.contains(target));
+      if (here >= 0) {
+        e.preventDefault();
+        const next = links[(here + (e.key === "ArrowRight" ? 1 : -1) + links.length) % links.length];
+        next.focus();
+      }
+    }
+    if (inNav && e.key === "ArrowDown") {
+      const item = target.closest<HTMLElement>("[data-nav-item]");
+      const menu = item?.dataset.menu as NavMenu | undefined;
+      if (menu) {
+        e.preventDefault();
+        focusPanel.current = menu;
+        show(menu);
+      }
+    }
+  }
+
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   return (
     <>
-      <header
-        ref={headerRef}
-        className={clsx(
-          "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-[400ms] ease-editorial",
-          HEADER_H,
-          !isHome && "sm:top-8",
-          overlay
-            ? "border-b border-transparent text-bone on-dark"
-            : clsx(
-                "border-b border-ink/10 text-ink backdrop-blur-md",
-                "bg-bone/95 supports-[backdrop-filter]:bg-bone/90",
-                scrolled && "shadow-[0_20px_44px_-38px_rgb(20_18_15/0.55)]"
-              )
-        )}
-      >
-        {/* The seam: a hairline with a strand of beads sewn along it, so the bar
-            is joined to the page rather than sitting on top of it. */}
-        {!overlay && (
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px]">
-            <span className="bead-thread absolute inset-0 text-ink/30" />
-          </span>
-        )}
+      <AnnouncementBar promo={promo} />
 
-        <div className="shell flex h-full items-center gap-2 sm:gap-4 lg:gap-6">
-          <HeaderLogo tone={dark ? "dark" : "light"} condensed={scrolled && !overlay} />
+      <div className="sticky top-0 z-50">
+        <header
+          ref={headerRef}
+          onKeyDown={onHeaderKeyDown}
+          className={clsx(
+            "relative transition-[background-color,border-color,box-shadow] duration-300 ease-editorial",
+            BAR_H,
+            overlay
+              ? "border-b border-transparent bg-gradient-to-b from-ink/55 to-transparent text-bone on-dark"
+              : clsx(
+                  "border-b border-ink/10 bg-bone text-ink lg:bg-bone/95 lg:backdrop-blur-md",
+                  scrolled && "shadow-[0_18px_40px_-34px_rgb(20_18_15/0.55)]"
+                )
+          )}
+        >
+          {/* Below lg the bar is measured in px, not rem, so a phone's "larger text" setting
+                makes the words bigger but cannot make the bar's controls crowd out the logo. */}
+          <div className="shell flex h-full items-center gap-1 max-lg:!px-[clamp(12px,4vw,20px)] sm:gap-2 lg:gap-3">
+            <HeaderLogo tone={dark ? "dark" : "light"} condensed={scrolled && !overlay} />
 
-          {/* Hidden below lg, where the drawer takes over. */}
-          <nav aria-label="Primary" className="ml-auto hidden lg:block">
-            <ul className="flex items-center">
-              {PRIMARY_NAV.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                const panelId = item.menu ? `nav-panel-${item.menu}` : undefined;
-                const isOpen = item.menu !== undefined && open === item.menu;
+            {/* Hidden below lg, where the drawer takes over. */}
+            <nav aria-label="Primary" data-primary-nav="" className="ml-auto hidden lg:block">
+              <ul className="flex items-center">
+                {PRIMARY_NAV.map((item) => {
+                  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  const menu = item.menu;
+                  const panelId = menu ? `nav-panel-${menu}` : undefined;
+                  const isOpen = menu !== undefined && open === menu;
 
-                return (
-                  <li
-                    key={item.href}
-                    onMouseEnter={item.menu ? () => show(item.menu!) : undefined}
-                    onMouseLeave={item.menu ? hideSoon : undefined}
-                    onFocus={item.menu ? () => show(item.menu!) : undefined}
-                    onBlur={
-                      item.menu
-                        ? (e) => {
-                            if (!e.currentTarget.contains(e.relatedTarget as Node)) hideSoon();
-                          }
-                        : undefined
-                    }
-                  >
-                    <NavLinkItem
-                      item={item}
-                      active={active}
-                      open={isOpen}
-                      tone={dark ? "dark" : "light"}
-                      panelId={panelId}
-                    />
+                  return (
+                    <li
+                      key={item.href}
+                      className="relative"
+                      data-nav-item=""
+                      data-menu={menu}
+                      onPointerEnter={menu ? (e) => e.pointerType === "mouse" && showSoon(menu) : undefined}
+                      onPointerLeave={menu ? (e) => e.pointerType === "mouse" && hideSoon() : undefined}
+                    >
+                      <NavLinkItem
+                        item={item}
+                        active={active}
+                        open={isOpen}
+                        tone={dark ? "dark" : "light"}
+                        panelId={panelId}
+                        chevronRef={menu ? (el) => void (chevrons.current[menu] = el) : undefined}
+                        onToggle={menu ? () => (isOpen ? hide() : show(menu)) : undefined}
+                        onLinkClick={
+                          menu
+                            ? (e) => {
+                                // On a touch screen the first tap opens the panel; the second
+                                // (or the panel's own link) goes to the section.
+                                const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+                                if (touch && !isOpen) {
+                                  e.preventDefault();
+                                  show(menu);
+                                }
+                              }
+                            : undefined
+                        }
+                      />
 
-                    {item.menu === "collection" && (
-                      <HeaderPanel flush={isHome} id={panelId!} label="The Collection" open={isOpen}>
-                        {data ? (
-                          <CollectionMenu
-                            collections={data.collections}
-                            pieces={data.pieces}
-                            onNavigate={hide}
-                          />
-                        ) : (
-                          <p className="shell py-8 text-sm text-stone" role="status">
-                            Live collection details are temporarily unavailable.
-                          </p>
-                        )}
-                      </HeaderPanel>
-                    )}
+                      {menu === "collection" && (
+                        <HeaderPanel id={panelId!} label="The Collection" open={isOpen} width="w-[23.5rem]">
+                          {data ? (
+                            <CollectionMenu
+                              collectionLinks={data.collectionLinks}
+                              categories={data.categories}
+                              pieces={data.pieces}
+                              onNavigate={hide}
+                            />
+                          ) : (
+                            <p className="p-5 text-sm text-stone" role="status">
+                              Live collection details are temporarily unavailable.
+                            </p>
+                          )}
+                        </HeaderPanel>
+                      )}
 
-                    {item.menu === "communities" && (
-                      <HeaderPanel flush={isHome} id={panelId!} label="Communities" open={isOpen}>
-                        {data ? (
-                          <CommunitiesMenu communities={data.communities} onNavigate={hide} />
-                        ) : (
-                          <p className="shell py-8 text-sm text-stone" role="status">
-                            Live community details are temporarily unavailable.
-                          </p>
-                        )}
-                      </HeaderPanel>
-                    )}
+                      {menu === "communities" && (
+                        <HeaderPanel id={panelId!} label="Communities" open={isOpen} width="w-[22rem]">
+                          {data ? (
+                            <CommunitiesMenu communities={data.communities} onNavigate={hide} />
+                          ) : (
+                            <p className="p-5 text-sm text-stone" role="status">
+                              Live community details are temporarily unavailable.
+                            </p>
+                          )}
+                        </HeaderPanel>
+                      )}
 
-                    {item.menu === "impact" && (
-                      <HeaderPanel flush={isHome} id={panelId!} label="Impact" open={isOpen}>
-                        {data ? (
-                          <ImpactMenu impact={data.impact} open={isOpen} onNavigate={hide} />
-                        ) : (
-                          <p className="shell py-8 text-sm text-stone" role="status">
-                            Live impact details are temporarily unavailable.
-                          </p>
-                        )}
-                      </HeaderPanel>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+                      {menu === "impact" && (
+                        <HeaderPanel id={panelId!} label="Impact" open={isOpen} width="w-[22rem]">
+                          {data ? (
+                            <ImpactMenu impact={data.impact} open={isOpen} onNavigate={hide} />
+                          ) : (
+                            <p className="p-5 text-sm text-stone" role="status">
+                              Live impact details are temporarily unavailable.
+                            </p>
+                          )}
+                        </HeaderPanel>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
 
-          {/* The cluster. Beads, not buttons — see `beadControl`. */}
-          <div className={clsx("flex items-center gap-1 lg:ml-2", !overlay && "shrink-0")}>
-            <Link href="/search" aria-label="Search the collection" className={clsx("hidden rounded-full sm:grid", isHome && "hidden", beadControl(dark))}>
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="m20 20-4.2-4.2" />
-              </svg>
-            </Link>
-            {/* The cart stays in the header on phones so it is one tap away. */}
-            <Link
-              href="/cart"
-              aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
-              className={clsx("rounded-full", beadControl(dark))}
-            >
-              <svg
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+            {/* The cluster. Each control is a 44px target. */}
+            <div className="ml-auto flex shrink-0 items-center lg:ml-1">
+              <button
+                ref={searchBtn}
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search"
+                aria-haspopup="dialog"
+                aria-expanded={searchOpen}
+                aria-controls="site-search"
+                className={beadControl(dark, "max-[339px]:hidden")}
               >
-                <circle cx="9.5" cy="20" r="1.25" />
-                <circle cx="18" cy="20" r="1.25" />
-                <path d="M2.5 3h2l2.2 11.2a2 2 0 0 0 2 1.8h8.3a2 2 0 0 0 2-1.7L21 7H6" />
-              </svg>
-              {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-brand px-1 font-mono text-xs font-medium leading-none text-ink">
-                  {cartCount > 9 ? "9+" : cartCount}
-                </span>
+                <Icon name="search" size={20} strokeWidth={1.5} />
+              </button>
+
+              {user && (
+                <Link href="/account/wishlist" aria-label="Wishlist" className={clsx("hidden xl:grid", beadControl(dark))}>
+                  <Icon name="heart" size={20} strokeWidth={1.5} />
+                </Link>
               )}
-            </Link>
 
-            {/* Phone: the bell and the account trigger move into the drawer.
-                Four 44px controls plus the logo cannot fit at 320px. */}
-            {user && (
-              <div className="sm:hidden">
-                <NotificationBell
-                  items={notifications}
-                  unreadCount={unreadCount}
-                  tone={dark ? "dark" : "light"}
-                />
-              </div>
-            )}
-            {user && (
-              <div className="hidden sm:block">
-                <NotificationBell
-                  items={notifications}
-                  unreadCount={unreadCount}
-                  tone={dark ? "dark" : "light"}
-                />
-              </div>
-            )}
+              {user && (
+                <div className="hidden lg:block">
+                  <NotificationBell items={notifications} unreadCount={unreadCount} tone={dark ? "dark" : "light"} />
+                </div>
+              )}
 
-            {user && (
-              <Link
-                href={
-                  user.role === "ADMIN"
-                    ? "/admin"
-                    : user.role === "ARTISAN"
-                      ? "/artisan/dashboard"
-                      : "/account"
-                }
-                aria-label={`Your account — ${user.name}`}
-                className={clsx(
-                  "grid h-11 w-11 flex-none place-items-center rounded-full sm:hidden",
-                  "transition-colors duration-300 ease-editorial",
-                  dark ? "hover:bg-bone/12" : "hover:bg-ink/8"
-                )}
-              >
-                <UserAvatar
-                  name={user.name}
-                  src={user.avatarSrc}
-                  className="h-8 w-8"
-                  initialsClassName="text-xs"
-                />
-              </Link>
-            )}
-
-            {user ? (
-              <div
-                className="hidden sm:block"
-                onMouseEnter={() => show("account")}
-                onMouseLeave={hideSoon}
-                onFocus={() => show("account")}
-                onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node)) hideSoon();
-                }}
-              >
-                <AccountTrigger
-                  name={user.name}
-                  avatarSrc={user.avatarSrc}
-                  active={open === "account"}
-                  dark={dark}
-                  onClick={() => (open === "account" ? hide() : show("account"))}
-                />
-
-                <HeaderPanel
-                  id="nav-panel-account"
-                  label="Your account"
-                  open={open === "account"}
-                  align="card"
+              {user ? (
+                <div
+                  className="relative hidden lg:block"
+                  onPointerEnter={(e) => e.pointerType === "mouse" && showSoon("account")}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && hideSoon()}
                 >
-                  <AccountMenu
-                    user={user}
-                    unreadCount={unreadCount}
-                    onNavigate={hide}
-                    onSignOut={() => {
-                      hide();
-                      void onSignOut();
-                      router.refresh();
-                    }}
+                  <AccountTrigger
+                    buttonRef={accountBtn}
+                    name={user.name}
+                    avatarSrc={user.avatarSrc}
+                    active={open === "account"}
+                    dark={dark}
+                    onClick={() => (open === "account" ? hide() : show("account"))}
                   />
-                </HeaderPanel>
-              </div>
-            ) : (
-              <SignedOutLinks dark={dark} />
-            )}
 
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-expanded={drawerOpen}
-              aria-controls="site-menu"
-              aria-label="Open menu"
-              className={clsx(
-                "ml-1 inline-flex h-11 flex-none items-center gap-2 rounded-full px-3 lg:hidden",
-                "font-mono text-xs uppercase tracking-[0.12em] transition-colors duration-300 ease-editorial",
-                dark
-                  ? "text-bone/85 hover:bg-bone/12 hover:text-bone"
-                  : "text-ink/80 hover:bg-ink/8 hover:text-ink"
+                  <HeaderPanel id="nav-panel-account" label="Your account" open={open === "account"} align="end" width="w-[19rem]">
+                    <AccountMenu
+                      user={user}
+                      unreadCount={unreadCount}
+                      onNavigate={hide}
+                      onSignOut={() => {
+                        hide();
+                        void onSignOut();
+                        router.refresh();
+                      }}
+                    />
+                  </HeaderPanel>
+                </div>
+              ) : (
+                <SignedOutLinks dark={dark} />
               )}
-            >
-              <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
-                <path d="M0.5 1h15M0.5 6h15M0.5 11h15" stroke="currentColor" strokeWidth="1.4" />
-              </svg>
-            </button>
+
+              <Link
+                href="/cart"
+                aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
+                className={beadControl(dark)}
+              >
+                <Icon name="cart" size={20} strokeWidth={1.5} />
+                {cartCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 font-mono text-[0.75rem] font-medium leading-none text-bone"
+                  >
+                    {cartCount > 9 ? "9+" : cartCount}
+                  </span>
+                )}
+              </Link>
+
+              <button
+                ref={menuBtn}
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-expanded={drawerOpen}
+                aria-controls="site-menu"
+                aria-haspopup="dialog"
+                aria-label="Open menu"
+                className={clsx("lg:hidden", beadControl(dark))}
+              >
+                <Icon name="menu" size={22} strokeWidth={1.5} />
+              </button>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
+
+      <SearchPanel
+        id="site-search"
+        open={searchOpen}
+        onClose={closeSearch}
+        collections={data?.collectionLinks ?? []}
+        categories={data?.categories ?? []}
+      />
 
       <MobileMenu
         id="site-menu"
         open={drawerOpen}
         onClose={closeDrawer}
-        accountHref={
-          user?.role === "ADMIN"
-            ? "/admin"
-            : user?.role === "ARTISAN"
-              ? "/artisan/dashboard"
-              : "/account"
-        }
-        signedIn={Boolean(user)}
+        onSearch={() => setSearchOpen(true)}
+        user={user}
         unreadCount={unreadCount}
-        firstName={user?.name.split(" ")[0] ?? ""}
-        roleLabel={
-          user?.role === "ADMIN"
-            ? "Admin console"
-            : user?.role === "ARTISAN"
-              ? "Artisan dashboard"
-              : "Your account"
-        }
+        cartCount={cartCount}
+        data={data}
         onSignOut={() => {
           closeDrawer();
           void onSignOut();
@@ -428,18 +457,16 @@ export default function HeaderBar({
   );
 }
 
-/**
- * The account control: a disc holding the visitor's initial, their first name,
- * and a chevron that turns when the popover is open. The disc is a single bead
- * at the same size as the badge on the cart, so the cluster holds together.
- */
+/** The account control: the visitor's picture or initial, their first name from xl, and a chevron. */
 function AccountTrigger({
+  buttonRef,
   name,
   avatarSrc,
   active,
   dark,
   onClick
 }: {
+  buttonRef: React.RefObject<HTMLButtonElement>;
   name: string;
   avatarSrc?: string | null;
   active: boolean;
@@ -448,49 +475,33 @@ function AccountTrigger({
 }) {
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={onClick}
       aria-expanded={active}
       aria-controls="nav-panel-account"
-      aria-label={`Account — ${name}`}
+      aria-label={`Account, ${name}`}
       className={clsx(
-        "group flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-2",
-        "transition-colors duration-300 ease-editorial",
+        "group flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-1.5 xl:pl-1.5 xl:pr-3",
+        "transition-colors duration-200 ease-editorial",
         dark ? "hover:bg-bone/12" : "hover:bg-ink/8"
       )}
     >
       <UserAvatar
         name={name}
         src={avatarSrc}
-        className={clsx(
-          "h-7 w-7 transition-transform duration-[600ms] ease-editorial",
-          active ? "scale-105" : "group-hover:scale-105"
-        )}
-        initialsClassName="text-xs"
+        className={clsx("h-8 w-8 transition-transform duration-300 ease-editorial", active ? "scale-105" : "group-hover:scale-105")}
+        initialsClassName="text-[0.75rem]"
       />
-
-      <span
-        className={clsx(
-          "hidden text-[0.875rem] transition-colors duration-300 lg:block",
-          dark ? "text-bone/85" : "text-ink/80"
-        )}
-      >
+      <span className={clsx("hidden text-[0.9375rem] xl:block", dark ? "text-bone/90" : "text-ink/85")}>
         {name.split(" ")[0]}
       </span>
-
-      <svg
-        width="8"
-        height="8"
-        viewBox="0 0 8 8"
-        aria-hidden="true"
-        className={clsx(
-          "hidden flex-none transition-transform duration-300 ease-editorial lg:block",
-          dark ? "text-bone/50" : "text-stone",
-          active ? "rotate-180" : "rotate-0"
-        )}
-      >
-        <path d="M1 2.5 4 5.5l3-3" fill="none" stroke="currentColor" strokeWidth="1.3" />
-      </svg>
+      <Icon
+        name="chevronDown"
+        size={14}
+        strokeWidth={1.8}
+        className={clsx("hidden transition-transform duration-200 xl:block", dark ? "text-bone/60" : "text-ink/50", active && "rotate-180")}
+      />
     </button>
   );
 }
@@ -500,9 +511,16 @@ function SignedOutLinks({ dark }: { dark: boolean }) {
     <div className="hidden items-center lg:flex">
       <Link
         href="/login"
+        aria-label="Sign in"
+        className={clsx("xl:hidden", beadControl(dark))}
+      >
+        <Icon name="user" size={20} strokeWidth={1.5} />
+      </Link>
+      <Link
+        href="/login"
         className={clsx(
-          "rounded-full px-3 py-2 text-[0.875rem] transition-colors duration-300",
-          dark ? "text-bone/75 hover:bg-bone/12 hover:text-bone" : "text-stone hover:bg-ink/8 hover:text-ink"
+          "hidden min-h-11 items-center rounded-full px-3 text-[0.9375rem] transition-colors duration-200 xl:inline-flex",
+          dark ? "text-bone/85 hover:bg-bone/12 hover:text-bone" : "text-ink/75 hover:bg-ink/8 hover:text-ink"
         )}
       >
         Sign in
@@ -510,8 +528,8 @@ function SignedOutLinks({ dark }: { dark: boolean }) {
       <Link
         href="/register"
         className={clsx(
-          "ml-1 rounded-full px-4 py-2 text-[0.875rem] font-medium transition-colors duration-300",
-          dark ? "bg-bone text-ink hover:bg-brand" : "bg-brand text-bone hover:bg-brand-deep"
+          "ml-1 inline-flex min-h-11 items-center rounded-full px-4 text-[0.9375rem] font-medium transition-colors duration-200",
+          dark ? "bg-bone text-ink hover:bg-brand-tint" : "bg-brand text-bone hover:bg-brand-deep"
         )}
       >
         Join
