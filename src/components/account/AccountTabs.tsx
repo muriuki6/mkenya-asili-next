@@ -3,20 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
+import { AIcon, type AIconName } from "@/components/account/AccountBits";
 
-const tabs = [
-  { href: "/account", label: "Overview" },
-  { href: "/account/orders", label: "Orders" },
-  { href: "/account/wishlist", label: "Wishlist" },
-  { href: "/account/notifications", label: "Notifications" },
-  { href: "/account/settings", label: "Settings" }
+const tabs: { href: string; label: string; icon: AIconName }[] = [
+  { href: "/account", label: "Overview", icon: "grid" },
+  { href: "/account/orders", label: "Orders", icon: "bag" },
+  { href: "/account/wishlist", label: "Wishlist", icon: "heart" },
+  { href: "/account/notifications", label: "Notifications", icon: "bell" },
+  { href: "/account/settings", label: "Settings", icon: "gear" }
 ];
 
-/** Account sections. The current one is marked in red and announced as current. */
+/** Account sections as pills with icons. The current one is filled red and announced as current. */
 export function AccountTabs() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Account" className="tab-scroll -mx-4 mb-8 px-4 sm:mx-0 sm:px-0">
+    <nav aria-label="Account" className="tab-scroll -mx-4 mb-6 px-4 sm:mx-0 sm:px-0">
       <ul className="flex w-max gap-2">
         {tabs.map((t) => {
           const active = t.href === "/account" ? pathname === "/account" : pathname.startsWith(t.href);
@@ -26,10 +27,13 @@ export function AccountTabs() {
                 href={t.href}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
-                  "flex min-h-11 snap-start items-center whitespace-nowrap rounded-full px-5 text-sm font-medium transition-colors",
-                  active ? "bg-brand text-white shadow-[0_10px_20px_-12px_rgb(168_28_40/0.9)]" : "border border-[rgb(236_221_215)] bg-white text-ink/75 hover:border-brand/50 hover:text-brand-deep"
+                  "flex min-h-11 snap-start items-center gap-2 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium transition-colors sm:px-5",
+                  active
+                    ? "bg-brand text-white shadow-[0_10px_20px_-12px_rgb(var(--brand-deep-rgb)/0.9)]"
+                    : "bg-white text-ink ring-1 ring-ink/10 shadow-[0_8px_18px_-14px_rgb(var(--hair-rgb)/0.5)] hover:text-brand-deep hover:ring-brand/40"
                 )}
               >
+                <AIcon name={t.icon} size={18} className={active ? "text-white" : "text-brand"} />
                 {t.label}
               </Link>
             </li>

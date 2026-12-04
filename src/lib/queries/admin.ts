@@ -10,6 +10,7 @@ import {
   designs,
   bracelets,
   orders,
+  orderTracking,
   orderItems,
   impactInitiatives,
   users,
@@ -68,10 +69,12 @@ export async function getAdminDashboardStats() {
   const recentOrders = await db
     .select({
       id: orders.id,
+      orderRef: orders.orderRef,
       totalAmount: orders.totalAmount,
       currency: orders.currency,
       status: orders.status,
       createdAt: orders.createdAt,
+      paidAt: orders.paidAt,
       customerName: users.name
     })
     .from(orders)
@@ -342,25 +345,41 @@ export async function isSlugTaken(
 
 export async function getOrderStatusCounts() {
   const rows = await db.select({ status: orders.status, n: sql<number>`count(*)` }).from(orders).groupBy(orders.status);
+  const sales = await db.select({ currency: orders.currency, amount: sql<number>`coalesce(sum(${orders.totalAmount}), 0)` })
+    .from(orders).where(and(inArray(orders.status, ["PAID", "FULFILLED"]), sql`${orders.paidAt} is not null`)).groupBy(orders.currency);
   const c = { PENDING: 0, PAID: 0, FULFILLED: 0, CANCELLED: 0, total: 0 };
   for (const r of rows) { c[r.status as keyof typeof c] = Number(r.n); c.total += Number(r.n); }
-  return c;
+  return { ...c, paidSales: Object.fromEntries(sales.map((row) => [row.currency, Number(row.amount)])) as Record<string, number> };
 }
 
-export async function listOrders(page: number, status?: "PENDING" | "PAID" | "FULFILLED" | "CANCELLED") {
+export async function listOrders(page: number, status?: "PENDING" | "PAID" | "FULFILLED" | "CANCELLED", search?: string) {
+  const term = search?.trim().slice(0, 100);
+  const filters = [
+    status ? eq(orders.status, status) : undefined,
+    term ? or(
+      like(orders.orderRef, `%${term}%`),
+      like(orders.customerName, `%${term}%`),
+      like(users.name, `%${term}%`),
+      like(orders.customerEmail, `%${term}%`),
+      like(users.email, `%${term}%`),
+      like(orders.customerPhone, `%${term}%`)
+    ) : undefined
+  ].filter(Boolean);
+  const where = filters.length ? and(...filters) : undefined;
   const rows = await db
     .select({
       id: orders.id,
+      orderRef: orders.orderRef,
       status: orders.status,
       totalAmount: orders.totalAmount,
       currency: orders.currency,
       createdAt: orders.createdAt,
-      customerName: users.name,
-      customerEmail: users.email
+      customerName: sql<string>`coalesce(${orders.customerName}, ${users.name})`,
+      customerEmail: sql<string>`coalesce(${orders.customerEmail}, ${users.email})`
     })
     .from(orders)
     .innerJoin(users, eq(orders.userId, users.id))
-    .where(status ? eq(orders.status, status) : undefined)
+    .where(where)
     .orderBy(desc(orders.createdAt))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
@@ -373,7 +392,7 @@ export async function listOrders(page: number, status?: "PENDING" | "PAID" | "FU
     .orderBy(desc(orderItems.createdAt)) : [];
   const visualByOrder = new Map<string, { designName: string; colors: string }>();
   for (const item of visualRows) if (!visualByOrder.has(item.orderId)) visualByOrder.set(item.orderId, item);
-  const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(orders).where(status ? eq(orders.status, status) : undefined);
+  const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(orders).innerJoin(users, eq(orders.userId, users.id)).where(where);
   return { rows: rows.map((order) => ({ ...order, productVisual: visualByOrder.get(order.id) ?? null })), ...paginate(page, Number(count)) };
 }
 
@@ -381,6 +400,7 @@ export async function getAdminOrderDetail(orderId: string) {
   const [order] = await db
     .select({
       id: orders.id,
+      orderRef: orders.orderRef,
       status: orders.status,
       currency: orders.currency,
       totalAmount: orders.totalAmount,
@@ -394,9 +414,13 @@ export async function getAdminOrderDetail(orderId: string) {
       shippingLine1: orders.shippingLine1,
       shippingCity: orders.shippingCity,
       shippingCountry: orders.shippingCountry,
+      shippingCounty: orders.shippingCounty,
+      shippingInstructions: orders.shippingInstructions,
+      customerPhone: orders.customerPhone,
       createdAt: orders.createdAt,
-      customerName: users.name,
-      customerEmail: users.email
+      paidAt: orders.paidAt,
+      customerName: sql<string>`coalesce(${orders.customerName}, ${users.name})`,
+      customerEmail: sql<string>`coalesce(${orders.customerEmail}, ${users.email})`
     })
     .from(orders)
     .innerJoin(users, eq(orders.userId, users.id))
@@ -423,7 +447,9 @@ export async function getAdminOrderDetail(orderId: string) {
     .innerJoin(orderItems, eq(ledgerEntries.orderItemId, orderItems.id))
     .where(eq(orderItems.orderId, orderId));
 
-  return { order, items, ledger };
+  const tracking = await db.select().from(orderTracking).where(eq(orderTracking.orderId, orderId)).orderBy(desc(orderTracking.createdAt));
+
+  return { order, items, ledger, tracking };
 }
 
 // ---------------------------------------------------------------------

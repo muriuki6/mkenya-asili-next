@@ -58,7 +58,8 @@ export async function getInitiativesWithCommunity() {
       status: impactInitiatives.status,
       targetDate: impactInitiatives.targetDate,
       amountUSD: impactInitiatives.amountUSD,
-      communityName: communities.name
+      communityName: communities.name,
+      communitySlug: communities.slug
     })
     .from(impactInitiatives)
     .innerJoin(communities, eq(impactInitiatives.communityId, communities.id))

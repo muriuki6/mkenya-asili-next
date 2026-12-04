@@ -295,11 +295,25 @@ export const ADMIN_NAV: AdminNavEntry[] = [
     permission: "settings.view",
     items: [
       {
-        label: "General",
-        status: "coming",
+        label: "Overview",
+        href: "/admin/settings",
+        status: "live",
         permission: "settings.view",
-        blurb: "Platform-wide configuration.",
-        note: "Phase 7"
+        blurb: "Platform configuration and operational settings."
+      },
+      {
+        label: "Delivery methods",
+        href: "/admin/settings/shipping",
+        status: "live",
+        permission: "settings.view",
+        blurb: "Shipping options, prices and availability at checkout."
+      },
+      {
+        label: "Notification wording",
+        href: "/admin/settings/templates",
+        status: "live",
+        permission: "settings.view",
+        blurb: "Customer email and notification templates."
       }
     ]
   }

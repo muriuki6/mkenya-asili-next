@@ -10,6 +10,7 @@ export async function getUserWishlist(userId: string) {
       designId: designs.id,
       designSlug: designs.slug,
       designName: designs.name,
+      designColors: designs.colors,
       artisanName: artisanProfiles.name,
       communityName: communities.name,
       priceUSD: bracelets.priceUSD

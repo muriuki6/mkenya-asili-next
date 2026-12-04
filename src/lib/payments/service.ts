@@ -15,7 +15,7 @@ const store = makePaymentStore(db);
 
 export class PaymentError extends Error {}
 
-type OrderRef = { id: string; totalAmount: number; currency: "USD" | "KES" };
+type OrderRef = { id: string; totalAmount: number; totalAmountMinor?: number; currency: "USD" | "KES" };
 
 async function newPayment(order: OrderRef, provider: string, method: string, attempt = 1) {
   if (order.currency !== "KES") throw new PaymentError("Payments are taken in Kenyan shillings.");
@@ -25,7 +25,7 @@ async function newPayment(order: OrderRef, provider: string, method: string, att
       orderId: order.id,
       provider,
       method,
-      amountMinor: toMinor(order.totalAmount),
+      amountMinor: order.totalAmountMinor ?? toMinor(order.totalAmount),
       currency: "KES",
       fxRateToKes: USD_TO_KES_RATE,
       idempotencyKey: `${provider}:${order.id}:${attempt}`

@@ -471,20 +471,11 @@ export const journeyEvents = sqliteTable(
 // ---------------------------------------------------------------------------
 
 /**
- * status: 'PENDING' | 'PAID' | 'FULFILLED' | 'CANCELLED'
- *
- * These four are kept verbatim. They are the states the application has always
- * had, `order-actions.ts` writes them, and the account area and the admin both
- * read them. Renaming them to a richer vocabulary ("CONFIRMED", "SHIPPED") would
- * mean inventing a fulfilment process — there is no carrier integration, no
- * dispatch scan and no tracking number anywhere in this codebase, so a
- * "SHIPPED" status would be a claim nothing backs up.
- *
- * Payment is deliberately absent as a separate concept. No payment gateway is
- * integrated, so there is no provider, no transaction id and no webhook to
- * store. The `PAID` that checkout writes means "the order was accepted and the
- * pieces are committed", and the admin UI says so rather than implying money
- * moved.
+ * Order acceptance/payment uses the established four coarse values. Detailed
+ * fulfilment milestones and dispatch references live in `order_tracking`;
+ * payment attempts and provider confirmations live in `payments`. `paidAt` is
+ * set only after a verified provider settlement or an authorized manual
+ * confirmation, so an order being created never claims payment succeeded.
  */
 /** currency: 'USD' | 'KES' */
 export const orders = sqliteTable(
@@ -494,9 +485,18 @@ export const orders = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references((): AnySQLiteColumn => users.id),
+    /** Human-friendly reference. Null only for legacy rows until migration backfill completes. */
+    orderRef: text("order_ref"),
+    checkoutKey: text("checkout_key"),
     status: text("status").notNull().default("PAID").$type<"PENDING" | "PAID" | "FULFILLED" | "CANCELLED">(),
     currency: text("currency").notNull().default("USD").$type<"USD" | "KES">(),
     totalAmount: real("total_amount").notNull(),
+    /** Authoritative integer minor-unit snapshots; REAL columns remain for legacy readers. */
+    totalAmountMinor: integer("total_amount_minor"),
+    subtotalAmountMinor: integer("subtotal_amount_minor"),
+    shippingAmountMinor: integer("shipping_amount_minor"),
+    taxAmountMinor: integer("tax_amount_minor"),
+    discountAmountMinor: integer("discount_amount_minor"),
     /** Breakdown, in the order's currency. Null on orders placed before these existed. */
     subtotalAmount: real("subtotal_amount"),
     shippingAmount: real("shipping_amount").notNull().default(0),
@@ -508,14 +508,38 @@ export const orders = sqliteTable(
     shippingLine1: text("shipping_line1").notNull(),
     shippingCity: text("shipping_city").notNull(),
     shippingCountry: text("shipping_country").notNull(),
+    customerEmail: text("customer_email"),
+    customerName: text("customer_name"),
+    customerPhone: text("customer_phone"),
+    shippingCounty: text("shipping_county"),
+    shippingInstructions: text("shipping_instructions"),
+    /** Set only after provider settlement or an authorized manual confirmation. */
+    paidAt: integer("paid_at", { mode: "timestamp" }),
     createdAt: createdAt(),
     updatedAt: integer("updated_at", { mode: "timestamp" })
       .notNull()
       .$defaultFn(() => new Date())
   },
   (t) => ({
+    refIdx: uniqueIndex("orders_order_ref_idx").on(t.orderRef),
+    checkoutKeyIdx: uniqueIndex("orders_checkout_key_idx").on(t.checkoutKey),
     userIdx: index("orders_user_idx").on(t.userId),
     statusIdx: index("orders_status_idx").on(t.status)
+  })
+);
+
+/** Persistent signed-in cart. Bracelet rows represent unique, one-off inventory units. */
+export const cartItems = sqliteTable(
+  "cart_items",
+  {
+    id: id(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    braceletId: text("bracelet_id").notNull().references(() => bracelets.id, { onDelete: "cascade" }),
+    createdAt: createdAt()
+  },
+  (t) => ({
+    userBraceletIdx: uniqueIndex("cart_items_user_bracelet_idx").on(t.userId, t.braceletId),
+    userIdx: index("cart_items_user_idx").on(t.userId)
   })
 );
 
@@ -530,6 +554,9 @@ export const orderItems = sqliteTable(
       .notNull()
       .references(() => bracelets.id),
     unitPrice: real("unit_price").notNull(),
+    unitPriceMinor: integer("unit_price_minor"),
+    /** Catalogue-currency price snapshot for impact accounting after later edits. */
+    unitPriceUSD: real("unit_price_usd"),
     createdAt: createdAt()
   },
   (t) => ({
@@ -1326,6 +1353,7 @@ export const orderTracking = sqliteTable(
         | "PENDING"
         | "CONFIRMED"
         | "PROCESSING"
+        | "READY_FOR_DISPATCH"
         | "SHIPPED"
         | "DELIVERED"
         | "CANCELLED"

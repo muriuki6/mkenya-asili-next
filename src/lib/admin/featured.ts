@@ -14,6 +14,7 @@ import {
 import { assertPermission } from "@/lib/admin/actor";
 import { recordChange } from "@/lib/admin/audit";
 import { CONTENT_LIVE } from "@/lib/queries/content";
+import type { DbSlot } from "@/lib/featured-slots";
 
 /**
  * What the platform promotes, and in what order.
@@ -56,45 +57,73 @@ function fail(message: string): never {
   throw new FeaturedError(message);
 }
 
-export const FEATURED_SLOTS = [
+export type FeaturedSlotKey =
+  | "STORY"
+  | "PRODUCT"
+  | "ARTISAN"
+  | "COMMUNITY"
+  | "COLLECTION"
+  | "NEWLY_ADDED";
+
+type SlotDefinition = {
+  key: FeaturedSlotKey;
+  label: string;
+  article: string;
+  blurb: string;
+  public: string;
+  /** Overrides the default "Promote a <label>" wording of the picker. */
+  promoteLabel?: string;
+  /** Overrides MAX_PER_SLOT for this kind. */
+  max?: number;
+};
+
+export const FEATURED_SLOTS: readonly SlotDefinition[] = [
   {
-    key: "STORY" as const,
+    key: "NEWLY_ADDED",
+    label: "Newly Added",
+    article: "a",
+    blurb:
+      "Pieces shown in the Newly Added row at the top of the homepage on phones and tablets. Pick the pieces, put them in order, hide one for a while, or remove it. A sold piece drops out of the row by itself.",
+    public: "/",
+    promoteLabel: "Add a piece to Newly Added",
+    max: 12
+  },
+  {
+    key: "STORY",
     label: "Story",
     article: "a",
     blurb: "An entry from the journal, promoted at the top of the journal and the homepage.",
     public: "/journal"
   },
   {
-    key: "PRODUCT" as const,
+    key: "PRODUCT",
     label: "Piece",
     article: "a",
     blurb: "One specific bracelet, promoted by its code. A sold piece stops being promoted.",
     public: "/shop"
   },
   {
-    key: "ARTISAN" as const,
+    key: "ARTISAN",
     label: "Artisan",
     article: "an",
     blurb: "A maker, promoted with their community.",
     public: "/artisans"
   },
   {
-    key: "COMMUNITY" as const,
+    key: "COMMUNITY",
     label: "Community",
     article: "a",
     blurb: "A place, promoted by name.",
     public: "/communities"
   },
   {
-    key: "COLLECTION" as const,
+    key: "COLLECTION",
     label: "Collection",
     article: "a",
     blurb: "A collection name, such as the Heritage Collection. A label on the pieces, not a record of its own.",
     public: "/shop"
   }
 ];
-
-export type FeaturedSlotKey = (typeof FEATURED_SLOTS)[number]["key"];
 
 export const isFeaturedSlot = (v: string): v is FeaturedSlotKey =>
   FEATURED_SLOTS.some((s) => s.key === v);
@@ -107,6 +136,10 @@ export const isFeaturedSlot = (v: string): v is FeaturedSlotKey =>
  * enough that nobody hits it by accident.
  */
 export const MAX_PER_SLOT = 6;
+
+/** The limit for one kind: its own `max`, else the shared default. */
+export const maxForSlot = (key: FeaturedSlotKey): number =>
+  FEATURED_SLOTS.find((s) => s.key === key)?.max ?? MAX_PER_SLOT;
 
 // ---------------------------------------------------------------------------
 // Resolution
@@ -156,7 +189,7 @@ export async function listFeaturedCandidates(slot: FeaturedSlotKey) {
       .orderBy(desc(contentEntries.publishedAt), desc(contentEntries.createdAt));
   }
 
-  if (slot === "PRODUCT") {
+  if (slot === "PRODUCT" || slot === "NEWLY_ADDED") {
     return db
       .select({
         id: bracelets.id,
@@ -229,7 +262,7 @@ function hrefFor(
   row: { slug?: string | null; code?: string | null; collection?: string | null }
 ): string {
   if (slot === "STORY") return `/journal/${row.slug ?? ""}`;
-  if (slot === "PRODUCT") return `/shop/${row.code ?? ""}`;
+  if (slot === "PRODUCT" || slot === "NEWLY_ADDED") return `/shop/${row.code ?? ""}`;
   if (slot === "ARTISAN" || slot === "COMMUNITY") return `/communities/${row.slug ?? ""}`;
   return `/shop?collection=${encodeURIComponent(row.collection ?? "")}`;
 }
@@ -282,7 +315,7 @@ async function resolveEntities(
     return out;
   }
 
-  if (slot === "PRODUCT") {
+  if (slot === "PRODUCT" || slot === "NEWLY_ADDED") {
     const rows = await db
       .select({
         id: bracelets.id,
@@ -300,7 +333,7 @@ async function resolveEntities(
       out.set(row.id, {
         label: row.label,
         sublabel: row.sublabel,
-        href: hrefFor("PRODUCT", row),
+        href: hrefFor(slot, row),
         promotable: inStock,
         blockedReason: inStock
           ? null
@@ -543,14 +576,16 @@ export async function setFeatured(input: {
   }
 
   const sameKind = all.filter((s) => s.slot === input.slot);
-  if (sameKind.length >= MAX_PER_SLOT) {
-    fail(`A ${input.slot.toLowerCase()} slot can promote at most ${MAX_PER_SLOT} things. Take one off the list first.`);
+  const limit = maxForSlot(input.slot);
+  if (sameKind.length >= limit) {
+    const name = FEATURED_SLOTS.find((s) => s.key === input.slot)?.label ?? input.slot;
+    fail(`${name} can hold at most ${limit} things. Take one off the list first.`);
   }
 
   const [created] = await db
     .insert(featuredSlots)
     .values({
-      slot: input.slot,
+      slot: input.slot as DbSlot,
       entityId,
       note,
       // New promotions go on the end, live. Re-ordering is a separate, deliberate

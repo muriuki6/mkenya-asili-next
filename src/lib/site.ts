@@ -86,6 +86,30 @@ export const BUSINESS = {
   address: clean(process.env.NEXT_PUBLIC_BUSINESS_ADDRESS)
 } as const;
 
+/** An optional public profile link. Only a well-formed http(s) address is kept; anything else is dropped. */
+const profileUrl = (v: string | undefined) => {
+  const c = clean(v);
+  if (!c) return undefined;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(c) ? c : `https://${c}`);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Social profiles, shown in the footer only when set. Nothing is invented: with
+ * none configured, no social icon appears.
+ */
+export const SOCIAL = {
+  instagram: profileUrl(process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM),
+  facebook: profileUrl(process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK),
+  x: profileUrl(process.env.NEXT_PUBLIC_SOCIAL_X),
+  tiktok: profileUrl(process.env.NEXT_PUBLIC_SOCIAL_TIKTOK),
+  youtube: profileUrl(process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE)
+} as const;
+
 export const hasContactDetails = Boolean(BUSINESS.email || BUSINESS.phone || BUSINESS.whatsapp || BUSINESS.address);
 
 /** Optional analytics. Nothing loads unless one of these is set AND the visitor consents. */

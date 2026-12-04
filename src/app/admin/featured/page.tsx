@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   FEATURED_SLOTS,
-  MAX_PER_SLOT,
+  maxForSlot,
   getFeaturedCounts,
   listFeaturedCandidates,
   listFeaturedSlots
@@ -91,7 +91,8 @@ export default async function AdminFeaturedPage({
           const count = counts[kind.key];
           const options = candidates[kind.key];
           const promoted = new Set(group.map((s) => s.entityId));
-          const full = count.total >= MAX_PER_SLOT;
+          const limit = maxForSlot(kind.key);
+          const full = count.total >= limit;
 
           return (
             <section key={kind.key} aria-labelledby={`slot-${kind.key}`} className="border-t border-ink/15 pt-7">
@@ -109,7 +110,7 @@ export default async function AdminFeaturedPage({
                     {count.live} live
                   </Badge>
                   <Badge tone="quiet">
-                    {count.total} of {MAX_PER_SLOT}
+                    {count.total} of {limit}
                   </Badge>
                 </div>
               </div>
@@ -278,7 +279,7 @@ export default async function AdminFeaturedPage({
                 >
                   <input type="hidden" name="slot" value={kind.key} />
                   <Field
-                    label={`Promote ${kind.article} ${kind.label.toLowerCase()}`}
+                    label={kind.promoteLabel ?? `Promote ${kind.article} ${kind.label.toLowerCase()}`}
                     htmlFor={`promote-${kind.key}`}
                     className="min-w-[16rem] flex-1"
                     hint={
@@ -341,7 +342,7 @@ export default async function AdminFeaturedPage({
         <Link href="/shop" className="underline underline-offset-4">
           the shop
         </Link>
-        . Nothing promoted here is visible until it is also published or in stock.
+        . Pieces in <strong className="font-medium text-ink">Newly Added</strong> appear in a row at the top of the homepage on phones and tablets only. Nothing promoted here is visible until it is also published or in stock.
       </p>
     </div>
   );

@@ -15,6 +15,8 @@ export type CurrentUser = {
   id: string;
   name: string;
   email: string;
+  phone?: string | null;
+  county?: string | null;
   role: "CUSTOMER" | "ARTISAN" | "ADMIN";
   /**
    * Account state, as of this request. Optional because it is read from a
@@ -106,6 +108,8 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       id: users.id,
       name: users.name,
       email: users.email,
+      phone: users.phone,
+      county: users.county,
       role: users.role,
       status: users.status,
       disabledAt: users.disabledAt,

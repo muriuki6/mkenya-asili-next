@@ -8,6 +8,7 @@ import { fontVariables } from "@/lib/fonts";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { SiteBackdrop } from "@/components/layout/SiteBackdrop";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { MainFrame } from "@/components/layout/MainFrame";
 import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { Analytics } from "@/components/consent/Analytics";
@@ -41,7 +42,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover" as const,
-  themeColor: "#F7F3EA", // Warm Ivory — the token, verbatim
+  themeColor: "#FFFFFF", // the page ground is white now
   colorScheme: "light"
 };
 
@@ -94,6 +95,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteHeader user={user} cartCount={cartCount} unreadCount={unreadCount} />
       <MainFrame>{children}</MainFrame>
       <SiteFooter />
+      <MobileTabBar unreadCount={unreadCount} />
       <ConsentBanner enabled={hasOptionalScripts} />
       <Analytics gaId={ANALYTICS.gaId} plausibleDomain={ANALYTICS.plausibleDomain} />
     </>

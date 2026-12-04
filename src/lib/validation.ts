@@ -110,10 +110,21 @@ export const passwordChangeSchema = z
   });
 
 export const checkoutSchema = z.object({
+  checkoutKey: z.string().uuid("Refresh checkout and try again"),
   shippingName: z.string().trim().min(2, "Enter the recipient's name"),
   shippingLine1: z.string().trim().min(3, "Enter a street address"),
   shippingCity: z.string().trim().min(2, "Enter a city"),
+  shippingCounty: z.string().trim().min(2, "Enter a county"),
   shippingCountry: z.string().trim().min(2, "Enter a country"),
+  customerPhone: z.string().trim().transform((raw, ctx) => {
+    const value = normalizePhone(raw);
+    if (!value) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Enter a valid phone number, e.g. 0712 345 678" });
+      return z.NEVER;
+    }
+    return value;
+  }),
+  shippingInstructions: z.string().trim().max(500, "Delivery instructions must be 500 characters or fewer"),
   currency: z.enum(["USD", "KES"])
 });
 

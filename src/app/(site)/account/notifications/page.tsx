@@ -4,8 +4,9 @@ import { getUserNotifications } from "@/lib/queries/account";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { formatDate } from "@/lib/money";
-import NotificationRow from "@/components/account/NotificationRow";
+import NotificationsFeed from "@/components/account/NotificationsFeed";
 import MarkAllReadButton from "@/components/account/MarkAllReadButton";
+import { AccountHeading, IconBadge } from "@/components/account/AccountBits";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -17,34 +18,35 @@ export default async function NotificationsPage({
   const user = await requireUser("/account/notifications");
   const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
   const { notifications, totalPages } = await getUserNotifications(user.id, page);
-  const hasUnread = notifications.some((n) => !n.isRead);
+  const unread = notifications.filter((n) => !n.isRead).length;
 
   return (
-    <div className="max-w-2xl">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Notifications</h1>
-        {hasUnread && <MarkAllReadButton />}
+    <div className="space-y-5">
+      <div className="flex items-center gap-4">
+        <IconBadge name="bell" size={56} iconSize={26} />
+        <span aria-hidden="true" className="hidden h-12 w-px flex-none bg-brand/30 sm:block" />
+        <AccountHeading
+          className="min-w-0 flex-1"
+          title="Notifications"
+          lede={unread > 0 ? `${unread} unread on this page` : "You’re all caught up"}
+          right={unread > 0 ? <MarkAllReadButton /> : undefined}
+        />
       </div>
 
       {notifications.length === 0 ? (
-        <div className="mt-6">
-          <EmptyState title="No notifications yet" body="Orders, rewards and impact updates will show up here." />
-        </div>
+        <EmptyState title="No notifications yet" body="Orders, rewards and impact updates will show up here." />
       ) : (
         <>
-          <ul className="mt-6 divide-y divide-ink/15 border-y border-ink/15">
-            {notifications.map((n) => (
-              <NotificationRow
-                key={n.id}
-                id={n.id}
-                type={n.type}
-                title={n.title}
-                body={n.body}
-                isRead={n.isRead}
-                date={formatDate(n.createdAt)}
-              />
-            ))}
-          </ul>
+          <NotificationsFeed
+            rows={notifications.map((n) => ({
+              id: n.id,
+              type: n.type,
+              title: n.title,
+              body: n.body,
+              isRead: n.isRead,
+              date: formatDate(n.createdAt)
+            }))}
+          />
           <Pagination page={page} totalPages={totalPages} basePath="/account/notifications" />
         </>
       )}

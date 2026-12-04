@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Field, TextInput } from "@/components/ui/Field";
+import { Field, TextInput } from "@/components/account/SettingsFields";
 
 /**
  * A password input with a show/hide control and, optionally, a live checklist

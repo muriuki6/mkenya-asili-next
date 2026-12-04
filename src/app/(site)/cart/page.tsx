@@ -11,12 +11,15 @@ import { formatUSD, formatKes, usdToKes } from "@/lib/money";
 import RemoveFromCartButton from "@/components/shop/RemoveFromCartButton";
 import { SummaryDisclosure } from "@/components/shop/SummaryDisclosure";
 import { MobileCheckoutBar } from "@/components/shop/MobileCheckoutBar";
+import { ClearCartButton } from "@/components/shop/ClearCartButton";
 
 export const metadata: Metadata = { title: "Your cart" };
 
-export default async function CartPage() {
-  const items = await getCartItems();
-  const total = items.reduce((sum, i) => sum + i.priceUSD, 0);
+export default async function CartPage({ searchParams }: { searchParams: { error?: string } }) {
+  const items = await getCartItems({ includeUnavailable: true });
+  const availableItems = items.filter((item) => item.available);
+  const hasUnavailable = availableItems.length !== items.length;
+  const total = availableItems.reduce((sum, i) => sum + i.priceUSD, 0);
   const count = items.length;
   // Each item shows its own primary photograph; the drawn colourway is only the fallback.
   const photos = new Map<string, { id: string; alt: string } | null>();
@@ -29,7 +32,7 @@ export default async function CartPage() {
     <>
       <PageHeader
         eyebrow="Your cart"
-        title={count > 0 ? `${count} ${count === 1 ? "piece" : "pieces"}, reserved for you.` : "Nothing in your cart yet."}
+        title={count > 0 ? `${count} ${count === 1 ? "piece" : "pieces"} in your cart.` : "Nothing in your cart yet."}
         lede="Each bracelet in here is a unique, one-off piece. Nothing is restocked, so an item in your cart is an item that will not come back."
         meta={count > 0 ? <>{formatUSD(total)} before shipping</> : undefined}
         aside={
@@ -47,7 +50,8 @@ export default async function CartPage() {
       />
 
       <Container className="pb-32 lg:pb-24">
-        {items.length === 0 ? (
+        {searchParams.error && <p role="alert" className="mb-6 rounded-xl border border-danger/25 bg-danger/5 p-4 text-sm text-danger">{searchParams.error}</p>}
+            {items.length === 0 ? (
           <ul className="mt-2 grid gap-6 border-t border-ink/12 pt-10 sm:grid-cols-3">
             {[
               { t: "One of a kind", b: "Every bracelet is made once. Nothing is restocked." },
@@ -68,6 +72,7 @@ export default async function CartPage() {
         ) : (
           <div className="mt-4 grid gap-8 md:grid-cols-[minmax(0,1fr)_20rem] md:gap-12 lg:gap-20">
             <section aria-label="Items in your cart">
+              {hasUnavailable && <p role="status" className="mb-4 rounded-xl border border-danger/25 bg-danger/5 p-4 text-sm text-danger">Some pieces in your cart have sold since you added them. Remove those pieces before checkout.</p>}
               <ul className="space-y-4">
                 {items.map((item) => (
                   <li
@@ -101,6 +106,7 @@ export default async function CartPage() {
                       <p className="mt-2 text-[0.9375rem] text-stone">
                         By {item.artisanName} &middot; {item.communityName}
                       </p>
+                      {!item.available && <p className="mt-3 font-mono text-label uppercase tracking-wider text-danger">No longer available</p>}
                       <p className="mt-4">
                         <Link
                           href={`/shop/${item.code}`}
@@ -109,11 +115,12 @@ export default async function CartPage() {
                           Read what this pattern means &nearr;
                         </Link>
                       </p>
+                      <p className="mt-3 font-mono text-label uppercase tracking-wider text-stone">Quantity 1 · one-off piece</p>
                     </div>
 
                     <div className="flex w-full items-baseline justify-between gap-4 sm:w-auto sm:flex-col sm:items-end">
                       <span className="font-display text-[1.3rem] tabular-nums text-ink">
-                        {formatUSD(item.priceUSD)}
+                        {item.available ? formatUSD(item.priceUSD) : "Unavailable"}
                       </span>
                       <span className="font-mono text-xs text-stone">{formatKes(usdToKes(item.priceUSD))}</span>
                       <RemoveFromCartButton braceletId={item.id} />
@@ -130,6 +137,7 @@ export default async function CartPage() {
                   Keep browsing
                 </Link>
               </p>
+              <div className="mt-4"><ClearCartButton /></div>
             </section>
 
             {/* ── Summary ── */}
@@ -162,9 +170,7 @@ export default async function CartPage() {
                 </dl>
 
                 <div className="mt-8">
-                  <LinkButton href="/checkout" size="lg" className="w-full">
-                    Proceed to checkout
-                  </LinkButton>
+                  {hasUnavailable ? <p className="text-sm text-danger">Remove unavailable pieces to continue to checkout.</p> : <LinkButton href="/checkout" size="lg" className="w-full">Proceed to checkout</LinkButton>}
                 </div>
 
                 {/* What the money becomes, before the sale rather than after. */}
@@ -198,7 +204,7 @@ export default async function CartPage() {
         )}
       </Container>
 
-      {count > 0 && <MobileCheckoutBar href="/checkout" label="Proceed to checkout" amount={formatUSD(total)} />}
+      {count > 0 && !hasUnavailable && <MobileCheckoutBar href="/checkout" label="Proceed to checkout" amount={formatUSD(total)} />}
     </>
   );
 }

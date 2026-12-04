@@ -31,8 +31,8 @@ export function HeaderLogo({
     >
       <Seal
         tone={tone}
-        size={condensed ? 27 : 30}
-        className="max-sm:!h-[clamp(26px,8vw,30px)] max-sm:!w-[clamp(26px,8vw,30px)] transition-[width,height] duration-500 ease-editorial"
+        size={condensed ? 36 : 42}
+        className="max-sm:!h-[clamp(26px,8vw,30px)] max-sm:!w-[clamp(26px,8vw,30px)] sm:max-[1439px]:!h-[32px] sm:max-[1439px]:!w-[32px] transition-[width,height] duration-500 ease-editorial"
         ringClassName="origin-center transition-transform duration-[1600ms] ease-editorial group-hover/logo:rotate-[24deg]"
       />
 
@@ -43,8 +43,8 @@ export function HeaderLogo({
             // Sized from the screen width below `sm`, so every phone gets the same lockup
             // and the wordmark never pushes the buttons off the bar.
             condensed
-              ? "text-[clamp(16px,5vw,19px)] sm:text-[1.18rem]"
-              : "text-[clamp(17px,5.4vw,20.5px)] sm:text-[1.28rem]",
+              ? "text-[clamp(16px,5vw,19px)] sm:text-[1.18rem] min-[1440px]:text-[1.3rem]"
+              : "text-[clamp(17px,5.4vw,20.5px)] sm:text-[1.28rem] min-[1440px]:text-[1.45rem]",
             tone === "dark" ? "text-bone" : "text-ink"
           )}
         >
@@ -53,9 +53,9 @@ export function HeaderLogo({
 
         <span
           className={clsx(
-            "mt-1 font-mono text-xs uppercase leading-none transition-[letter-spacing,color,opacity] duration-500 ease-editorial",
-            "tracking-[0.19em] group-hover/logo:tracking-[0.235em] max-sm:hidden lg:max-xl:hidden",
-            tone === "dark" ? "text-brand-tint/85" : "text-brand/80"
+            "mt-1.5 text-[0.6875rem] font-medium uppercase leading-none transition-[letter-spacing,color,opacity] duration-500 ease-editorial",
+            "tracking-[0.07em] group-hover/logo:tracking-[0.1em] max-sm:hidden lg:max-[1439px]:hidden",
+            tone === "dark" ? "text-brand-tint/90" : "text-brand"
           )}
         >
           Kenyan identity, documented

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TextArea } from "@/components/ui/Field";
+import { TextArea } from "@/components/account/SettingsFields";
 
 /** The "My story" box, with a live count so the 280-character limit is never a surprise. */
 export function BioField({ defaultValue }: { defaultValue: string }) {
@@ -14,7 +14,7 @@ export function BioField({ defaultValue }: { defaultValue: string }) {
         defaultValue={defaultValue}
         maxLength={280}
         rows={4}
-        className="min-h-[110px]"
+        className="min-h-[130px]"
         describedBy="bio-count"
         onChange={(e) => setLen(e.target.value.length)}
       />

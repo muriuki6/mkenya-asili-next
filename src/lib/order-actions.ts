@@ -1,22 +1,24 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { randomBytes } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { withBusyRetry } from "@/db/retry";
 import { db } from "@/db/client";
-import { orders, orderItems, ledgerEntries, bracelets, discountCodes } from "@/db/schema";
+import { orders, orderItems, bracelets, discountCodes, orderTracking } from "@/db/schema";
 import { computeTotals, discountAmountUSD, discountProblem, shippingFor } from "@/lib/pricing";
 import { activeShipping, findDiscount, getSettings, minOrderUSD, taxRule } from "@/lib/settings";
 import { checkoutSchema } from "@/lib/validation";
 import { getCurrentUser } from "@/lib/auth";
 import { getCartItems } from "@/lib/cart";
 import { clearCartCookie } from "@/lib/cart-actions";
-import { splitAmount, receiptAmount } from "@/lib/money";
+import { receiptAmount } from "@/lib/money";
 import { recordSaleMovement } from "@/lib/inventory";
 import { notify } from "@/lib/notify";
 import { renderTemplate } from "@/lib/templates";
 import { availableMethods, paymentsEnabled } from "@/lib/payments/config";
 import { normaliseKenyanMsisdn } from "@/lib/payments/phone";
+import { toMinor } from "@/lib/payments/money";
 import { PaymentError, startCardPayment, startMpesaPayment } from "@/lib/payments/service";
 
 export async function placeOrderAction(formData: FormData) {
@@ -24,10 +26,14 @@ export async function placeOrderAction(formData: FormData) {
   if (!user) redirect("/login?next=/checkout");
 
   const raw = {
+    checkoutKey: String(formData.get("checkoutKey") ?? ""),
     shippingName: String(formData.get("shippingName") ?? ""),
     shippingLine1: String(formData.get("shippingLine1") ?? ""),
     shippingCity: String(formData.get("shippingCity") ?? ""),
+    shippingCounty: String(formData.get("shippingCounty") ?? ""),
     shippingCountry: String(formData.get("shippingCountry") ?? ""),
+    customerPhone: String(formData.get("customerPhone") ?? ""),
+    shippingInstructions: String(formData.get("shippingInstructions") ?? ""),
     currency: String(formData.get("currency") ?? "USD")
   };
   // When a payment provider is configured, checkout takes REAL payment: the order is
@@ -51,10 +57,11 @@ export async function placeOrderAction(formData: FormData) {
     redirect(`/checkout?error=${msg}`);
   }
 
-  const items = await getCartItems();
+  const items = await getCartItems({ includeUnavailable: true });
   if (items.length === 0) {
     redirect("/cart?error=" + encodeURIComponent("Your cart is empty."));
   }
+  if (items.some((item) => !item.available)) redirect(`/cart?error=${encodeURIComponent("A piece in your cart is no longer available. Review your cart and try again.")}`);
 
   // Everything below is priced on the server from database rows: prices, the
   // minimum order, delivery, any discount and tax. Nothing numeric comes from the browser.
@@ -86,9 +93,8 @@ export async function placeOrderAction(formData: FormData) {
     tax: receiptAmount(totals.taxUSD, cur)
   };
   // The total is the sum of the rounded parts, so a receipt always adds up.
-  const grandTotal = Math.round((amt.subtotal - amt.discount + amt.shipping + amt.tax) * 100) / 100;
-  // Share of each piece's price that was actually paid, for the impact ledger.
-  const paidShare = totals.subtotalUSD > 0 ? (totals.subtotalUSD - totals.discountUSD) / totals.subtotalUSD : 1;
+  const grandTotalMinor = toMinor(amt.subtotal) - toMinor(amt.discount) + toMinor(amt.shipping) + toMinor(amt.tax);
+  const grandTotal = grandTotalMinor / 100;
 
   // Every item's stock status is re-checked and locked inside the same
   // transaction, so two customers can't both buy the same
@@ -100,13 +106,25 @@ export async function placeOrderAction(formData: FormData) {
       .insert(orders)
       .values({
         userId: user.id,
-        status: live ? "PENDING" : "PAID", // PENDING until the provider confirms; PAID at once only when no gateway is configured
+        orderRef: `MK-${new Date().getUTCFullYear()}-${randomBytes(10).toString("hex").toUpperCase()}`,
+        checkoutKey: parsed.data.checkoutKey,
+        customerName: user.name,
+        customerEmail: user.email,
+        customerPhone: parsed.data.customerPhone,
+        shippingCounty: parsed.data.shippingCounty,
+        shippingInstructions: parsed.data.shippingInstructions || null,
+        status: "PENDING", // Payment and acceptance are distinct; the admin confirms arranged payments explicitly.
         currency: parsed.data.currency,
         totalAmount: grandTotal,
+        totalAmountMinor: grandTotalMinor,
         subtotalAmount: amt.subtotal,
+        subtotalAmountMinor: toMinor(amt.subtotal),
         shippingAmount: amt.shipping,
+        shippingAmountMinor: toMinor(amt.shipping),
         taxAmount: amt.tax,
+        taxAmountMinor: toMinor(amt.tax),
         discountAmount: amt.discount,
+        discountAmountMinor: toMinor(amt.discount),
         discountCode: discount && totals.discountUSD > 0 ? discount.code : null,
         shippingMethodName: ship.method?.name ?? null,
         shippingName: parsed.data.shippingName,
@@ -116,6 +134,7 @@ export async function placeOrderAction(formData: FormData) {
       })
       .returning({ id: orders.id });
     if (!order) throw new Error("That order couldn't be placed.");
+    await tx.insert(orderTracking).values({ orderId: order.id, status: "PENDING", notes: "Order placed" });
 
     if (discount && totals.discountUSD > 0) {
       // Compare-and-swap on the use count, so a code with a limit can't be oversold by concurrent orders.
@@ -141,12 +160,12 @@ export async function placeOrderAction(formData: FormData) {
         throw new Error(`${item.designName} (${item.code}) is no longer available.`);
       }
 
-      // With live payments the piece is reserved (SOLD) but only becomes the buyer's on payment.
+      // The piece is reserved (SOLD) but only becomes the buyer's on payment confirmation.
       // Compare-and-swap: only a piece still IN_STOCK can be taken, so a
       // concurrent buyer loses cleanly even if both passed the check above.
       const taken = await tx
         .update(bracelets)
-        .set(live ? { status: "SOLD" } : { status: "SOLD", ownerId: user.id })
+        .set({ status: "SOLD" })
         .where(and(eq(bracelets.id, item.id), eq(bracelets.status, "IN_STOCK")))
         .returning({ id: bracelets.id });
       if (taken.length !== 1) {
@@ -155,20 +174,9 @@ export async function placeOrderAction(formData: FormData) {
 
       const [orderItem] = await tx
         .insert(orderItems)
-        .values({ orderId: order.id, braceletId: item.id, unitPrice: receiptAmount(item.priceUSD, parsed.data.currency) })
+        .values({ orderId: order.id, braceletId: item.id, unitPrice: receiptAmount(item.priceUSD, parsed.data.currency), unitPriceMinor: toMinor(receiptAmount(item.priceUSD, parsed.data.currency)), unitPriceUSD: item.priceUSD })
         .returning({ id: orderItems.id });
       if (!orderItem) throw new Error("That order couldn't be placed.");
-
-      // The impact ledger is written when money has actually arrived (payment SUCCEEDED).
-      if (!live) {
-        const split = splitAmount(item.priceUSD * paidShare);
-        await tx.insert(ledgerEntries)
-          .values([
-            { orderItemId: orderItem.id, bucket: "ARTISAN", amountUSD: split.ARTISAN },
-            { orderItemId: orderItem.id, bucket: "PLATFORM", amountUSD: split.PLATFORM },
-            { orderItemId: orderItem.id, bucket: "COMMUNITY", amountUSD: split.COMMUNITY }
-          ]);
-      }
 
       const existing = perDesign.get(item.designId);
       if (existing) existing.pieces += 1;
@@ -190,6 +198,9 @@ export async function placeOrderAction(formData: FormData) {
     return order.id;
   }));
   } catch (err) {
+    const [existing] = await db.select({ id: orders.id }).from(orders)
+      .where(and(eq(orders.userId, user.id), eq(orders.checkoutKey, parsed.data.checkoutKey))).limit(1);
+    if (existing) redirect(`/account/orders/${existing.id}`);
     const message = err instanceof Error ? err.message : "That order couldn't be placed.";
     redirect(`/cart?error=${encodeURIComponent(message)}`);
   }
@@ -197,7 +208,7 @@ export async function placeOrderAction(formData: FormData) {
   await clearCartCookie();
 
   if (live) {
-    const orderRef = { id: orderId, totalAmount: grandTotal, currency: "KES" as const };
+    const orderRef = { id: orderId, totalAmount: grandTotal, totalAmountMinor: grandTotalMinor, currency: "KES" as const };
     let cardUrl: string | null = null;
     try {
       if (method === "MPESA") await startMpesaPayment(orderRef, phone);

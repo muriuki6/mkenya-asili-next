@@ -1,38 +1,48 @@
 import Link from "next/link";
 
 /**
- * The slim maroon strip above the bar. It is the first thing in the page, not a
+ * The slim red strip above the bar. It is the first thing in the page, not a
  * fixed layer: it scrolls away, and only the bar stays.
  *
  * What it says is either the promotion an admin has set (Settings, `promo.text`
- * and `promo.href`) or things the site really does. It never states a discount,
- * a delivery time or an offer that is not in the settings.
+ * and `promo.href`) or one thing the site really does: every piece carries a
+ * digital passport, with a way to look one up. It never states a discount, a
+ * delivery time or an offer that is not in the settings.
  */
-export function AnnouncementBar({ promo }: { promo?: { text: string; href?: string } | null }) {
+function Shield() {
   return (
-    <div className="flex h-[var(--strip-h)] items-center overflow-hidden bg-[#4a1219] text-[#f4e3dc]">
-      <div className="mx-auto flex w-full max-w-[1280px] items-center justify-center gap-6 px-4 font-mono text-[0.75rem] uppercase tracking-[0.1em] sm:justify-between sm:px-6 sm:tracking-[0.13em] lg:px-10">
-        {promo?.text ? (
-          <p className="mx-auto truncate text-center">
-            {promo.href ? (
-              <Link href={promo.href} className="underline-offset-4 hover:underline">
-                {promo.text}
-              </Link>
-            ) : (
-              promo.text
-            )}
-          </p>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" className="flex-none">
+      <path d="M12 2.800 4.500 5.700v5.600c0 4.600 3.100 8.500 7.500 9.900 4.400-1.400 7.500-5.300 7.500-9.900V5.700L12 2.800Zm-1.300 12.400-2.900-2.900 1.200-1.200 1.700 1.700 4-4 1.200 1.200-5.200 5.200Z" />
+    </svg>
+  );
+}
+
+function Arrow() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className="flex-none transition-transform duration-200 group-hover:translate-x-0.5">
+      <path d="M4 12h15m-5-5.500 5.500 5.500-5.500 5.500" />
+    </svg>
+  );
+}
+
+export function AnnouncementBar({ promo }: { promo?: { text: string; href?: string } | null }) {
+  const text = promo?.text || "Every piece carries a digital passport";
+  const href = promo?.text ? promo.href : "/passports";
+
+  return (
+    <div className="flex h-[var(--strip-h)] items-center overflow-hidden bg-brand-deep text-white">
+      <div className="mx-auto flex w-full max-w-[1280px] items-center justify-center px-4 text-[0.875rem] font-medium sm:px-6 lg:px-10">
+        {href ? (
+          <Link href={href} className="group inline-flex min-w-0 items-center gap-2.5 underline-offset-4 hover:underline">
+            <Shield />
+            <span className="min-w-0 truncate">{text}</span>
+            <Arrow />
+          </Link>
         ) : (
-          <>
-            <p className="truncate max-sm:hidden">
-              Authentic Kenyan crafts <span aria-hidden="true">·</span> Empowering communities
-              <span className="max-xl:hidden">
-                {" "}
-                <span aria-hidden="true">·</span> Preserving our heritage
-              </span>
-            </p>
-            <p className="min-w-0 truncate max-sm:text-center sm:shrink-0 md:block">Every piece carries a digital passport</p>
-          </>
+          <p className="inline-flex min-w-0 items-center gap-2.5">
+            <Shield />
+            <span className="min-w-0 truncate">{text}</span>
+          </p>
         )}
       </div>
     </div>

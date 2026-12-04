@@ -2,64 +2,34 @@
 
 import Link from "next/link";
 import { ProductImage } from "@/components/ui/ProductImage";
-import { formatKes, usdToKes } from "@/lib/money";
-import { GroupLabel, MenuChip, MenuRow } from "./parts";
+import { AIcon } from "@/components/account/AccountBits";
 import type { HeaderCollection, HeaderPiece } from "@/lib/header-data";
 
 /**
  * The Collection dropdown.
  *
- * Three ways in, then the live collections as picture cards, the categories as short
- * pills, then the three newest pieces. It stays one narrow column so it never covers more of
- * the page than it has to.
+ * Two columns. On the left, the ways into the shop as one list: the published
+ * collections first (each with its own cover photograph), then the published
+ * categories, up to seven rows, and a red "View All Products" button. On the
+ * right, one photograph with an invitation and four short promises.
  *
  * Every destination is a URL the site already serves: collections are the
  * published ones (`/collections/[slug]`), categories are the published category
- * names the shop filters by (`/shop?category=`), and the sort is one the shop
- * route accepts. Each piece shows its design's photograph through `ProductImage`, the
- * component every other listing uses: the same photo the shop card shows, or its flat
- * "no photo yet" panel. Nothing is drawn and no stock photo stands in for the piece.
+ * names the shop filters by (`/shop?category=`). The photograph on the right is
+ * the first design photograph the shop has; with none uploaded yet it is the
+ * site's own editorial photograph. Nothing is drawn to stand in for a piece.
  */
-/**
- * A collection as a small picture card: the same cover photograph its own card uses (the one
- * chosen in admin, or the first photographed design inside it) with its name on the picture.
- * With no photograph it is the site's flat "no photo yet" panel with the name in ink.
- */
-function CollectionTile({ collection: c, onNavigate }: { collection: HeaderCollection; onNavigate: () => void }) {
-  const hasPhoto = Boolean(c.coverImageId);
-  return (
-    <Link
-      href={`/collections/${encodeURIComponent(c.slug)}`}
-      onClick={onNavigate}
-      className="group relative block overflow-hidden rounded-xl ring-1 ring-ink/10 transition-shadow duration-200 hover:ring-brand/50 focus-visible:ring-2 focus-visible:ring-brand"
-    >
-      <ProductImage
-        imageId={c.coverImageId}
-        alt=""
-        placeholderSize="sm"
-        size="thumb"
-        sizes="190px"
-        className="aspect-[16/10] w-full"
-        imgClassName="transition-transform duration-500 ease-editorial group-hover:scale-105 motion-reduce:transition-none"
-      />
-      {hasPhoto && (
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[85%] bg-gradient-to-t from-ink/90 via-ink/50 to-transparent" />
-      )}
-      <span className="absolute inset-x-0 bottom-0 block p-2.5">
-        <span
-          className={`block truncate font-display text-[0.9375rem] leading-tight ${hasPhoto ? "text-bone [text-shadow:0_1px_2px_rgb(0_0_0/0.45)]" : "text-ink"}`}
-        >
-          {c.label}
-        </span>
-        <span
-          className={`mt-0.5 block truncate font-mono text-[0.75rem] uppercase tracking-wider ${hasPhoto ? "text-bone/80" : "text-stone"}`}
-        >
-          {c.pieceCount === 0 ? "None on sale" : `${c.pieceCount} ${c.pieceCount === 1 ? "piece" : "pieces"}`}
-        </span>
-      </span>
-    </Link>
-  );
-}
+
+type Row = { key: string; label: string; href: string; imageId: string | null; hint: string };
+
+const MAX_ROWS = 7;
+
+const TRUST = [
+  { src: "/img/ref/menu-trust-gem.webp", label: "Authentic Craftsmanship" },
+  { src: "/img/ref/menu-trust-shield.webp", label: "Digitally Verified" },
+  { src: "/img/ref/menu-trust-heart.webp", label: "Supports Communities" },
+  { src: "/img/ref/menu-trust-kenya.webp", label: "Made in Kenya" }
+];
 
 export function CollectionMenu({
   collectionLinks,
@@ -72,88 +42,143 @@ export function CollectionMenu({
   pieces: HeaderPiece[];
   onNavigate: () => void;
 }) {
-  const newest = pieces.slice(0, 3);
+  const rows: Row[] = [
+    ...collectionLinks.map((c) => ({
+      key: `c-${c.slug}`,
+      label: c.label,
+      href: `/collections/${encodeURIComponent(c.slug)}`,
+      imageId: c.coverImageId,
+      hint: `Collection · ${c.pieceCount === 0 ? "none on sale" : `${c.pieceCount} ${c.pieceCount === 1 ? "piece" : "pieces"}`}`
+    })),
+    ...categories.map((c) => ({
+      key: `k-${c}`,
+      label: c,
+      href: `/shop?category=${encodeURIComponent(c)}`,
+      imageId: null,
+      hint: "Category"
+    }))
+  ].slice(0, MAX_ROWS);
+
+  const coverId = pieces.find((p) => p.imageId)?.imageId ?? null;
 
   return (
-    <div className="p-2">
-      <nav aria-label="Ways into the collection">
-        <ul>
-          <li>
-            <MenuRow href="/shop" title="Every piece" hint="Everything in stock, one of a kind" onNavigate={onNavigate} />
-          </li>
-          <li>
-            <MenuRow href="/collections" title="All collections" hint="Curated sets, each with a story" onNavigate={onNavigate} />
-          </li>
-          <li>
-            <MenuRow href="/shop?sort=newest" title="Newest arrivals" hint="Fresh off the bench" onNavigate={onNavigate} />
-          </li>
-        </ul>
-      </nav>
+    <div className="grid grid-cols-[minmax(0,15.5rem)_minmax(0,1fr)] gap-5 p-5">
+      <section aria-label="Browse the collection" className="flex min-w-0 flex-col">
+        <header className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/img/ref/menu-flower.webp" alt="" aria-hidden="true" width={32} height={28} className="flex-none mix-blend-multiply" />
+          <div className="min-w-0">
+            <h2 className="font-display text-[1.35rem] font-semibold leading-tight text-ink">Our Collection</h2>
+            <p className="text-[0.8125rem] leading-snug text-stone">Authentic Kenyan craftsmanship</p>
+          </div>
+        </header>
 
-      {collectionLinks.length > 0 && (
-        <nav aria-label="Collections">
-          <GroupLabel>Collections</GroupLabel>
-          <ul className="grid grid-cols-2 gap-2 px-2.5 pb-1">
-            {collectionLinks.slice(0, 4).map((c, i, all) => (
-              <li key={c.slug} className={all.length % 2 === 1 && i === all.length - 1 ? "col-span-2" : undefined}>
-                <CollectionTile collection={c} onNavigate={onNavigate} />
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-
-      {categories.length > 0 && (
-        <nav aria-label="Categories">
-          <GroupLabel>Categories</GroupLabel>
-          <ul className="flex flex-wrap gap-2 px-2.5 pb-1">
-            {categories.map((c) => (
-              <li key={c}>
-                <MenuChip href={`/shop?category=${encodeURIComponent(c)}`} onNavigate={onNavigate}>
-                  {c}
-                </MenuChip>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-
-      {newest.length > 0 && (
-        <section aria-label="Newest pieces">
-          <GroupLabel>New in</GroupLabel>
-          <ul>
-            {newest.map((p) => (
-              <li key={p.code}>
-                <Link
-                  href={`/shop/${p.code}`}
-                  onClick={onNavigate}
-                  className="group flex items-center gap-3 rounded-xl px-2.5 py-2 transition-colors duration-150 hover:bg-brand-tint/40 focus-visible:bg-brand-tint/40"
-                >
+        <ul className="mt-3 divide-y divide-ink/[0.07] border-t border-ink/10">
+          <li>
+            <Link
+              href="/shop"
+              onClick={onNavigate}
+              className="group flex min-h-[2.75rem] items-center gap-3 py-1.5 transition-colors hover:text-brand"
+            >
+              <span aria-hidden="true" className="grid h-9 w-9 flex-none place-items-center rounded-full bg-brand-tint/60 text-brand">
+                <AIcon name="grid" size={18} />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold text-ink group-hover:text-brand">Every piece</span>
+              <AIcon name="chevron" size={16} className="text-ink/60 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </li>
+          {rows.map((r) => (
+            <li key={r.key}>
+              <Link
+                href={r.href}
+                onClick={onNavigate}
+                className="group flex min-h-[2.75rem] items-center gap-3 py-1.5 transition-colors"
+                title={r.hint}
+              >
+                {r.imageId ? (
                   <ProductImage
-                    imageId={p.imageId}
-                    alt={p.imageAlt || `${p.designName}, beaded bracelet`}
+                    imageId={r.imageId}
+                    alt=""
                     placeholderSize="sm"
                     size="thumb"
-                    width={56}
-                    height={56}
-                    className="h-14 w-14 flex-none rounded-xl ring-1 ring-ink/10"
-                    imgClassName="transition-transform duration-500 ease-editorial group-hover:scale-105 motion-reduce:transition-none"
+                    width={36}
+                    height={36}
+                    className="h-9 w-9 flex-none rounded-full ring-1 ring-ink/10"
                   />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-display text-[1rem] leading-tight text-ink group-hover:text-brand">
-                      {p.designName}
-                    </span>
-                    <span className="mt-0.5 block truncate text-[0.8125rem] text-stone">{p.communityName}</span>
+                ) : (
+                  <span aria-hidden="true" className="grid h-9 w-9 flex-none place-items-center rounded-full bg-brand-tint/60 text-brand">
+                    <AIcon name="tag" size={18} />
                   </span>
-                  <span className="flex-none font-mono text-[0.8125rem] tabular-nums text-stone">
-                    {formatKes(usdToKes(p.priceUSD))}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                )}
+                <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold text-ink group-hover:text-brand">{r.label}</span>
+                <AIcon name="chevron" size={16} className="text-ink/60 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <Link
+          href="/shop"
+          onClick={onNavigate}
+          className="mt-4 inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-full bg-brand px-5 text-[0.9375rem] font-semibold text-bone shadow-[0_14px_26px_-16px_rgb(var(--brand-deep-rgb)/0.85)] transition-colors hover:bg-brand-deep"
+        >
+          View All Products
+          <AIcon name="arrow" size={17} />
+        </Link>
+      </section>
+
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="relative isolate min-h-[14rem] flex-1 overflow-hidden rounded-2xl bg-ink">
+          {coverId ? (
+            <ProductImage
+              imageId={coverId}
+              alt=""
+              placeholderSize="md"
+              size="full"
+              sizes="420px"
+              className="absolute inset-0 h-full w-full"
+              imgClassName="h-full w-full object-cover"
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/img/feat-beadwork-set.webp"
+              alt=""
+              width={640}
+              height={427}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-l from-ink/80 via-ink/35 to-transparent" />
+          <div className="absolute inset-y-0 right-0 flex w-[62%] flex-col items-center justify-center px-4 text-center text-bone">
+            <p className="font-display text-[1.55rem] font-semibold leading-[1.08] [text-shadow:0_2px_8px_rgb(0_0_0/0.45)]">
+              Discover
+              <br />
+              Our Collection
+            </p>
+            <p className="mt-2 text-[0.8125rem] leading-snug text-bone/90">Timeless Kenyan Craftsmanship</p>
+            <Link
+              href="/shop"
+              onClick={onNavigate}
+              className="mt-3 inline-flex min-h-[2.5rem] items-center gap-2 rounded-full border border-bone/70 px-4 text-[0.875rem] font-medium text-bone transition-colors hover:bg-bone/15"
+            >
+              Explore More
+              <AIcon name="arrow" size={16} />
+            </Link>
+          </div>
+        </div>
+
+        <ul className="grid grid-cols-4 divide-x divide-brand/20 rounded-2xl bg-brand-tint/50 px-1 py-3">
+          {TRUST.map((t) => (
+            <li key={t.label} className="flex min-w-0 flex-col items-center gap-1.5 px-0.5 text-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={t.src} alt="" aria-hidden="true" width={48} height={48} loading="lazy" className="h-12 w-12 flex-none" />
+              <span className="text-[0.6875rem] font-medium leading-tight text-ink [overflow-wrap:break-word] xl:text-[0.75rem]">{t.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

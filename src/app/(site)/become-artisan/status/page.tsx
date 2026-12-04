@@ -9,7 +9,11 @@ export const metadata: Metadata = {
   title: "Application Status | Mkenya Asili"
 };
 
-export default async function ApplicationStatusPage() {
+export default async function ApplicationStatusPage({
+  searchParams
+}: {
+  searchParams?: { submitted?: string };
+}) {
   const user = await requireUser("/become-artisan/status");
   const application = await getArtisanApplicationForUser(user.id);
 
@@ -48,7 +52,23 @@ export default async function ApplicationStatusPage() {
         </p>
       </header>
 
-      <div className="rounded-[3px] border border-ink/15 bg-bone p-6">
+      {searchParams?.submitted === "1" && application.status === "SUBMITTED" && (
+        <p role="status" className="mb-5 rounded-[14px] border border-brand/20 bg-brand-tint/40 px-4 py-3 text-[0.9375rem] text-ink">
+          <span className="font-semibold">Application submitted.</span> Thank you. We will review it, and every
+          update will appear on this page.
+        </p>
+      )}
+      {application.status === "DRAFT" && (
+        <p className="mb-5 rounded-[14px] border border-ink/15 bg-white px-4 py-3 text-[0.9375rem] text-ink">
+          This application is saved but has not been submitted yet.{" "}
+          <Link href="/become-artisan" className="font-medium text-brand-deep underline underline-offset-4">
+            Submit it now
+          </Link>
+          .
+        </p>
+      )}
+
+      <div className="rounded-[1.5rem] bg-white p-6 ring-1 ring-brand/10 shadow-[0_30px_70px_-40px_rgb(var(--hair-rgb)/0.55)] sm:p-8">
         <div className="mb-6">
           <span
             className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${
@@ -59,7 +79,7 @@ export default async function ApplicationStatusPage() {
           </span>
         </div>
 
-        {application.submittedAt && (
+        {application.submittedAt && application.status !== "DRAFT" && (
           <div className="mb-4">
             <p className="text-sm text-stone">Submitted</p>
             <p className="text-sm">

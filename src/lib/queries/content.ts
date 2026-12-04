@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, lte, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { contentEntries } from "@/db/schema";
+import { contentEntries, contentMedia } from "@/db/schema";
 import type { ContentKind } from "@/db/schema";
 
 /**
@@ -69,6 +69,65 @@ export async function listPublishedContent(
     .where(options.kind ? and(LIVE, eq(contentEntries.kind, options.kind)) : LIVE)
     .orderBy(desc(contentEntries.publishedAt), desc(contentEntries.createdAt))
     .limit(limit);
+}
+
+export type JournalListItem = PublicContentSummary & {
+  /** The entry's listing image (role FEATURED), if an editor attached one. */
+  cover: { url: string; alt: string } | null;
+};
+
+/**
+ * One page of the public journal, newest first, each with its listing image.
+ *
+ * Same live-only rule as everything else here. The image is the entry's single
+ * FEATURED media row; an entry without one comes back with `cover: null` and the
+ * page shows a plain tile, never a stock picture.
+ */
+export async function listJournalEntries(
+  options: { kind?: ContentKind; page?: number; pageSize?: number } = {}
+): Promise<JournalListItem[]> {
+  const pageSize = Math.min(Math.max(options.pageSize ?? 10, 1), 48);
+  const page = Math.max(options.page ?? 1, 1);
+
+  const rows = await db
+    .select({
+      id: contentEntries.id,
+      slug: contentEntries.slug,
+      kind: contentEntries.kind,
+      title: contentEntries.title,
+      summary: contentEntries.summary,
+      author: contentEntries.author,
+      publishedAt: contentEntries.publishedAt,
+      coverUrl: contentMedia.url,
+      coverAlt: contentMedia.alt
+    })
+    .from(contentEntries)
+    .leftJoin(
+      contentMedia,
+      and(eq(contentMedia.entryId, contentEntries.id), eq(contentMedia.role, "FEATURED"))
+    )
+    .where(options.kind ? and(LIVE, eq(contentEntries.kind, options.kind)) : LIVE)
+    .orderBy(desc(contentEntries.publishedAt), desc(contentEntries.createdAt))
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  const seen = new Set<string>();
+  const out: JournalListItem[] = [];
+  for (const r of rows) {
+    if (seen.has(r.id)) continue;
+    seen.add(r.id);
+    out.push({
+      id: r.id,
+      slug: r.slug,
+      kind: r.kind,
+      title: r.title,
+      summary: r.summary,
+      author: r.author,
+      publishedAt: r.publishedAt,
+      cover: r.coverUrl ? { url: r.coverUrl, alt: r.coverAlt || r.title } : null
+    });
+  }
+  return out;
 }
 
 /** One published entry by its address. `null` for anything not live. */

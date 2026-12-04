@@ -92,6 +92,13 @@
       "when": 1792845481010,
       "tag": "0012_brave_sumo",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1795455881475,
+      "tag": "0013_commerce_snapshots_cart",
+      "breakpoints": true
     }
   ]
 }

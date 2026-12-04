@@ -145,7 +145,7 @@ export default function CommunityMap({ communities }: { communities: MapCommunit
             <svg width="20" height="26" viewBox="0 0 20 26" fill="currentColor"><path d="M10 1 17 24 10 19 3 24Z" /></svg>
           </div>
 
-          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-ink/10 pt-4 pl-16 sm:pl-0">
+          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-ink/10 pt-4 pl-4 min-[400px]:pl-16 sm:pl-0">
             <span className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider text-stone">
               <i className="h-2.5 w-2.5 rounded-full bg-brand" /> Selected
             </span>
@@ -218,7 +218,7 @@ export default function CommunityMap({ communities }: { communities: MapCommunit
             <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-tint/80 text-brand">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.4" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.4c3 .2 5.5 2.4 5.5 5.6" /></svg>
             </span>
-            <p className="text-meta leading-relaxed text-stone">
+            <p className="min-w-0 text-meta leading-relaxed text-stone [overflow-wrap:anywhere]">
               County boundaries: geoBoundaries (CC BY 4.0), simplified. Community positions are approximate, plotted from each community&rsquo;s stored coordinates.
               Not a fixed list: participation, authenticity, readiness, quality, demand, consent and
               feasibility guide expansion.

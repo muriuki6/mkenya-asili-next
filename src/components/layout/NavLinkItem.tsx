@@ -50,7 +50,7 @@ export function NavLinkItem({
           "relative flex h-11 items-center gap-1.5 whitespace-nowrap text-[0.875rem] xl:text-[0.9375rem]",
           panelId ? "pl-2 pr-0 xl:pl-3 xl:pr-0.5" : "px-2 xl:px-3",
           "transition-colors duration-200 ease-editorial",
-          dark ? (lit ? "text-bone" : "text-bone/80 hover:text-bone") : lit ? "text-ink" : "text-ink/70 hover:text-ink"
+          dark ? (lit ? "text-bone" : "text-bone/80 hover:text-bone") : lit ? "text-ink" : "text-ink/85 hover:text-ink"
         )}
       >
         {item.accent === "circle" && <CircleRing dark={dark} />}

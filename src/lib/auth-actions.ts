@@ -11,6 +11,7 @@ import {
   resetPasswordSchema
 } from "@/lib/validation";
 import { hashPassword, verifyPassword, createSession, destroySession } from "@/lib/auth";
+import { mergeGuestCart } from "@/lib/cart-actions";
 
 function fail(path: string, message: string, extra?: Record<string, string>): never {
   const params = new URLSearchParams({ error: message, ...extra });
@@ -49,6 +50,7 @@ export async function registerAction(formData: FormData) {
     .returning({ id: users.id, role: users.role });
 
   await createSession(user.id, user.role as "CUSTOMER");
+  await mergeGuestCart(user.id);
 
   const next = String(formData.get("next") ?? "/account");
   redirect(next.startsWith("/") ? next : "/account");
@@ -77,6 +79,7 @@ export async function loginAction(formData: FormData) {
   }
 
   await createSession(user.id, user.role as "CUSTOMER" | "ARTISAN" | "ADMIN");
+  await mergeGuestCart(user.id);
   redirect(next.startsWith("/") ? next : "/account");
 }
 

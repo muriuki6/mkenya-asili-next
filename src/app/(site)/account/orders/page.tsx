@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/guard";
 import { db } from "@/db/client";
-import { orders } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
-import { Container } from "@/components/ui/Container";
+import { orders, orderItems, bracelets, designs, payments } from "@/db/schema";
+import { eq, desc, inArray } from "drizzle-orm";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { formatUSD, formatDate } from "@/lib/money";
+import { formatUSD, formatKes, formatDate } from "@/lib/money";
+import { getPrimaryImagesBySlug } from "@/lib/queries/design-images";
+import { AccountHeading } from "@/components/account/AccountBits";
+import { OrdersList, type OrderRow } from "@/components/account/OrdersList";
 
 export const metadata: Metadata = { title: "My Orders | Mkenya Asili" };
 
@@ -18,14 +20,47 @@ export default async function OrdersPage() {
     .where(eq(orders.userId, user.id))
     .orderBy(desc(orders.createdAt));
 
-  return (
-    <Container className="py-8 md:py-12">
-      <header className="mb-8">
-        <h1 className="font-display text-3xl">My Orders</h1>
-        <p className="mt-2 text-stone">View your order history</p>
-      </header>
+  const ids = userOrders.map((o) => o.id);
+  const itemRows = ids.length
+    ? await db
+        .select({
+          id: orderItems.id,
+          orderId: orderItems.orderId,
+          name: designs.name,
+          slug: designs.slug,
+          colors: designs.colors,
+          code: bracelets.code
+        })
+        .from(orderItems)
+        .innerJoin(bracelets, eq(orderItems.braceletId, bracelets.id))
+        .innerJoin(designs, eq(bracelets.designId, designs.id))
+        .where(inArray(orderItems.orderId, ids))
+    : [];
+  const payRows = ids.length
+    ? await db.select().from(payments).where(inArray(payments.orderId, ids)).orderBy(desc(payments.createdAt))
+    : [];
+  const images = await getPrimaryImagesBySlug(Array.from(new Set(itemRows.map((r) => r.slug))));
 
-      {userOrders.length === 0 ? (
+  // The newest payment for each order, as already recorded.
+  const latestPay = new Map<string, string>();
+  for (const p of payRows) if (!latestPay.has(p.orderId)) latestPay.set(p.orderId, p.status);
+
+  const rows: OrderRow[] = userOrders.map((o) => ({
+    id: o.id,
+    number: `#${o.id.slice(0, 8)}`,
+    dateLabel: formatDate(o.createdAt),
+    totalLabel: o.currency === "KES" ? formatKes(o.totalAmount) : formatUSD(o.totalAmount),
+    status: o.status,
+    payment: latestPay.get(o.id) ?? null,
+    items: itemRows
+      .filter((r) => r.orderId === o.id)
+      .map((r) => ({ key: r.id, name: r.name, code: r.code, image: images.get(r.slug)?.id ?? null, colors: r.colors }))
+  }));
+
+  return (
+    <div className="space-y-5">
+      <AccountHeading title="My Orders" lede="View your order history" />
+      {rows.length === 0 ? (
         <EmptyState
           title="No orders yet"
           body="Your purchases will appear here once you place an order."
@@ -36,27 +71,8 @@ export default async function OrdersPage() {
           }
         />
       ) : (
-        <div className="space-y-4">
-          {userOrders.map((order: any) => (
-            <Link
-              key={order.id}
-              href={`/account/orders/${order.id}`}
-              className="block rounded-[3px] border border-ink/15 bg-bone p-6 hover:border-brand"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <p className="font-mono text-sm">Order #{order.id.slice(0, 8)}</p>
-                  <p className="mt-1 text-sm text-stone">{formatDate(order.createdAt)}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-medium">{formatUSD(order.totalAmount)}</p>
-                  <p className="mt-1 text-sm text-stone">{order.status}</p>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <OrdersList orders={rows} />
       )}
-    </Container>
+    </div>
   );
 }

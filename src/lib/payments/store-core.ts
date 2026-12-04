@@ -2,7 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "@/db/schema";
 import { withBusyRetry } from "@/db/retry";
-import { bracelets, discountCodes, inventoryMovements, ledgerEntries, orderItems, orders, paymentEvents, payments } from "@/db/schema";
+import { bracelets, discountCodes, inventoryMovements, ledgerEntries, orderItems, orders, orderTracking, paymentEvents, payments, notifications } from "@/db/schema";
 import { splitAmount } from "@/lib/money";
 import type { PaymentRecord, PaymentStore } from "./settle";
 import type { PaymentStatus } from "./status";
@@ -27,9 +27,11 @@ function redact(d: Record<string, unknown>): string {
 export async function applyOrderPaid(tx: Tx, orderId: string): Promise<void> {
   const [order] = await tx.select().from(orders).where(eq(orders.id, orderId));
   if (!order || order.status !== "PENDING") return;
-  await tx.update(orders).set({ status: "PAID", updatedAt: new Date() }).where(eq(orders.id, orderId));
+  const now = new Date();
+  await tx.update(orders).set({ status: "PAID", paidAt: now, updatedAt: now }).where(eq(orders.id, orderId));
+  await tx.insert(orderTracking).values({ orderId, status: "CONFIRMED", notes: "Payment confirmed" });
   const items = await tx
-    .select({ itemId: orderItems.id, braceletId: orderItems.braceletId, priceUSD: bracelets.priceUSD })
+    .select({ itemId: orderItems.id, braceletId: orderItems.braceletId, priceUSD: sql<number>`coalesce(${orderItems.unitPriceUSD}, ${bracelets.priceUSD})` })
     .from(orderItems)
     .innerJoin(bracelets, eq(orderItems.braceletId, bracelets.id))
     .where(eq(orderItems.orderId, orderId));
@@ -45,6 +47,7 @@ export async function applyOrderPaid(tx: Tx, orderId: string): Promise<void> {
         { orderItemId: it.itemId, bucket: "COMMUNITY", amountUSD: split.COMMUNITY }
       ]);
   }
+  await tx.insert(notifications).values({ userId: order.userId, type: "ORDER", title: "Payment confirmed", body: `Payment for order ${order.orderRef ?? order.id.slice(0, 8)} is confirmed.` });
 }
 
 /**
@@ -64,6 +67,7 @@ export async function releaseOrder(
   if (order.status === "CANCELLED") return;
   if (order.status !== "PENDING" && !by.anyOpenStatus) return;
   await tx.update(orders).set({ status: "CANCELLED", updatedAt: new Date() }).where(eq(orders.id, orderId));
+  await tx.insert(orderTracking).values({ orderId, status: "CANCELLED", notes: reason, createdBy: by.adminId, createdByName: by.adminName });
   // An unpaid order gives its discount use back.
   if (order.discountCode) {
     await tx.update(discountCodes).set({ usedCount: sql`max(${discountCodes.usedCount} - 1, 0)` }).where(eq(discountCodes.code, order.discountCode));

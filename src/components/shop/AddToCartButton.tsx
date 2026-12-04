@@ -19,16 +19,18 @@ export default function AddToCartButton({
 
   if (disabled) {
     return (
-      <Button variant="outline" disabled>
+      <Button variant="outline" size="lg" className="w-full rounded-full" disabled>
         Sold
       </Button>
     );
   }
 
   return (
-    <div className="text-right">
+    <div>
       <Button
         variant={state === "added" ? "outline" : "solid"}
+        size="lg"
+        className="w-full rounded-full"
         disabled={isPending}
         onClick={() =>
           startTransition(async () => {
@@ -43,7 +45,12 @@ export default function AddToCartButton({
           })
         }
       >
-        {isPending ? "Adding..." : state === "added" ? "Added to cart ✓" : "Add to cart"}
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-none">
+          <path d="M3.500 4h2.200l2 11h9.600l1.900-8H6.800" />
+          <circle cx="9.500" cy="19" r="1.300" />
+          <circle cx="16.500" cy="19" r="1.300" />
+        </svg>
+        <span>{isPending ? "Adding..." : state === "added" ? "Added to cart ✓" : "Add to cart"}</span>
       </Button>
       {state === "error" && <p className="mt-1.5 text-meta text-danger">{error}</p>}
     </div>

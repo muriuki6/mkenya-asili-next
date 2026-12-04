@@ -13,10 +13,14 @@ export function WishlistButton({ designId, isInWishlist = false }: { designId: s
       <Button
         type="submit"
         variant="outline"
-        className="w-full"
+        size="lg"
+        className="w-full rounded-full border-brand text-brand-deep hover:bg-brand-tint/40"
         disabled={loading || isInWishlist}
       >
-        {loading ? "Saving..." : isInWishlist ? "In Wishlist" : "Add to Wishlist"}
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill={isInWishlist ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="flex-none">
+          <path d="M12 20.500S3.500 15 3.500 9.200A4.700 4.700 0 0 1 12 6.700a4.700 4.700 0 0 1 8.500 2.500C20.500 15 12 20.500 12 20.500Z" />
+        </svg>
+        <span>{loading ? "Saving..." : isInWishlist ? "In Wishlist" : "Add to Wishlist"}</span>
       </Button>
     </form>
   );

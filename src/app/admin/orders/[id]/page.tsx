@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAdminOrderDetail } from "@/lib/queries/admin";
-import { updateOrderStatusAction } from "@/lib/admin-actions/orders";
+import { confirmArrangedPaymentAction, updateOrderStatusAction, updateOrderTrackingAction } from "@/lib/admin-actions/orders";
 import { Chip } from "@/components/ui/SectionHeader";
 import { DataRow } from "@/components/ui/Stat";
 import { Alert } from "@/components/ui/Alert";
@@ -36,9 +36,11 @@ export default async function AdminOrderDetailPage({
   const data = await getAdminOrderDetail(params.id);
   if (!data) notFound();
 
-  const { order, items, ledger } = data;
+  const { order, items, ledger, tracking } = data;
   const fmt = (n: number) => order.currency === "USD" ? formatUSD(n) : formatKes(n);
   const pays = await paymentsForOrder(order.id);
+  const currentTrackingStatus = tracking[0]?.status ?? (order.paidAt ? "CONFIRMED" : "PENDING");
+  const nextTrackingStatus = currentTrackingStatus === "SHIPPED" ? "DELIVERED" : currentTrackingStatus === "READY_FOR_DISPATCH" ? "SHIPPED" : currentTrackingStatus === "PROCESSING" ? "READY_FOR_DISPATCH" : "PROCESSING";
   const byBucket = { ARTISAN: 0, PLATFORM: 0, COMMUNITY: 0 } as Record<string, number>;
   for (const l of ledger) byBucket[l.bucket] = (byBucket[l.bucket] ?? 0) + l.amountUSD;
 
@@ -51,7 +53,7 @@ export default async function AdminOrderDetailPage({
       </p>
 
       <div className="mt-3 flex flex-wrap items-center gap-4 border-b border-ink/15 pb-6">
-        <h1 className="text-title-sm text-ink">#{order.id.slice(0, 8)}</h1>
+        <h1 className="text-title-sm text-ink">{order.orderRef ?? `#${order.id.slice(0, 8)}`}</h1>
         <Chip tone={STATUS_TONE[order.status as keyof typeof STATUS_TONE] ?? "neutral"}>
           {order.status}
         </Chip>
@@ -81,6 +83,7 @@ export default async function AdminOrderDetailPage({
             <DataRow k="Currency" v={order.currency} />
             <DataRow k="Customer" v={order.customerName} mono={false} />
             <DataRow k="Email" v={order.customerEmail} mono={false} />
+            {order.customerPhone && <DataRow k="Phone" v={order.customerPhone} mono={false} />}
           </dl>
 
           <h3 className="mt-10 font-mono text-label uppercase tracking-wider text-stone">
@@ -93,7 +96,9 @@ export default async function AdminOrderDetailPage({
             <br />
             {order.shippingCity}
             <br />
+            {order.shippingCounty && <>{order.shippingCounty}<br /></>}
             {order.shippingCountry}
+            {order.shippingInstructions && <><br /><span className="text-stone">Instructions: {order.shippingInstructions}</span></>}
           </address>
         </section>
 
@@ -116,7 +121,10 @@ export default async function AdminOrderDetailPage({
 
           <h3 className="mt-10 font-mono text-label uppercase tracking-wider text-stone">Payments</h3>
           {pays.length === 0 ? (
-            <p className="mt-4 text-sm text-stone">No online payment recorded for this order.</p>
+            <>
+              <p className="mt-4 text-sm text-stone">{order.paidAt ? "Payment was confirmed by the team." : "Awaiting payment confirmation. No online transaction is recorded."}</p>
+              {!order.paidAt && (order.status === "PENDING" || order.status === "PAID") && can(actor.roles, "orders.update") && <form action={confirmArrangedPaymentAction} className="mt-4 rounded-xl border border-ink/10 bg-bone p-4"><input type="hidden" name="id" value={order.id} /><p className="mb-3 text-sm text-stone">Use this after the team verifies an arranged payment. This records confirmation; it does not collect money.</p><Button type="submit" variant="outline">Confirm arranged payment</Button></form>}
+            </>
           ) : (
             <ul className="mt-4 space-y-2 text-sm">
               {pays.map((p) => (
@@ -126,6 +134,21 @@ export default async function AdminOrderDetailPage({
                 </li>
               ))}
             </ul>
+          )}
+
+          <h3 className="mt-10 font-mono text-label uppercase tracking-wider text-stone">Dispatch progress</h3>
+          <ol className="mt-4 space-y-3 border-l border-ink/15 pl-4 text-sm">
+            {tracking.map((event) => <li key={event.id}><p className="font-medium">{event.status}</p><p className="text-stone">{formatDate(event.createdAt)}{event.notes ? ` · ${event.notes}` : ""}</p>{(event.carrier || event.trackingNumber) && <p className="text-stone">{[event.carrier, event.trackingNumber].filter(Boolean).join(" · ")}</p>}</li>)}
+          </ol>
+          {order.paidAt && order.status !== "CANCELLED" && order.status !== "FULFILLED" && (
+            <form action={updateOrderTrackingAction} className="mt-5 max-w-sm space-y-4 rounded-xl border border-ink/10 bg-bone p-4">
+              <input type="hidden" name="id" value={order.id} />
+              <Field label="Next fulfilment step" htmlFor="tracking-status"><Select id="tracking-status" name="status" defaultValue={nextTrackingStatus}><option value={nextTrackingStatus}>{nextTrackingStatus.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}</option></Select></Field>
+              <Field label="Carrier" htmlFor="carrier"><input id="carrier" name="carrier" maxLength={100} className="min-h-[46px] w-full rounded-[10px] border border-ink/20 bg-white px-3.5" /></Field>
+              <Field label="Tracking reference" htmlFor="trackingNumber"><input id="trackingNumber" name="trackingNumber" maxLength={120} className="min-h-[46px] w-full rounded-[10px] border border-ink/20 bg-white px-3.5" /></Field>
+              <Field label="Note" htmlFor="tracking-notes"><input id="tracking-notes" name="notes" maxLength={500} className="min-h-[46px] w-full rounded-[10px] border border-ink/20 bg-white px-3.5" /></Field>
+              <Button type="submit">Save dispatch update</Button>
+            </form>
           )}
 
           <h3 className="mt-10 font-mono text-label uppercase tracking-wider text-stone">

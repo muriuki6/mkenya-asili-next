@@ -32,10 +32,10 @@ export function SummaryDisclosure({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={id}
-        className="flex min-h-[54px] w-full items-center justify-between gap-4 rounded-[14px] border border-ink/12 bg-bone px-5 text-left shadow-[0_18px_40px_-34px_rgb(20_18_15/0.45)] md:hidden"
+        className="flex min-h-[54px] w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[14px] py-2 border border-ink/12 bg-bone px-5 text-left shadow-[0_18px_40px_-34px_rgb(20_18_15/0.45)] md:hidden"
       >
         <span className="font-mono text-label uppercase tracking-wider text-stone">{title}</span>
-        <span className="flex items-center gap-3 font-display text-[1.15rem] tabular-nums text-ink">
+        <span className="flex min-w-0 flex-wrap items-center gap-3 font-display text-[1.15rem] tabular-nums text-ink">
           {amount}
           <svg
             aria-hidden="true"

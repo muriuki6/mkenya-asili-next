@@ -1945,3 +1945,89 @@ body { overflow-x: clip; }
     to { opacity: 1; }
   }
 }
+
+/* ── The ledger slider (home page, "Follow the money") ─────────────────
+   A crimson fill up to the thumb, a pale blush track after it, and a
+   ringed thumb. --p is the thumb position, set from the component. */
+@layer components {
+  .ledger-range {
+    --p: 50%;
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 28px;
+    margin-inline: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .ledger-range:focus { outline: none; }
+  .ledger-range::-webkit-slider-runnable-track {
+    height: 12px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, rgb(var(--brand-rgb)) 0 var(--p), rgb(var(--brand-tint-rgb) / 0.8) var(--p) 100%);
+  }
+  .ledger-range::-moz-range-track {
+    height: 12px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, rgb(var(--brand-rgb)) 0 var(--p), rgb(var(--brand-tint-rgb) / 0.8) var(--p) 100%);
+  }
+  .ledger-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    margin-top: -9px;
+    border-radius: 9999px;
+    border: 7px solid rgb(var(--ivory-rgb));
+    background: rgb(var(--brand-rgb));
+    box-shadow: 0 0 0 1px rgb(var(--hair-rgb) / 0.1), 0 4px 10px rgb(var(--hair-rgb) / 0.3);
+    transition: transform 160ms ease;
+  }
+  .ledger-range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    border: 7px solid rgb(var(--ivory-rgb));
+    background: rgb(var(--brand-rgb));
+    box-shadow: 0 0 0 1px rgb(var(--hair-rgb) / 0.1), 0 4px 10px rgb(var(--hair-rgb) / 0.3);
+  }
+  .ledger-range:active::-webkit-slider-thumb { transform: scale(1.08); }
+  .ledger-range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px rgb(var(--brand-rgb) / 0.35), 0 4px 10px rgb(var(--hair-rgb) / 0.3);
+  }
+  .ledger-range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px rgb(var(--brand-rgb) / 0.35), 0 4px 10px rgb(var(--hair-rgb) / 0.3);
+  }
+}
+
+
+/* ======================================================================
+   WHITE GROUND (public pages)
+   ----------------------------------------------------------------------
+   The public site sits on white rather than ivory. The two paper tokens are
+   re-pointed inside <main> only, so every `bg-bone` card and every
+   `photo-hero` fade turns white with no component edited, and the header
+   and footer (which are not inside <main>) keep their own colours.
+   ====================================================================== */
+body:has(.site-backdrop) { background-color: #fff; }
+.site-backdrop { background: #fff; }
+.site-backdrop .sb-glow,
+.site-backdrop .sb-lattice { display: none; }
+.site-backdrop ~ main,
+.site-backdrop ~ .sticky,
+.site-backdrop ~ .fixed.inset-0 {
+  --ivory-rgb: 255 255 255;
+  --ivory-dim-rgb: 250 250 250;
+}
+
+/* Navy for the navigation bar and the account pages, as in the design
+   reference. Everything that reads "ink" inside these scopes picks it up; the
+   footer and the dark panels elsewhere keep the site's charcoal. */
+header[data-site-header],
+.account-shell {
+  --charcoal-rgb: 11 18 48;
+  --ink-rgb: var(--charcoal-rgb);
+}

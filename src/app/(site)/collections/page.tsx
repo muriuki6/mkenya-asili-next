@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listPublishedCollections, listPublishedCategories } from "@/lib/queries/collections";
 import { CollectionCard } from "@/components/shop/CollectionCard";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { CollectionsHero, CollectionsStrip } from "@/components/collections/CollectionsHero";
 import { Photo } from "@/components/media/Photo";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -21,14 +21,12 @@ export default async function CollectionsPage() {
 
   return (
     <div className="collections-page">
-      <PageHeader
-        eyebrow="Browse by collection"
-        title="Our Collections"
-        lede="Authentic Kenyan beadwork, crafted by real artisans. Each collection is strung in the colours of the pieces inside it."
-        photo={<Photo name="feat-beadwork-set" ratio="panorama" priority sizes="(min-width: 1024px) 68vw, 100vw" className="!h-full !aspect-auto" imgClassName="object-cover object-center" />}
-      >
+      <CollectionsHero />
+      <CollectionsStrip />
+
+      <Container className="pb-16 pt-2">
         {categories.length > 0 && (
-          <nav aria-label="Browse by category" className="mt-10 flex flex-wrap gap-2">
+          <nav aria-label="Browse by category" className="mb-10 flex flex-wrap gap-2">
             <span className="rounded-full bg-brand px-5 py-2 text-[0.8125rem] font-medium text-white">All</span>
             {categories.map((c) => (
               <Link key={c.id} href={`/shop?category=${encodeURIComponent(c.label)}`} className="rounded-full border border-ink/15 bg-white px-5 py-2 text-[0.8125rem] text-ink/80 transition-colors hover:border-brand hover:text-brand-deep">
@@ -37,9 +35,6 @@ export default async function CollectionsPage() {
             ))}
           </nav>
         )}
-      </PageHeader>
-
-      <Container className="pb-16 pt-4">
         {collections.length === 0 ? (
           <EmptyState
             title="No collections are published yet"

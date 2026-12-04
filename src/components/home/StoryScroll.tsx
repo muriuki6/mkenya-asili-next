@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import clsx from "clsx";
 import { Container, Section } from "@/components/ui/Container";
+import { PillCta } from "@/components/home/PillCta";
+import { ArtisanGlyph, BagGlyph, CommunityGlyph, PlatformGlyph } from "@/components/home/LedgerGlyphs";
+import { BookLine, BoxLine } from "@/components/home/JourneyGlyphs";
+import { GlobeLine } from "@/components/artisan/ArtisanGlyphs";
 import { formatUSD } from "@/lib/money";
 import { beadHex, isBeadColor } from "@/lib/bead-colors";
 
@@ -14,18 +19,6 @@ type BeatPhoto = {
   place: string;
   author: string;
   license: string;
-};
-
-type Beat = {
-  key: string;
-  label: string;
-  title: string;
-  body: string;
-  note?: string;
-  rows: { k: string; v: React.ReactNode; mono?: boolean }[];
-  stats?: { label: string; value: React.ReactNode }[];
-  link?: { href: string; label: string };
-  swatches?: string[];
 };
 
 export type StoryScrollProps = {
@@ -70,131 +63,208 @@ const BUCKET_ORDER = ["ARTISAN", "COMMUNITY", "PLATFORM"];
 
 const EASE = [0.22, 0.61, 0.36, 1] as const;
 
-/** The colourway of this piece, as beads — the same palette the hero renders. */
-function Swatches({ colors }: { colors: string[] }) {
-  const names = colors.filter(isBeadColor).slice(0, 6);
-  if (names.length === 0) return null;
+/**
+ * Small round crops (176px, shown at 56px) of the documentary photographs
+ * supplied by the site owner. They illustrate the craft and the place; they are
+ * not portraits of the named artisan, so they carry no description of their own.
+ */
+const THUMBS: Record<string, string> = {
+  maker: "/img/record-maker-sm.webp",
+  craft: "/img/record-pattern-sm.webp",
+  community: "/img/record-leather-sm.webp",
+  story: "/img/record-people-sm.webp"
+};
+
+const BEATS = [
+  { key: "maker", label: "Maker" },
+  { key: "craft", label: "Pattern" },
+  { key: "community", label: "Place" },
+  { key: "story", label: "Passport" },
+  { key: "impact", label: "Ledger" }
+] as const;
+
+/** Beads wear the piece's own colours; text on a bead is dark or light to stay legible. */
+function onBead(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.6 ? "#1A1A1F" : "#FFFFFF";
+}
+
+/* ───────────── small marks ───────────── */
+
+function CalendarLine({ size = 24 }: { size?: number }) {
   return (
-    <div className="mt-7 flex flex-wrap items-center gap-2.5">
-      {names.map((n) => (
-        <span key={n} className="inline-flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="h-3.5 w-3.5 rounded-full ring-1 ring-ink/15"
-            style={{ backgroundColor: beadHex(n) }}
-          />
-          <span className="font-mono text-label uppercase tracking-wider text-stone">{n}</span>
-        </span>
-      ))}
-    </div>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className="flex-none">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
   );
 }
 
-/** Documentary photographs for each card (supplied by the site owner). */
-const CARD_PHOTOS: Record<string, { src: string; alt: string; position?: string }> = {
-  maker: { src: "/img/record-maker.webp", alt: "A woman in beaded jewellery threading beads onto a piece of beadwork.", position: "72% 35%" },
-  craft: { src: "/img/record-pattern.webp", alt: "A beaded bracelet in red, blue, white and yellow on a wooden surface, with acacia trees behind.", position: "50% 55%" },
-  community: { src: "/img/record-leather.webp", alt: "A hand-finished red leather bag with beaded motifs on a workshop bench.", position: "50% 50%" },
-  story: { src: "/img/record-people.webp", alt: "Three people in red and blue shukas looking towards Mount Kilimanjaro.", position: "50% 45%" },
-  impact: { src: "", alt: "" }
-};
+function PinLine({ size = 24 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className="flex-none">
+      <path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z" />
+      <circle cx="12" cy="9.500" r="2.500" />
+    </svg>
+  );
+}
 
-function BeatCard({ beat, index }: { beat: Beat; index: number }) {
-  const photo = CARD_PHOTOS[beat.key];
-  const hasPhoto = Boolean(photo?.src);
+/* ───────────── pieces of a card ───────────── */
+
+/**
+ * One record as a compact card: a small round photograph ringed in a bead of the
+ * piece's colour, the beat's number and name, the title, then the record itself.
+ * The card is a flex column so its link always sits at the bottom.
+ */
+function Card({
+  beatKey,
+  index,
+  bead,
+  title,
+  className,
+  children
+}: {
+  beatKey: (typeof BEATS)[number]["key"];
+  index: number;
+  bead: string;
+  title: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const thumb = THUMBS[beatKey];
+  const beat = BEATS[index];
   return (
     <motion.article
-      id={`story-${beat.key}`}
-      initial={{ opacity: 0, y: 24 }}
+      id={`story-${beatKey}`}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.6, ease: EASE, delay: (index % 2) * 0.08 }}
-      className={`paper-card scroll-mt-28 flex flex-col overflow-hidden ${
-        hasPhoto
-          ? `xl:grid ${index % 2 === 0 ? "xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : "xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"}`
-          : "p-6 sm:p-8"
-      }`}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.5, ease: EASE, delay: (index % 3) * 0.05 }}
+      className={clsx(
+        "flex min-w-0 scroll-mt-28 flex-col rounded-[1.5rem] bg-white p-4 ring-1 ring-brand/10 shadow-[0_26px_60px_-42px_rgb(var(--hair-rgb)/0.55)] sm:p-5",
+        className
+      )}
     >
-      {hasPhoto && (
-        <div className={`relative aspect-[3/2] w-full overflow-hidden bg-bone-deep sm:aspect-[16/9] lg:aspect-[2/1] xl:aspect-auto xl:min-h-[22rem] ${index % 2 === 1 ? "xl:order-2" : ""}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+      <header className="flex items-center gap-3.5">
+        {thumb ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={photo!.src}
-            alt={photo!.alt}
+            src={thumb}
+            alt=""
+            width={56}
+            height={56}
             loading="lazy"
             decoding="async"
-            width={beat.key === "maker" ? 807 : 900}
-            height={beat.key === "maker" || beat.key === "craft" ? 600 : 900}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-editorial hover:scale-[1.04]"
-            style={{ objectPosition: photo!.position }}
+            className="h-14 w-14 flex-none rounded-full object-cover"
+            style={{ boxShadow: `0 0 0 2px #fff, 0 0 0 4px ${bead}` }}
           />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="grid h-14 w-14 flex-none place-items-center rounded-full bg-brand-tint/60 text-brand"
+            style={{ boxShadow: `0 0 0 2px #fff, 0 0 0 4px ${bead}` }}
+          >
+            <BagGlyph size={26} />
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 font-mono text-label uppercase tracking-[0.12em] text-brand-deep">
+            <span
+              aria-hidden="true"
+              className="grid h-5 w-5 flex-none place-items-center rounded-full text-[0.6875rem] font-semibold lining-nums tabular-nums"
+              style={{ backgroundColor: bead, color: onBead(bead) }}
+            >
+              {index + 1}
+            </span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">The {beat.label.toLowerCase()}</span>
+          </p>
+          <h3 className="mt-1 [overflow-wrap:anywhere] font-display text-[clamp(1.1rem,1rem+0.45vw,1.35rem)] font-semibold leading-snug text-ink">
+            {title}
+          </h3>
         </div>
-      )}
-      <div className={hasPhoto ? "flex flex-1 flex-col justify-center p-6 sm:p-8 xl:p-10 2xl:p-12" : ""}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="font-mono text-label uppercase tracking-[0.16em] text-brand">{beat.label}</p>
-          <span aria-hidden="true" className="h-px w-6 bg-brand/50" />
-          <p className="font-mono text-label uppercase tracking-wider text-stone">The bracelet record</p>
-        </div>
-        <h3 className="mt-3 font-display text-[clamp(1.4rem,1.15rem+0.8vw,1.95rem)] leading-[1.1] text-balance text-ink">
-          {beat.title}
-        </h3>
-        <p className="mt-3 text-[0.9375rem] leading-relaxed text-stone">{beat.body}</p>
-
-        {beat.swatches ? <Swatches colors={beat.swatches} /> : null}
-
-        {beat.note ? (
-          <blockquote className="mt-5 border-l-2 border-brand-deep/60 bg-bone-dim/60 px-4 py-3 font-display text-[1.02rem] leading-relaxed text-ink">
-            {beat.note}
-          </blockquote>
-        ) : null}
-
-        {beat.stats && (
-          <dl className={`mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/10 pt-4 ${beat.stats.length === 3 ? "sm:grid-cols-3" : ""}`}>
-            {beat.stats.map((stat) => (
-              <div key={stat.label}>
-                <dt className="font-mono text-label uppercase tracking-wider text-stone">{stat.label}</dt>
-                <dd className="mt-1 font-display text-[1.3rem] leading-tight tabular-nums text-ink">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-
-        {beat.rows.length > 0 && (
-          <dl className="mt-4 grid gap-x-5 sm:grid-cols-2">
-            {beat.rows.map((row) => (
-              <div key={row.k} className="border-t border-ink/10 py-2.5">
-                <dt className="font-mono text-label uppercase tracking-wider text-stone">{row.k}</dt>
-                <dd className={`mt-1 text-[0.875rem] leading-relaxed text-ink ${row.mono === false ? "" : "font-mono tabular-nums"}`}>
-                  {row.v}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-
-        {beat.link && (
-          <div className="mt-auto pt-6">
-            <Link href={beat.link.href} className="inline-flex min-h-11 items-center gap-2 border-b border-brand/30 pr-1 font-mono text-label uppercase tracking-wider text-brand transition-colors hover:border-brand hover:text-ink">
-              {beat.link.label}
-              <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-        )}
-      </div>
+      </header>
+      {children}
     </motion.article>
   );
 }
 
+function Body({ children, lines = 3 }: { children: React.ReactNode; lines?: 2 | 3 | 4 }) {
+  return (
+    <p
+      className={clsx(
+        "mt-3 [overflow-wrap:anywhere] text-[0.9375rem] leading-relaxed text-stone",
+        lines === 2 && "line-clamp-2",
+        lines === 3 && "line-clamp-3",
+        lines === 4 && "line-clamp-3 lg:line-clamp-4"
+      )}
+    >
+      {children}
+    </p>
+  );
+}
+
+/** The pink panel carrying a quotation or the tradition behind a pattern. */
+function Quote({ children }: { children: React.ReactNode }) {
+  return (
+    <blockquote className="mt-3 border-l-2 border-brand bg-brand-tint/35 py-2 pl-3 pr-3">
+      <p className="line-clamp-2 min-w-0 [overflow-wrap:anywhere] font-display text-[0.9375rem] italic leading-snug text-ink">{children}</p>
+    </blockquote>
+  );
+}
+
+/** A figure with its label, in a row of equal cells. */
+function Cells({ rows }: { rows: { v: React.ReactNode; k: string }[] }) {
+  return (
+    <dl className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] divide-x divide-ink/10 overflow-hidden rounded-xl bg-brand-tint/30 py-2">
+      {rows.map((r) => (
+        <div key={r.k} className="flex min-w-0 flex-col-reverse px-2 text-center">
+          <dt className="mt-0.5 [overflow-wrap:anywhere] font-mono text-label uppercase tracking-[0.04em] text-stone">{r.k}</dt>
+          <dd className="[overflow-wrap:anywhere] font-display text-[1.3rem] font-semibold leading-none lining-nums tabular-nums text-ink">{r.v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Plain label/value pairs (specialisation, collection, county...). */
+function Facts({ rows }: { rows: { k: string; v: React.ReactNode }[] }) {
+  return (
+    <dl className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-x-4 gap-y-2">
+      {rows.map((r) => (
+        <div key={r.k} className="min-w-0">
+          <dt className="font-mono text-label uppercase tracking-wider text-stone">{r.k}</dt>
+          <dd className="mt-0.5 [overflow-wrap:anywhere] text-[0.9375rem] font-medium leading-snug text-ink">{r.v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The quiet text link that closes a card. It stays a full-size tap target. */
+function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <div className="mt-auto pt-2">
+      <Link
+        href={href}
+        className="inline-flex min-h-[44px] items-center gap-2 font-mono text-label uppercase tracking-wider text-brand-deep transition-colors hover:text-ink"
+      >
+        {children}
+        <span aria-hidden="true">&rarr;</span>
+      </Link>
+    </div>
+  );
+}
+
 /**
- * One bracelet's story, told end to end as a grid of record cards.
+ * One bracelet's record, told end to end as five small cards.
  *
  * Every line is a record from this piece's own passport: the artisan's profile,
  * the design's documented meaning, the community, the story unlocks and the
  * sale ledger. If a record is missing its card says so instead of filling the
- * gap. The photographs are documentary, supplied by the site owner, and carry
- * neutral descriptions: they illustrate the craft and place, they are not
- * presented as portraits of the named artisan.
+ * gap. Long records are shortened on the card and read in full on the passport
+ * page that each card links to. A string of five beads in the piece's own
+ * colours numbers the cards and jumps to each.
  */
 export default function StoryScroll(props: StoryScrollProps) {
   const {
@@ -214,141 +284,231 @@ export default function StoryScroll(props: StoryScrollProps) {
     ledger
   } = props;
 
-  const beats: Beat[] = [
-    {
-      key: "maker",
-      label: "The maker",
-      title: artisan ? `Strung by ${artisan.name}.` : "The maker is recorded, not invented.",
-      body: artisan
-        ? artisan.bio
-        : "This piece has no artisan profile attached to it yet. The platform leaves the space empty rather than filling it with a plausible-sounding name.",
-      note: artisan ? `“${artisan.quote}”` : undefined,
-      rows: artisan
-        ? [
-            { k: "Specialisation", v: artisan.specialization, mono: false },
-            { k: "From", v: artisan.origin, mono: false }
-        ]
-        : [],
-      stats: artisan
-        ? [
-            { label: "Years active", value: artisan.yearsActive },
-            { label: "Pieces made", value: artisan.piecesMade },
-            { label: "Countries reached", value: artisan.countriesReached }
-          ]
-        : undefined,
-      link: artisan ? { href: "/artisan", label: "Every artisan we document" } : undefined
-    },
-    {
-      key: "craft",
-      label: "The pattern",
-      title: `${designName}, and what its colours mean.`,
-      body: designSymbolic || designStory,
-      note: designTradition || undefined,
-      swatches: designColors.split(",").map((c) => c.trim()).filter(Boolean),
-      rows: [
-        { k: "Collection", v: collection, mono: false },
-        { k: "Edition", v: `${editionNumber} of ${editionSize}` },
-        { k: "Tag", v: code }
-      ]
-    },
-    {
-      key: "community",
-      label: "The place",
-      title: community ? `${community.name}, ${community.county}.` : "The place is registered with the piece.",
-      body: community
-        ? community.summary
-        : "No community record is attached to this piece, so the passport says so rather than guessing at a county.",
-      rows: community
-        ? [
-            { k: "Community", v: community.name, mono: false },
-            { k: "County", v: community.county, mono: false },
-            { k: "Country", v: "Kenya", mono: false }
-          ]
-        : [],
-      link: community ? { href: `/communities/${community.slug}`, label: "The community page" } : undefined
-    },
-    {
-      key: "story",
-      label: "The passport",
-      title: "What travels with it, and what it has seen.",
-      body: `The tag on this bracelet opens its passport: ${
-        storyCount > 0
-          ? `${storyCount} stor${storyCount === 1 ? "y" : "ies"} recorded with it — the maker's own voice, the culture around the pattern, and what the piece has meant.`
-          : "no stories recorded with it yet."
-      } ${
-        journeyCount > 0
-          ? `It has also been logged in ${journeyCount} place${journeyCount === 1 ? "" : "s"}, so the route it has travelled is on the record.`
-          : "It has not been logged in transit yet."
-      }`,
-      stats: [
-        { label: "Stories captured", value: storyCount },
-        { label: "Places recorded", value: journeyCount }
-      ],
-      rows: [],
-      link: { href: `/bracelet/${code}`, label: "Open the passport" }
-    },
-    {
-      key: "impact",
-      label: "The ledger",
-      title: "Where its money landed.",
-      body:
-        ledger.length > 0
-          ? "When a piece sells, the split is written to its ledger line by line. This is what this one recorded."
-          : "This piece has not sold yet, so there is no ledger for it. The site's whole ledger is published anyway.",
-      stats:
-        ledger.length > 0
-          ? BUCKET_ORDER.filter((b) => ledger.some((l) => l.bucket === b)).map((b) => ({
-              label: BUCKET_LABEL[b] ?? b,
-              value: formatUSD(ledger.find((l) => l.bucket === b)?.totalUSD ?? 0)
-            }))
-          : [{ label: "Ledger entries", value: 0 }],
-      rows: [],
-      link: { href: "/impact", label: "See the whole ledger" }
-    }
-  ];
+  const colours = designColors.split(",").map((c) => c.trim()).filter(Boolean);
+  const named = colours.filter(isBeadColor);
+  const beadFor = (i: number) => (named.length > 0 ? beadHex(named[i % named.length]) : "#C8102E");
+  const buckets = BUCKET_ORDER.filter((b) => ledger.some((l) => l.bucket === b));
+  const BUCKET_ICON: Record<string, React.ReactNode> = {
+    ARTISAN: <ArtisanGlyph size={20} />,
+    COMMUNITY: <CommunityGlyph size={22} />,
+    PLATFORM: <PlatformGlyph size={22} />
+  };
 
   return (
-    <Section id="story" labelledBy="story-title" className="overflow-hidden">
+    <Section id="story" labelledBy="story-title" space="tight" className="overflow-hidden">
       <Container>
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="eyebrow flex items-center gap-3">
-              <span aria-hidden="true" className="h-px w-8 bg-brand/40" />
-              One piece, end to end
-            </p>
-            <h2 id="story-title" className="mt-6 max-w-2xl text-title text-balance">
-              Follow a single bracelet from the hands that strung it to the ledger it writes.
-            </h2>
-            <p className="lede mt-6 max-w-lg">
-              Everything below is a record, not a story about a record. This is {designName},{" "}
-              {editionNumber} of {editionSize}.
-            </p>
-          </div>
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="eyebrow flex items-center justify-center gap-3 sm:gap-5">
+            <span aria-hidden="true" className="h-px w-8 flex-none bg-brand/60 max-[379px]:hidden sm:w-14" />
+            <span className="min-w-0 [overflow-wrap:anywhere]">One piece, end to end</span>
+            <span aria-hidden="true" className="h-px w-8 flex-none bg-brand/60 max-[379px]:hidden sm:w-14" />
+          </p>
+          <h2 id="story-title" className="mt-4 text-balance text-title">
+            Follow a single bracelet from the hands that strung it to <span className="text-brand">the ledger it writes.</span>
+          </h2>
+          <p className="lede mx-auto mt-3 max-w-xl">
+            Everything below is a record, not a story about a record. This is {designName}, {editionNumber} of {editionSize}.
+          </p>
         </div>
 
-        <div className="mt-10 flex flex-col gap-6">
-          {beats.slice(0, 4).map((beat, i) => (
-            <BeatCard key={beat.key} beat={beat} index={i} />
-          ))}
-        </div>
-        <div className="mt-6">
-          <BeatCard beat={beats[4]} index={0} />
+        {/* The string of beads: five numbered beads in this piece's colours, each a jump link. */}
+        <nav aria-label="The five parts of this bracelet's record" className="mx-auto mt-6 max-w-xl sm:mt-7">
+          <ol className="relative flex items-start justify-between">
+            <span aria-hidden="true" className="absolute left-5 right-5 top-5 border-t-2 border-dotted border-brand/35" />
+            {BEATS.map((b, i) => {
+              const bead = beadFor(i);
+              return (
+                <li key={b.key} className="relative">
+                  <a href={`#story-${b.key}`} className="group flex min-w-[2.75rem] flex-col items-center gap-1.5">
+                    <span
+                      className="grid h-10 w-10 place-items-center rounded-full font-display text-[1.05rem] font-semibold lining-nums tabular-nums shadow-[0_6px_14px_-6px_rgb(var(--hair-rgb)/0.7)] ring-2 ring-white transition-transform duration-300 ease-editorial group-hover:-translate-y-0.5 group-hover:scale-110"
+                      style={{ backgroundColor: bead, color: onBead(bead) }}
+                    >
+                      {i + 1}
+                    </span>
+                    <span className="font-mono text-label uppercase tracking-wider text-stone transition-colors group-hover:text-brand-deep max-[419px]:sr-only">
+                      {b.label}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-6">
+          {/* THE MAKER */}
+          <Card
+            beatKey="maker"
+            index={0}
+            bead={beadFor(0)}
+            className="sm:col-span-2 lg:col-span-3"
+            title={artisan ? `Strung by ${artisan.name}.` : "The maker is recorded, not invented."}
+          >
+            <Body lines={4}>
+              {artisan
+                ? artisan.bio
+                : "This piece has no artisan profile attached to it yet. The platform leaves the space empty rather than filling it with a plausible-sounding name."}
+            </Body>
+            {artisan?.quote ? <Quote>&ldquo;{artisan.quote}&rdquo;</Quote> : null}
+            {artisan && (
+              <>
+                <Cells
+                  rows={[
+                    { v: artisan.yearsActive, k: "Years" },
+                    { v: artisan.piecesMade, k: "Pieces" },
+                    { v: artisan.countriesReached, k: "Countries" }
+                  ]}
+                />
+                <Facts
+                  rows={[
+                    { k: "Specialisation", v: artisan.specialization },
+                    { k: "From", v: artisan.origin }
+                  ]}
+                />
+                <MoreLink href="/communities">Meet the communities</MoreLink>
+              </>
+            )}
+          </Card>
+
+          {/* THE PATTERN */}
+          <Card
+            beatKey="craft"
+            index={1}
+            bead={beadFor(1)}
+            className="sm:col-span-2 lg:col-span-3"
+            title={`${designName}, and what its colours mean.`}
+          >
+            <Body lines={4}>{designSymbolic || designStory}</Body>
+            {named.length > 0 && (
+              <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5" aria-label="Colours of this piece">
+                {named.slice(0, 6).map((n) => (
+                  <li key={n} className="inline-flex items-center gap-1.5">
+                    <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full ring-1 ring-ink/15" style={{ backgroundColor: beadHex(n) }} />
+                    <span className="font-mono text-label uppercase tracking-wider text-stone">{n}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {designTradition ? <Quote>{designTradition}</Quote> : null}
+            <Facts
+              rows={[
+                { k: "Collection", v: collection },
+                { k: "Edition", v: <span className="tabular-nums">{editionNumber} of {editionSize}</span> },
+                { k: "Tag", v: <span className="font-mono tabular-nums">{code}</span> }
+              ]}
+            />
+            <MoreLink href={`/bracelet/${code}`}>Read More</MoreLink>
+          </Card>
+
+          {/* THE PLACE */}
+          <Card
+            beatKey="community"
+            index={2}
+            bead={beadFor(2)}
+            className="sm:col-span-1 lg:col-span-2"
+            title={community ? `${community.name}, ${community.county}.` : "The place is registered with the piece."}
+          >
+            <Body>
+              {community
+                ? community.summary
+                : "No community record is attached to this piece, so the passport says so rather than guessing at a county."}
+            </Body>
+            {community && (
+              <>
+                <Facts
+                  rows={[
+                    { k: "Country", v: "Kenya" },
+                    { k: "County", v: community.county }
+                  ]}
+                />
+                <MoreLink href={`/communities/${community.slug}`}>The community page</MoreLink>
+              </>
+            )}
+          </Card>
+
+          {/* THE PASSPORT */}
+          <Card
+            beatKey="story"
+            index={3}
+            bead={beadFor(3)}
+            className="sm:col-span-1 lg:col-span-2"
+            title="What travels with it, and what it has seen."
+          >
+            <Body>
+              {`The tag on this bracelet opens its passport: ${
+                storyCount > 0
+                  ? `${storyCount} stor${storyCount === 1 ? "y" : "ies"} recorded with it — the maker's own voice, the culture around the pattern, and what the piece has meant.`
+                  : "no stories recorded with it yet."
+              } ${
+                journeyCount > 0
+                  ? `It has also been logged in ${journeyCount} place${journeyCount === 1 ? "" : "s"}, so the route it has travelled is on the record.`
+                  : "It has not been logged in transit yet."
+              }`}
+            </Body>
+            <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <span aria-hidden="true" className="grid h-9 w-9 flex-none place-items-center rounded-full bg-brand-tint/60 text-brand">
+                  <BookLine size={20} />
+                </span>
+                <div className="flex min-w-0 flex-col-reverse">
+                  <dt className="[overflow-wrap:anywhere] font-mono text-label uppercase tracking-[0.04em] text-stone">Stories</dt>
+                  <dd className="font-display text-[1.25rem] font-semibold leading-none lining-nums tabular-nums text-ink">{storyCount}</dd>
+                </div>
+              </div>
+              <div className="flex min-w-0 items-center gap-2">
+                <span aria-hidden="true" className="grid h-9 w-9 flex-none place-items-center rounded-full bg-brand-tint/60 text-brand">
+                  <PinLine size={20} />
+                </span>
+                <div className="flex min-w-0 flex-col-reverse">
+                  <dt className="[overflow-wrap:anywhere] font-mono text-label uppercase tracking-[0.04em] text-stone">Places</dt>
+                  <dd className="font-display text-[1.25rem] font-semibold leading-none lining-nums tabular-nums text-ink">{journeyCount}</dd>
+                </div>
+              </div>
+            </dl>
+            <div className="mt-auto pt-4">
+              <PillCta href={`/bracelet/${code}`}>Open the Passport</PillCta>
+            </div>
+          </Card>
+
+          {/* THE LEDGER */}
+          <Card
+            beatKey="impact"
+            index={4}
+            bead={beadFor(4)}
+            className="sm:col-span-2 lg:col-span-2"
+            title="Where its money landed."
+          >
+            <Body lines={2}>
+              {ledger.length > 0
+                ? "When a piece sells, the split is written to its ledger line by line. This is what this one recorded."
+                : "This piece has not sold yet, so there is no ledger for it. The site's whole ledger is published anyway."}
+            </Body>
+            <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
+              {(buckets.length > 0 ? buckets : [null]).map((b) => (
+                <li key={b ?? "none"} className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl bg-brand-tint/30 px-2 py-3 text-center">
+                  <span aria-hidden="true" className="grid h-9 w-9 flex-none place-items-center rounded-full bg-white text-brand">
+                    {b ? BUCKET_ICON[b] : <BagGlyph size={20} />}
+                  </span>
+                  <p className="[overflow-wrap:anywhere] font-display text-[1.2rem] font-semibold leading-none lining-nums tabular-nums text-ink">
+                    {b ? formatUSD(ledger.find((l) => l.bucket === b)?.totalUSD ?? 0) : 0}
+                  </p>
+                  <p className="[overflow-wrap:anywhere] font-mono text-label uppercase leading-tight tracking-wider text-stone">
+                    {b ? (BUCKET_LABEL[b] ?? b) : "Ledger entries"}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <MoreLink href="/impact">See the Whole Ledger</MoreLink>
+          </Card>
         </div>
 
-        <div className="py-12 sm:py-14">
-          <p className="max-w-lg text-lead text-ink">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rounded-[1.5rem] bg-brand-tint/40 px-5 py-5 ring-1 ring-brand/10 sm:mt-6 sm:px-8 sm:py-6">
+          <p className="min-w-0 max-w-xl [overflow-wrap:anywhere] font-display text-[clamp(1.1rem,1rem+0.5vw,1.4rem)] font-semibold leading-snug text-ink">
             The maker, pattern, place, passport and ledger stay connected to every piece.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-5">
-            <Link
-              href="/shop"
-              className="inline-flex min-h-[48px] items-center gap-3 rounded-[3px] bg-ink px-6 text-[0.9375rem] font-medium text-bone transition-colors hover:bg-ink-soft"
-            >
-              Browse the collection
-              <svg width="16" height="9" viewBox="0 0 18 10" fill="none" aria-hidden="true">
-                <path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" strokeWidth="1.4" />
-              </svg>
-            </Link>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-3">
+            <PillCta href="/shop">Browse the collection</PillCta>
             <Link href="/impact" className="link-quiet text-[0.9375rem]">
               Read the impact ledger
             </Link>

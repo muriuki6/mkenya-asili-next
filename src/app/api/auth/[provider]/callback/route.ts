@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import { createSession, hashPassword } from "@/lib/auth";
+import { mergeGuestCart } from "@/lib/cart-actions";
 import { fetchProfile, isConfigured, isProvider, siteUrl } from "@/lib/oauth";
 import crypto from "node:crypto";
 
@@ -62,6 +63,7 @@ async function handle(
   }
 
   await createSession(userId, role);
+  await mergeGuestCart(userId);
   const res = go(saved.next);
   res.cookies.delete({ name: "ma_oauth", path: "/api/auth" });
   return res;

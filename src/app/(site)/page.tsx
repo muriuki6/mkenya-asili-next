@@ -8,20 +8,23 @@ import { getFeaturedStories } from "@/lib/queries/featured";
 import { getImpactSummary } from "@/lib/queries/impact";
 import { formatUSD, formatDate } from "@/lib/money";
 import { Container, Section } from "@/components/ui/Container";
-import { SectionHeader, Arrow, Rule } from "@/components/ui/SectionHeader";
+import { SectionHeader, Arrow } from "@/components/ui/SectionHeader";
 import { CtaLink } from "@/components/ui/Button";
 import { Photo } from "@/components/media/Photo";
 import { photo, COMMUNITY_PHOTOS } from "@/lib/media";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { getPrimaryImagesBySlug } from "@/lib/queries/design-images";
-import { Stat } from "@/components/ui/Stat";
 import HeroTap from "@/components/home/HeroTap";
 import StoryScroll from "@/components/home/StoryScroll";
 import WhyAccordion from "@/components/home/WhyAccordion";
 import JourneyTimeline from "@/components/home/JourneyTimeline";
 import CommunityMap from "@/components/home/CommunityMap";
 import SplitCalculator from "@/components/home/SplitCalculator";
+import { LedgerStrip } from "@/components/home/LedgerStrip";
+import { MobileLanding } from "@/components/home/MobileLanding";
 import GoldenRule from "@/components/home/GoldenRule";
+import { PillCta } from "@/components/home/PillCta";
+import { BookLine, PeopleLine, PatternLine, BoxLine, LinkLine, BagLine } from "@/components/home/JourneyGlyphs";
 
 export const metadata: Metadata = {
   title: "Mkenya Asili — Discover Kenya's Culture & Heritage",
@@ -37,15 +40,23 @@ const QUESTIONS = [
   { q: "Does the purchase contribute to the community?", a: "A ring-fenced community share funds initiatives recorded with place, partner and status.", from: "Community Impact" }
 ];
 
+const WAY = [
+  { label: "Story", icon: <BookLine /> },
+  { label: "Person", icon: <PeopleLine /> },
+  { label: "Culture", icon: <PatternLine /> },
+  { label: "Product", icon: <BoxLine /> },
+  { label: "Connection", icon: <LinkLine /> },
+  { label: "Checkout", icon: <BagLine /> }
+];
+
+const STEP_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+
 const JOURNEY = [
   { title: "Community", text: "Communities are nominated, or nominate themselves, and consent comes first." },
   { title: "Artisan", text: "The artisan is the documented creator: name, community, biography and craft history." },
   { title: "Craft", text: "A handcrafted bracelet in authentic Kenyan beadwork, finished to a professional standard." },
   { title: "Community Station", text: "Making meets registration: material support, NFC registration, story capture and quality control." },
-  { title: "NFC", text: "A discreet tag gives the bracelet a unique digital identity." },
-  { title: "Digital Story", text: "Photo, audio and video captured on the spot, with transcriptions and subtitles." },
-  { title: "Digital Passport", text: "ID, edition, artisan, community, story, authentication, impact and journey on one page." },
-  { title: "Marketplace", text: "Story first, then checkout. Customers meet the person before the price." },
+  { title: "Mkenya Asili", text: "Technology, materials & operations that connect artisans to the world." },
   { title: "Customer", text: "Taps a phone on the bracelet. A mobile web page opens. No app needed." },
   { title: "Community Impact", text: "A ring-fenced contribution toward agreed initiatives, recorded with evidence." }
 ];
@@ -159,6 +170,13 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* Phones and tablets open with their own landing page (the hero, Newly Added,
+          the categories and the newest pieces). From lg up that is replaced by the
+          dark desktop hero below. Every section after the hero is the same on every
+          screen size, so a phone reads on into the story, the questions, the
+          communities and the impact exactly as the desktop does. */}
+      <MobileLanding />
+      <div className="max-lg:hidden">
       {/* ═══════════════ HERO ═══════════════
           The object is the photograph now. There is no image behind it and no
           card around it: a transparent render floating in a pool of lamplight
@@ -282,6 +300,8 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </div>
+
       {/* ═══════════════ ONE PIECE, END TO END ═══════════════
           The scroll-driven story. A sticky column of documentary photographs
           beside five beats, each one a real record from this piece's passport:
@@ -323,50 +343,97 @@ export default async function HomePage() {
       )}
 
       {/* ═══════════════ THE ARGUMENT ═══════════════ */}
-      <Section id="why" labelledBy="why-title">
+      <Section
+        id="why"
+        labelledBy="why-title"
+      >
         <Container>
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <p className="eyebrow flex items-center gap-3">
-                <span aria-hidden="true" className="h-px w-8 bg-brand/40" />
+          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+            <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+              <p className="eyebrow flex items-center gap-4">
+                <span aria-hidden="true" className="h-px flex-1 bg-brand/60" />
                 The problem
+                <span aria-hidden="true" className="h-px flex-1 bg-brand/60" />
               </p>
-              <h2 id="why-title" className="mt-6 text-title">
+              <h2 id="why-title" className="mt-6 text-balance text-[clamp(2.05rem,1.25rem+2.5vw,3.3rem)] font-semibold leading-[1.06]">
                 A bracelet travels. The person behind it shouldn&rsquo;t disappear.
               </h2>
-              <p className="lede mt-6 max-w-md">
+              <p className="lede mt-6 max-w-md text-ink/80">
                 Across Kenya, artisans make cultural objects carrying generations of knowledge. Once
                 a piece leaves, the same six questions go unanswered. Here is where each one is
                 answered.
               </p>
 
-              <div className="mt-10 space-y-4">
-                <p className="font-mono text-label uppercase tracking-wider text-stone">
-                  The usual way
-                </p>
-                <p className="flex flex-wrap font-display text-title-sm text-stone">
-                  {["Product", "Image", "Price", "Checkout"].map((w, i) => (
-                    <span key={w}>
-                      {i > 0 && <span className="mx-2 text-stone/50">&rarr;</span>}
-                      <s className="decoration-danger decoration-1">{w}</s>
+              <div className="mt-9 rounded-[1.5rem] bg-bone px-5 py-4 text-center ring-1 ring-brand/10 shadow-[0_14px_30px_-22px_rgb(var(--hair-rgb)/0.4)]">
+                <p className="font-mono text-label uppercase tracking-[0.2em] text-stone">The usual way</p>
+                <p className="mt-2 flex flex-wrap justify-center gap-y-1 font-display text-[1.2rem] text-stone">
+                  {["Product", "Image", "Price", "Checkout"].map((w, i, all) => (
+                    <span key={w} className="whitespace-nowrap">
+                      <s className="decoration-brand/70 decoration-2">{w}</s>
+                      {i < all.length - 1 && (
+                        <span aria-hidden="true" className="mx-2 text-brand/60">
+                          ~
+                        </span>
+                      )}
                     </span>
                   ))}
                 </p>
-                <p className="font-mono text-label uppercase tracking-wider text-stone">
-                  The Mkenya Asili way
-                </p>
-                <p className="font-display text-[1.35rem] font-medium leading-snug text-brand">
-                  Story <span className="text-stone/50">&rarr;</span> Person{" "}
-                  <span className="text-stone/50">&rarr;</span> Culture{" "}
-                  <span className="text-stone/50">&rarr;</span> Product{" "}
-                  <span className="text-stone/50">&rarr;</span> Connection{" "}
-                  <span className="text-stone/50">&rarr;</span> Checkout
-                </p>
+              </div>
+
+              <p className="eyebrow mt-8 flex items-center gap-4">
+                <span aria-hidden="true" className="h-px flex-1 bg-brand/60" />
+                The Mkenya Asili way
+                <span aria-hidden="true" className="h-px flex-1 bg-brand/60" />
+              </p>
+              <ol className="mt-5 grid grid-cols-3 gap-x-2 gap-y-6 sm:grid-cols-6">
+                {WAY.map((w, i) => (
+                  <li key={w.label} className="relative flex min-w-0 flex-col items-center text-center">
+                    <span
+                      aria-hidden="true"
+                      className="grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full bg-brand-tint/70 text-brand-deep [&>svg]:h-[56%] [&>svg]:w-[56%]"
+                    >
+                      {w.icon}
+                    </span>
+                    <span className="mt-2 text-[0.8125rem] leading-tight text-ink [overflow-wrap:anywhere]">
+                      {w.label}
+                    </span>
+                    {i < WAY.length - 1 && (
+                      <svg
+                        aria-hidden="true"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={
+                          "absolute -right-[0.55rem] top-[1.05rem] text-brand-deep " +
+                          (i % 3 === 2 ? "max-sm:hidden" : "")
+                        }
+                      >
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    )}
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-9">
+                <PillCta href="#journey">Explore the Journey</PillCta>
               </div>
             </div>
 
-            <div>
-              <WhyAccordion items={QUESTIONS} />
+            <div className="min-w-0">
+              <p className="eyebrow flex items-center gap-4">
+                <span aria-hidden="true" className="h-px flex-1 bg-brand/60" />
+                Frequently asked questions
+                <span aria-hidden="true" className="h-px flex-1 bg-brand/60" />
+              </p>
+              <div className="mt-6">
+                <WhyAccordion items={QUESTIONS} />
+              </div>
             </div>
           </div>
         </Container>
@@ -395,28 +462,55 @@ export default async function HomePage() {
       </section>
 
       {/* ═══════════════ JOURNEY ═══════════════ */}
-      <Section id="journey" tone="brand">
+      <Section
+        id="journey"
+        labelledBy="journey-title"
+      >
         <Container>
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,5fr)] lg:gap-20">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <SectionHeader
-                tone="dark"
-                eyebrow="The loop"
-                title="From a community to a customer, and back to the community."
-                lede="Ten steps, none of which the person who made the object can skip. Follow one bracelet along its path."
-              />
-              <p className="mt-10 max-w-sm border-t border-bone/20 pt-6 font-display text-[1.3rem] leading-snug text-brand-tint">
+          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+            <div className="flex min-w-0 flex-col">
+              <p className="eyebrow flex items-center gap-4">
+                <span aria-hidden="true" className="h-px flex-1 bg-brand/60" />
+                The loop
+                <span aria-hidden="true" className="h-px flex-1 bg-brand/60" />
+              </p>
+              <h2 id="journey-title" className="mt-6 text-balance text-[clamp(2.05rem,1.25rem+2.5vw,3.3rem)] font-semibold leading-[1.06]">
+                From a community to a customer, and back to the community.
+              </h2>
+              <p className="lede mt-6 max-w-md text-ink/80">
+                {STEP_WORDS[JOURNEY.length] ?? JOURNEY.length} steps, none of which the person who made
+                the object can skip. Follow one bracelet along its path.
+              </p>
+              <span aria-hidden="true" className="mt-7 block h-px w-44 max-w-full bg-gradient-to-r from-[#B8892C] to-transparent" />
+              <p className="mt-7 max-w-sm font-display text-[1.45rem] italic leading-snug text-ink">
                 The loop closes: the impact returns to the place where the story began.
               </p>
+              <div className="mt-8">
+                <PillCta href="/shop">Explore the Journey</PillCta>
+              </div>
+
+              <div className="mt-auto pt-12">
+                <div className="mx-auto w-full max-w-[26rem] overflow-hidden rounded-t-[999px] border-[7px] border-b-0 border-brand lg:mx-0">
+                  <Photo
+                    name="craft-bracelet"
+                    ratio="land"
+                    sizes="(min-width: 1024px) 26rem, 90vw"
+                    className="w-full"
+                    imgClassName="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
             </div>
-            <JourneyTimeline steps={JOURNEY} />
+            <div className="min-w-0">
+              <JourneyTimeline steps={JOURNEY} />
+            </div>
           </div>
         </Container>
       </Section>
 
       {/* ═══════════════ COLLECTION ═══════════════ */}
       {newest.length > 0 && (
-        <Section id="collection" tone="bone" className="bg-bone-dim">
+        <Section id="collection" tone="bone" className="bg-bone-dim max-lg:hidden">
           <Container>
             <SectionHeader
               eyebrow="The Collection"
@@ -504,40 +598,55 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      {/* ═══════════════ IMPACT ═══════════════ */}
-      <Section id="impact" tone="brand">
+      {/* ═══════════════ IMPACT ═══════════════
+          The ledger, on paper: one bracelet's price split three ways, then the
+          recorded totals. The split and every total are read from the ledger,
+          not written here. */}
+      <Section
+        id="impact"
+        labelledBy="impact-title"
+      >
         <Container>
-          <SectionHeader
-            tone="dark"
-            eyebrow="The ledger"
-            title="Follow the money from one bracelet."
-            lede="Every sale is split three ways and written to a record. Move the slider to see how a price divides."
-          />
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="eyebrow flex items-center justify-center gap-3 sm:gap-5">
+              <span aria-hidden="true" className="h-px w-8 flex-none bg-brand/70 max-[379px]:hidden sm:w-24" />
+              <span className="min-w-0">The journey of every shilling</span>
+              <span aria-hidden="true" className="h-px w-8 flex-none bg-brand/70 max-[379px]:hidden sm:w-24" />
+            </p>
+            <h2
+              id="impact-title"
+              className="mt-5 text-balance font-display text-display-2 font-semibold text-ink"
+            >
+              Follow the money from one bracelet.
+            </h2>
+            <p className="lede mt-5 text-ink/80">
+              One bracelet. Three meaningful contributions. A lasting impact.
+            </p>
+          </div>
 
           {prices ? (
-            <div className="mt-14">
+            <div className="mt-12 sm:mt-16">
               <SplitCalculator {...prices} />
             </div>
           ) : (
-            <p className="mt-8 text-sm text-bone/65" role="status">
+            <p className="mt-8 text-center text-sm text-stone" role="status">
               The live price calculation is temporarily unavailable.
             </p>
           )}
 
-          {impact && <div className="mt-20 border-t border-bone/20 pt-12">
-            <Rule label="Recorded totals" tone="dark" />
-            <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              <Stat tone="dark" value={impact.artisansSupported} label="Artisans supported" />
-              <Stat tone="dark" value={impact.communitiesSupported} label="Partner communities" />
-              <Stat tone="dark" value={impact.braceletsSold} label="Bracelets sold" />
-              <Stat tone="dark" value={formatUSD(impact.grandTotal)} label="Total value created" />
+          {impact && (
+            <div className="mt-10 sm:mt-14">
+              <LedgerStrip
+                artisans={impact.artisansSupported}
+                communities={impact.communitiesSupported}
+                bracelets={impact.braceletsSold}
+                totalUSD={impact.grandTotal}
+              />
+              <div className="mt-8 flex justify-center">
+                <CtaLink href="/impact">See the full impact ledger</CtaLink>
+              </div>
             </div>
-            <div className="mt-10">
-              <CtaLink href="/impact" tone="dark">
-                See the full impact ledger
-              </CtaLink>
-            </div>
-          </div>}
+          )}
         </Container>
       </Section>
 
@@ -593,9 +702,9 @@ export default async function HomePage() {
                   <li key={p}>
                     <Link
                       href="/circle"
-                      className="paper-card group flex items-center gap-4 px-3 py-2.5 text-[0.95rem] text-ink transition-colors hover:border-brand/40"
+                      className="group flex items-center gap-4 rounded-[1.25rem] bg-white px-4 py-3 text-[0.95rem] text-ink ring-1 ring-brand/10 shadow-[0_18px_40px_-30px_rgb(var(--hair-rgb)/0.5)] transition-[box-shadow,--tw-ring-color] hover:ring-brand/40"
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-tint/60 text-brand">
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-tint/60 text-brand">
                         <RowIcon name={CIRCLE_ICONS[i % CIRCLE_ICONS.length]} />
                       </span>
                       <span className="min-w-0 flex-1">{p}</span>
@@ -615,7 +724,7 @@ export default async function HomePage() {
             </div>
 
             <figure>
-              <div className="paper-card relative overflow-hidden p-4 sm:p-6">
+              <div className="relative overflow-hidden rounded-[1.75rem] bg-white p-4 ring-1 ring-brand/10 shadow-[0_30px_70px_-40px_rgb(var(--hair-rgb)/0.55)] sm:p-6">
                 <svg
                   viewBox="0 0 520 260"
                   role="img"

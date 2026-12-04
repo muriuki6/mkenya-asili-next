@@ -94,8 +94,18 @@ export default function HeaderBar({
 
   // The home hero is a full-bleed dark field, so the header floats over it and
   // only becomes a solid bar once you leave the top. Every other route is solid.
+  // From lg up only: below lg the home page is the light phone/tablet landing,
+  // which sits under a solid white bar.
   const isHome = pathname === "/";
-  const overlay = isHome && !scrolled;
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  const overlay = isHome && wide && !scrolled;
   const dark = overlay;
 
   // Scroll: the bar turns solid after a little distance.
@@ -233,6 +243,7 @@ export default function HeaderBar({
 
       <div className="sticky top-0 z-50">
         <header
+          data-site-header=""
           ref={headerRef}
           onKeyDown={onHeaderKeyDown}
           className={clsx(
@@ -293,7 +304,7 @@ export default function HeaderBar({
                       />
 
                       {menu === "collection" && (
-                        <HeaderPanel id={panelId!} label="The Collection" open={isOpen} width="w-[23.5rem]">
+                        <HeaderPanel id={panelId!} label="The Collection" open={isOpen} width="w-[41rem]">
                           {data ? (
                             <CollectionMenu
                               collectionLinks={data.collectionLinks}
@@ -310,7 +321,7 @@ export default function HeaderBar({
                       )}
 
                       {menu === "communities" && (
-                        <HeaderPanel id={panelId!} label="Communities" open={isOpen} width="w-[22rem]">
+                        <HeaderPanel id={panelId!} label="Communities" open={isOpen} width="w-[26rem]">
                           {data ? (
                             <CommunitiesMenu communities={data.communities} onNavigate={hide} />
                           ) : (
@@ -322,7 +333,7 @@ export default function HeaderBar({
                       )}
 
                       {menu === "impact" && (
-                        <HeaderPanel id={panelId!} label="Impact" open={isOpen} width="w-[22rem]">
+                        <HeaderPanel id={panelId!} label="Impact" open={isOpen} width="w-[34rem]">
                           {data ? (
                             <ImpactMenu impact={data.impact} open={isOpen} onNavigate={hide} />
                           ) : (
@@ -340,6 +351,7 @@ export default function HeaderBar({
 
             {/* The cluster. Each control is a 44px target. */}
             <div className="ml-auto flex shrink-0 items-center lg:ml-1">
+              <span aria-hidden="true" className={clsx("mx-3 hidden h-9 w-px min-[1440px]:block", dark ? "bg-bone/30" : "bg-brand/35")} />
               <button
                 ref={searchBtn}
                 type="button"
@@ -380,7 +392,7 @@ export default function HeaderBar({
                     onClick={() => (open === "account" ? hide() : show("account"))}
                   />
 
-                  <HeaderPanel id="nav-panel-account" label="Your account" open={open === "account"} align="end" width="w-[19rem]">
+                  <HeaderPanel id="nav-panel-account" label="Your account" open={open === "account"} align="end" width="w-[21rem]">
                     <AccountMenu
                       user={user}
                       unreadCount={unreadCount}
@@ -436,6 +448,7 @@ export default function HeaderBar({
         onClose={closeSearch}
         collections={data?.collectionLinks ?? []}
         categories={data?.categories ?? []}
+        popular={data?.popular ?? { heading: "New Arrivals", items: [] }}
       />
 
       <MobileMenu
@@ -493,7 +506,7 @@ function AccountTrigger({
         className={clsx("h-8 w-8 transition-transform duration-300 ease-editorial", active ? "scale-105" : "group-hover:scale-105")}
         initialsClassName="text-[0.75rem]"
       />
-      <span className={clsx("hidden text-[0.9375rem] xl:block", dark ? "text-bone/90" : "text-ink/85")}>
+      <span className={clsx("hidden max-w-[7rem] truncate text-[0.9375rem] xl:block", dark ? "text-bone/90" : "text-ink/85")}>
         {name.split(" ")[0]}
       </span>
       <Icon

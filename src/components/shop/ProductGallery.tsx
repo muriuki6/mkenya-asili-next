@@ -48,9 +48,9 @@ export function ProductGallery({
   if (n === 0) {
     return (
       <div>
-        <div className="media relative grid aspect-[4/3] place-items-center bg-bone-dim">
+        <div className="media relative grid aspect-[4/3] place-items-center rounded-[1.25rem] bg-bone-dim ring-1 ring-ink/10">
           <Swatch colors={colors} size={240} beads={36} label={colorLabel} className="max-h-[70%] w-auto" />
-          <span className="absolute left-4 top-4 rounded-full bg-bone/95 px-3 py-1.5 font-mono text-label tabular-nums text-ink">{badge}</span>
+          <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 font-mono text-label tabular-nums text-ink shadow-sm">{badge}</span>
         </div>
       </div>
     );
@@ -65,7 +65,7 @@ export function ProductGallery({
   return (
     <div onKeyDown={key}>
       <div
-        className="media relative aspect-[4/3] touch-pan-y bg-bone-dim"
+        className="media relative aspect-[4/3] touch-pan-y rounded-[1.25rem] bg-bone-dim ring-1 ring-ink/10"
         onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (touch.current === null || n < 2) return;
@@ -85,18 +85,23 @@ export function ProductGallery({
             height={cur.height}
             fetchPriority={i === 0 ? "high" : "auto"}
             decoding="async"
+            // The photo can finish loading before hydration, when `onLoad` is missed and the
+            // image would stay invisible. Catch that case here; the same-state return avoids a loop.
+            ref={(el) => {
+              if (el && el.complete && el.naturalWidth > 0) setLoaded((l) => (l[cur.id] ? l : { ...l, [cur.id]: true }));
+            }}
             onLoad={() => setLoaded((l) => ({ ...l, [cur.id]: true }))}
             className={clsx("h-full w-full object-cover transition-opacity duration-300", loaded[cur.id] ? "opacity-100" : "opacity-0")}
           />
         </button>
-        <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-bone/95 px-3 py-1.5 font-mono text-label tabular-nums text-ink">{badge}</span>
+        <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 font-mono text-label tabular-nums text-ink shadow-sm">{badge}</span>
         <span className="pointer-events-none absolute bottom-4 right-4 grid h-20 w-20 place-items-center rounded-full border border-ink/10 bg-bone shadow-xl sm:h-24 sm:w-24">
           <Swatch colors={colors} size={66} beads={28} label={colorLabel} />
         </span>
         {n > 1 && (
           <>
-            <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-bone/90 text-ink hover:bg-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">←</button>
-            <button type="button" onClick={() => go(1)} aria-label="Next photo" className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-bone/90 text-ink hover:bg-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">→</button>
+            <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-2.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-md hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg></button>
+            <button type="button" onClick={() => go(1)} aria-label="Next photo" className="absolute right-2.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-md hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg></button>
           </>
         )}
       </div>
@@ -110,7 +115,7 @@ export function ProductGallery({
                 onClick={() => setI(idx)}
                 aria-label={`Show photo ${idx + 1} of ${n}`}
                 aria-current={idx === i ? "true" : undefined}
-                className={clsx("block h-16 w-16 overflow-hidden border-2 sm:h-20 sm:w-20", idx === i ? "border-brand" : "border-transparent opacity-75 hover:opacity-100")}
+                className={clsx("block h-16 w-16 overflow-hidden rounded-xl border-2 sm:h-20 sm:w-20", idx === i ? "border-brand" : "border-transparent opacity-75 hover:opacity-100")}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src(im.id, true)} alt="" loading={idx < 4 ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />

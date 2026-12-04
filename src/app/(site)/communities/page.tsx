@@ -3,25 +3,15 @@ import Link from "next/link";
 import clsx from "clsx";
 import { getAllCommunities, getCommunityMakerCounts } from "@/lib/queries/community";
 import { Container, Section } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { Photo } from "@/components/media/Photo";
-import { Arrow } from "@/components/ui/SectionHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { COMMUNITY_PHOTOS } from "@/lib/media";
+import { CommunitiesHero } from "@/components/communities/CommunitiesHero";
+import { CommunityCard } from "@/components/communities/CommunityCard";
+import { SearchMark } from "@/components/communities/CommunityMarks";
 
 export const metadata: Metadata = {
   title: "Communities",
   description:
     "The Kenyan communities whose craft this platform documents. Each names its makers, its designs and the place it comes from."
-};
-
-type Community = {
-  id: string;
-  slug: string;
-  name: string;
-  county: string;
-  status: string;
-  summary: string;
 };
 
 const FILTERS = [
@@ -58,32 +48,22 @@ export default async function CommunitiesPage({
 
   return (
     <>
-      <PageHeader
-        eyebrow="Where it begins"
-        title="Real people. Rich traditions. Thriving communities."
-        lede="Discover the communities behind each piece, where culture, craftsmanship and opportunity come together. Not a fixed list: participation, authenticity, readiness, quality, demand, consent and feasibility decide who joins next."
-        meta={
-          <>
-            {totalActive} active · {totalFuture} documented for later
-          </>
-        }
-        photo={<Photo name="hero-sunset-woman" ratio="panorama" priority sizes="(min-width: 1024px) 68vw, 100vw" className="!h-full !aspect-auto" imgClassName="object-cover object-right" />}
-      />
+      <CommunitiesHero activeCount={totalActive} laterCount={totalFuture} />
 
-      <Section space="tight">
+      <Section space="tight" id="community-list" className="scroll-mt-24">
         <Container>
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <nav aria-label="Filter communities" className="flex flex-wrap gap-2">
+            <nav aria-label="Filter communities" className="flex min-w-0 max-w-full flex-wrap gap-2">
               {FILTERS.map((f) => (
                 <Link
                   key={f.key}
                   href={href(f.key)}
                   aria-current={status === f.key ? "page" : undefined}
                   className={clsx(
-                    "inline-flex min-h-11 items-center rounded-full border px-4 text-[0.8125rem] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                    "inline-flex min-h-[46px] max-w-full items-center rounded-full border px-5 py-2 text-center text-[0.9375rem] leading-tight [overflow-wrap:anywhere] font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                     status === f.key
-                      ? "border-brand bg-brand text-bone"
-                      : "border-ink/20 text-ink/80 hover:border-ink/50 hover:text-ink"
+                      ? "border-brand bg-brand text-bone shadow-[0_12px_24px_-14px_rgb(var(--brand-deep-rgb)/0.75)]"
+                      : "border-ink/15 bg-white text-ink/80 hover:border-brand/40 hover:text-brand-deep"
                   )}
                 >
                   {f.label}
@@ -91,7 +71,7 @@ export default async function CommunitiesPage({
               ))}
             </nav>
 
-            <form method="get" action="/communities" role="search" className="relative w-full sm:w-72">
+            <form method="get" action="/communities" role="search" className="relative w-full sm:w-80">
               {status !== "all" && <input type="hidden" name="status" value={status} />}
               <label htmlFor="community-search" className="sr-only">
                 Search communities
@@ -102,10 +82,10 @@ export default async function CommunitiesPage({
                 name="q"
                 defaultValue={searchParams.q ?? ""}
                 placeholder="Search communities…"
-                className="min-h-11 w-full rounded-full border border-ink/15 bg-white pl-5 pr-14 text-base text-ink placeholder:text-stone focus:border-brand focus:outline-none sm:text-[0.875rem]"
+                className="min-h-[46px] w-full rounded-full border border-ink/15 bg-white pl-5 pr-14 text-base text-ink placeholder:text-stone focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 sm:text-[0.9375rem]"
               />
-              <button type="submit" aria-label="Search" className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-ink/60 transition-colors hover:text-brand">
-                <svg viewBox="0 0 24 24" className="h-[1.05rem] w-[1.05rem]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+              <button type="submit" aria-label="Search" className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-brand transition-colors hover:text-brand-deep">
+                <SearchMark size={19} />
               </button>
             </form>
           </div>
@@ -122,20 +102,20 @@ export default async function CommunitiesPage({
             <>
               {active.length > 0 && (
                 <Group title="Active communities" note="Documented, with named makers and available work.">
-                  {active.map((c, i) => (
-                    <CommunityCard key={c.id} community={c} makers={makers.get(c.id) ?? 0} index={i} />
+                  {active.map((c) => (
+                    <CommunityCard key={c.id} community={c} makers={makers.get(c.id) ?? 0} />
                   ))}
                 </Group>
               )}
 
               {future.length > 0 && (
-                <div className="mt-20">
+                <div className="mt-16 sm:mt-20">
                   <Group
                     title="Documented for later"
                     note="Joining the active network in due course."
                   >
-                    {future.map((c, i) => (
-                      <CommunityCard key={c.id} community={c} makers={makers.get(c.id) ?? 0} index={i} />
+                    {future.map((c) => (
+                      <CommunityCard key={c.id} community={c} makers={makers.get(c.id) ?? 0} />
                     ))}
                   </Group>
                 </div>
@@ -161,78 +141,14 @@ export default async function CommunitiesPage({
 function Group({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className="mt-12">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 pb-5">
-        <h2 className="font-display text-title-sm text-ink">{title}</h2>
-        <p className="text-meta text-stone">{note}</p>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-6">
+        <div className="min-w-0">
+          <h2 className="[overflow-wrap:anywhere] font-display text-[clamp(1.6rem,1.3rem+1.2vw,2.3rem)] font-semibold leading-tight text-ink">{title}</h2>
+          <span aria-hidden="true" className="mt-3 block h-[3px] w-12 rounded-full bg-brand" />
+        </div>
+        <p className="min-w-0 [overflow-wrap:anywhere] text-[0.9375rem] text-stone">{note}</p>
       </div>
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{children}</ul>
     </section>
-  );
-}
-
-function CommunityCard({ community, makers, index }: { community: Community; makers: number; index: number }) {
-  const isActive = community.status === "ACTIVE";
-  const photoKey = COMMUNITY_PHOTOS[community.slug];
-
-  const inner = (
-    <>
-      <div className={clsx("media aspect-[4/3] overflow-hidden", !isActive && "opacity-80 saturate-[0.7]")}>
-        <Photo
-          name={photoKey ?? "hero-savanna"}
-          ratio="land"
-          zoom
-          sizes="(min-width: 1280px) 23vw, (min-width: 640px) 45vw, 92vw"
-        />
-      </div>
-
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-5">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="font-display text-[1.3rem] leading-tight text-ink transition-colors duration-200 group-hover:text-brand">
-            {community.name}
-          </h3>
-          <span
-            className={clsx(
-              "flex-none rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em]",
-              isActive ? "bg-[#def3e5] text-[#1c6b3a]" : "bg-[#fbe0e0] text-[#9a1520]"
-            )}
-          >
-            {isActive ? "Active" : "Upcoming"}
-          </span>
-        </div>
-        <p className="mt-2 text-[0.85rem] text-stone">{community.county}</p>
-        <p className="mt-2 flex-1 text-[0.875rem] leading-relaxed text-stone">{community.summary}</p>
-
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-ink/10 pt-4 text-[0.82rem]">
-          <span className="text-stone">
-            {makers} {makers === 1 ? "maker" : "makers"}
-          </span>
-          {isActive ? (
-            <span className="inline-flex items-center gap-2 font-semibold text-brand">
-              View community
-              <Arrow />
-            </span>
-          ) : (
-            <span className="font-semibold text-brand/70">Learn more</span>
-          )}
-        </div>
-      </div>
-    </>
-  );
-
-  const shell =
-    "flex h-full flex-col overflow-hidden rounded-[18px] border border-[rgb(236_221_215)] bg-white shadow-[0_20px_40px_-34px_rgb(120_40_40/0.4)] transition-[transform,box-shadow,border-color] duration-300 ease-editorial";
-  return (
-    <li>
-      {isActive ? (
-        <Link
-          href={`/communities/${community.slug}`}
-          className={clsx(shell, "group hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_26px_44px_-30px_rgb(20_18_15/0.55)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:hover:translate-y-0")}
-        >
-          {inner}
-        </Link>
-      ) : (
-        <div className={shell}>{inner}</div>
-      )}
-    </li>
   );
 }

@@ -45,15 +45,15 @@ export function UnsavedBar() {
     <div ref={anchor}>
       <div
         aria-hidden={!dirty}
-        className={`fixed inset-x-0 bottom-0 z-30 border-t border-ink/15 bg-bone/95 backdrop-blur transition-transform duration-300 ease-editorial motion-reduce:transition-none ${dirty ? "translate-y-0" : "translate-y-full"}`}
+        className={`fixed inset-x-0 bottom-[calc(65px+env(safe-area-inset-bottom))] z-30 border-t border-ink/10 bg-white/95 shadow-[0_-12px_30px_-22px_rgb(var(--hair-rgb)/0.55)] backdrop-blur lg:bottom-0 transition-transform duration-300 ease-editorial motion-reduce:transition-none ${dirty ? "translate-y-0" : "translate-y-full"}`}
       >
-        <div className="shell flex items-center justify-between gap-4 py-3">
+        <div className="shell flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
           <p className="text-sm text-stone" role="status">{dirty ? "You have unsaved changes." : ""}</p>
-          <div className="flex gap-2">
-            <button type="reset" tabIndex={dirty ? 0 : -1} className="min-h-[44px] rounded-[3px] border border-ink/25 px-4 text-sm font-medium hover:border-ink">
+          <div className="flex flex-wrap gap-2">
+            <button type="reset" tabIndex={dirty ? 0 : -1} className="min-h-[44px] rounded-full border-2 border-brand bg-white px-5 text-sm font-medium text-brand-deep transition-colors hover:bg-brand-tint/40">
               Discard
             </button>
-            <button type="submit" tabIndex={dirty ? 0 : -1} className="min-h-[44px] rounded-[3px] bg-brand px-5 text-sm font-medium text-bone hover:bg-brand-deep">
+            <button type="submit" tabIndex={dirty ? 0 : -1} className="min-h-[44px] rounded-full bg-brand px-6 text-sm font-medium text-bone transition-colors hover:bg-brand-deep">
               Save changes
             </button>
           </div>

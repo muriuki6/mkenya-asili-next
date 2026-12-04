@@ -157,18 +157,18 @@ export function AvatarUploader({ currentSrc, name }: { currentSrc: string | null
             className="mt-1 w-full accent-brand"
           />
           <p className="mt-1 text-meta text-stone">Drag the photo to position it.</p>
-          <div className="mt-4 flex gap-2">
-            <button type="button" onClick={confirm} className="min-h-[40px] rounded-[3px] bg-brand px-4 text-sm font-medium text-bone hover:bg-brand-deep">
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" onClick={confirm} className="min-h-[44px] rounded-full bg-brand px-5 text-sm font-medium text-bone transition-colors hover:bg-brand-deep">
               Use this photo
             </button>
-            <button type="button" onClick={() => setEditing(null)} className="min-h-[40px] rounded-[3px] border border-ink/25 px-4 text-sm font-medium hover:border-ink">
+            <button type="button" onClick={() => setEditing(null)} className="min-h-[44px] rounded-full border-2 border-brand bg-white px-5 text-sm font-medium text-brand-deep transition-colors hover:bg-brand-tint/40">
               Cancel
             </button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-5">
-          <div className="h-24 w-24 flex-none overflow-hidden rounded-full bg-ink/10 ring-1 ring-ink/15">
+          <div className="h-24 w-24 flex-none overflow-hidden rounded-full bg-brand-tint/50 ring-2 ring-brand/20 sm:h-28 sm:w-28">
             {src ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={src} alt="Your current profile photo" className="h-full w-full object-cover" />
@@ -180,16 +180,16 @@ export function AvatarUploader({ currentSrc, name }: { currentSrc: string | null
             onDragOver={(e) => { e.preventDefault(); setOver(true); }}
             onDragLeave={() => setOver(false)}
             onDrop={(e) => { e.preventDefault(); setOver(false); load(e.dataTransfer.files[0]); }}
-            className={`min-w-[13rem] flex-1 border border-dashed px-4 py-3 transition-colors ${over ? "border-brand bg-brand/5" : "border-ink/30"}`}
+            className={`min-w-[min(13rem,100%)] flex-1 rounded-[14px] border-2 border-dashed px-4 py-4 transition-colors ${over ? "border-brand bg-brand-tint/40" : "border-brand/30 bg-brand-tint/15"}`}
           >
-            <p className="text-sm">Drop a photo here, or</p>
+            <p className="text-[0.9375rem] font-medium text-ink">Drop a photo here, or</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[3px] border border-ink/25 px-4 text-sm font-medium hover:border-ink focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
+              <label className="relative inline-flex min-h-[44px] cursor-pointer items-center rounded-full border-2 border-brand bg-white px-5 text-sm font-medium text-brand-deep transition-colors hover:bg-brand-tint/40 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
                 {src ? "Change photo" : "Choose a photo"}
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => load(e.target.files?.[0])} />
               </label>
               {src && (
-                <button type="button" onClick={remove} className="min-h-[40px] px-3 text-sm font-medium text-danger underline underline-offset-4">
+                <button type="button" onClick={remove} className="min-h-[44px] px-3 text-sm font-medium text-danger underline underline-offset-4">
                   Remove photo
                 </button>
               )}

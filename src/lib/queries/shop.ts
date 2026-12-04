@@ -1,8 +1,9 @@
 import "server-only";
 import { and, asc, desc, eq, like, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db/client";
-import { bracelets, designs, artisanProfiles, communities } from "@/db/schema";
+import { bracelets, designs, artisanProfiles, communities, featuredSlots } from "@/db/schema";
 import { publishedCollectionTitles } from "@/lib/queries/collections";
+import { NEWLY_ADDED_SLOT } from "@/lib/featured-slots";
 
 export type ShopSort = "newest" | "price_asc" | "price_desc" | "name_asc";
 
@@ -106,6 +107,50 @@ export async function getShopListing(filters: ShopFilters) {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
   return { items, totalCount, totalPages, page };
+}
+
+/**
+ * The pieces an administrator has put in "Newly Added", in the order they chose.
+ *
+ * Read from the curation table (`featured_slots`, slot NEWLY_ADDED). Three things
+ * decide what shows, and all three are checked here so the console and the site
+ * cannot disagree: the slot must be switched on, the piece must still be in
+ * stock, and it must still exist (the inner joins drop a slot whose piece is
+ * gone). Same row shape as `getShopListing`, so the same cards render it.
+ */
+export async function getNewlyAddedItems(limit = 12) {
+  const capped = Math.min(Math.max(limit, 1), 24);
+  return db
+    .select({
+      id: bracelets.id,
+      code: bracelets.code,
+      priceUSD: bracelets.priceUSD,
+      stock: sql<number>`case when ${bracelets.status} = 'IN_STOCK' then 1 else 0 end`,
+      editionNumber: bracelets.editionNumber,
+      editionSize: bracelets.editionSize,
+      collection: bracelets.collection,
+      createdAt: bracelets.createdAt,
+      designName: designs.name,
+      designSlug: designs.slug,
+      designColors: designs.colors,
+      artisanName: artisanProfiles.name,
+      communityName: communities.name,
+      communitySlug: communities.slug
+    })
+    .from(featuredSlots)
+    .innerJoin(bracelets, eq(featuredSlots.entityId, bracelets.id))
+    .innerJoin(designs, eq(bracelets.designId, designs.id))
+    .innerJoin(artisanProfiles, eq(bracelets.artisanId, artisanProfiles.id))
+    .innerJoin(communities, eq(bracelets.communityId, communities.id))
+    .where(
+      and(
+        eq(featuredSlots.slot, NEWLY_ADDED_SLOT),
+        eq(featuredSlots.active, true),
+        eq(bracelets.status, "IN_STOCK")
+      )
+    )
+    .orderBy(asc(featuredSlots.position), asc(featuredSlots.id))
+    .limit(capped);
 }
 
 /** Collection names offered by the shop filter: the published, managed ones. */

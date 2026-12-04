@@ -119,9 +119,9 @@ export function HeaderPanel({
         <span
           aria-hidden="true"
           style={{ left: place.notch }}
-          className="absolute -top-[6px] z-10 h-3 w-3 rotate-45 rounded-[2px] border-l border-t border-ink/10 bg-bone"
+          className="absolute -top-[6px] z-10 h-3 w-3 rotate-45 rounded-[2px] border-l border-t border-ink/10 bg-white"
         />
-        <div className="panel-lift relative max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain rounded-2xl border border-ink/10 bg-bone text-ink">
+        <div className="panel-lift relative max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain rounded-[1.5rem] border border-ink/10 bg-white text-ink">
           {children}
         </div>
       </div>

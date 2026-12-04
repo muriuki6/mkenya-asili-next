@@ -49,8 +49,8 @@ Back up `dev.db` first.
 
 ## Local development (no manual database steps)
 `npm run dev` first runs `scripts/ensure-db.ts`: if `dev.db` is missing or empty (a fresh download), it creates the tables and loads
-the starter catalogue (demo logins are in README.md). An existing database that already has its tables is left untouched; if it is
-missing core tables the additive migrations are applied (your rows are not changed). Manual equivalents: `npm run db:setup`, `npm run db:migrate`.
+the starter catalogue (demo logins are in README.md). An existing database always gets its pending additive migrations (your rows
+are not changed), even when all its tables already exist. Manual equivalents: `npm run db:setup`, `npm run db:migrate`.
 
 ## Vercel build
 `vercel-build` applies the additive migrations to the Turso database before building. It never seeds production.
