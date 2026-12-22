@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePermission } from "@/lib/admin/actor";
@@ -60,7 +61,7 @@ export default async function AdminAuditPage({
   searchParams: { page?: string; q?: string; action?: string; user?: string; range?: string };
 }) {
   await requirePermission("audit.view", "/admin/audit");
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const offset = (page - 1) * PAGE_SIZE;
   const q = searchParams.q?.trim();
   const filters = { q, action: searchParams.action || undefined, user: searchParams.user || undefined, range: searchParams.range || "all" };

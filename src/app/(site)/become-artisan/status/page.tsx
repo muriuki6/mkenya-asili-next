@@ -20,6 +20,7 @@ export default async function ApplicationStatusPage({
   if (!application) {
     return (
       <Container className="py-12">
+        <h1 className="sr-only">Application status</h1>
         <EmptyState
           title="No application found"
           body="You haven't submitted an artisan application yet."

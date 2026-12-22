@@ -8,8 +8,8 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Enter a valid email"),
-  password: z.string().min(1, "Enter your password")
+  email: z.string().trim().toLowerCase().email("Enter a valid email").max(254),
+  password: z.string().min(1, "Enter your password").max(200, "That password is too long")
 });
 
 export const forgotPasswordSchema = z.object({
@@ -101,7 +101,7 @@ export const profileUpdateSchema = z.object({
 
 export const passwordChangeSchema = z
   .object({
-    currentPassword: z.string().min(1, "Enter your current password"),
+    currentPassword: z.string().min(1, "Enter your current password").max(200, "That password is too long"),
     newPassword: z.string().min(8, "Use at least 8 characters").max(100)
   })
   .refine((v) => v.currentPassword !== v.newPassword, {
@@ -110,21 +110,10 @@ export const passwordChangeSchema = z
   });
 
 export const checkoutSchema = z.object({
-  checkoutKey: z.string().uuid("Refresh checkout and try again"),
-  shippingName: z.string().trim().min(2, "Enter the recipient's name"),
-  shippingLine1: z.string().trim().min(3, "Enter a street address"),
-  shippingCity: z.string().trim().min(2, "Enter a city"),
-  shippingCounty: z.string().trim().min(2, "Enter a county"),
-  shippingCountry: z.string().trim().min(2, "Enter a country"),
-  customerPhone: z.string().trim().transform((raw, ctx) => {
-    const value = normalizePhone(raw);
-    if (!value) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Enter a valid phone number, e.g. 0712 345 678" });
-      return z.NEVER;
-    }
-    return value;
-  }),
-  shippingInstructions: z.string().trim().max(500, "Delivery instructions must be 500 characters or fewer"),
+  shippingName: z.string().trim().min(2, "Enter the recipient's name").max(120, "That name is too long"),
+  shippingLine1: z.string().trim().min(3, "Enter a street address").max(200, "That address is too long"),
+  shippingCity: z.string().trim().min(2, "Enter a city").max(100, "That city name is too long"),
+  shippingCountry: z.string().trim().min(2, "Enter a country").max(100, "That country name is too long"),
   currency: z.enum(["USD", "KES"])
 });
 

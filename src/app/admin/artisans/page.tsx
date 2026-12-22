@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "Admin · Artisans" };
 
 export default async function AdminArtisansPage({ searchParams }: { searchParams: { q?: string; page?: string; error?: string } }) {
   await requirePermission("artisans.view", "/admin/artisans");
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const { rows, totalPages } = await listArtisans(searchParams.q, page);
   return <div className="mx-auto max-w-[1440px]">
     <header className="flex flex-wrap items-end justify-between gap-5 border-b border-ink/15 pb-6"><div><p className="eyebrow">People · Makers</p><h1 className="mt-2 font-display text-4xl sm:text-5xl">Artisans</h1><p className="mt-2 max-w-prose text-sm text-stone">A directory of the people whose skill, knowledge and time make each piece.</p></div><Link href="/admin/artisans/new" className="admin-btn">＋ Add artisan</Link></header>

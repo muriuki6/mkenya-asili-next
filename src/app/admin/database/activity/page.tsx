@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import { and, count, desc, eq, like } from "drizzle-orm";
 import { requirePermission } from "@/lib/admin/actor";
@@ -13,7 +14,7 @@ const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "2-digit", mon
 
 export default async function ActivityPage({ searchParams }: { searchParams: { page?: string; action?: string } }) {
   await requirePermission("database.view", "/admin/database/activity");
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const filter = searchParams.action && /^database\.[a-z.]+$/.test(searchParams.action) ? searchParams.action : undefined;
   const where = filter ? and(like(adminAuditLog.action, "database.%"), eq(adminAuditLog.action, filter)) : like(adminAuditLog.action, "database.%");
   const [rows, total, kinds] = await Promise.all([

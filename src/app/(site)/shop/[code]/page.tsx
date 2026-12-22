@@ -11,6 +11,9 @@ import { getDesignImages } from "@/lib/queries/design-images";
 import AddToCartButton from "@/components/shop/AddToCartButton";
 import { WishlistButton } from "@/components/shop/WishlistButton";
 import { StickyBuyBar } from "@/components/shop/StickyBuyBar";
+import { getCurrentUser } from "@/lib/auth";
+import { isDesignInWishlist } from "@/lib/queries/wishlist";
+import { rethrowIfDynamic } from "@/lib/dynamic";
 
 export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
   const bracelet = await getBraceletByCode(params.code);
@@ -50,6 +53,16 @@ export default async function ProductDetailPage({ params }: { params: { code: st
   if (!bracelet) notFound();
 
   const images = await getDesignImages(bracelet.design.id);
+  const viewer = await getCurrentUser();
+  let saved = false;
+  if (viewer) {
+    try {
+      saved = await isDesignInWishlist(viewer.id, bracelet.design.id);
+    } catch (error) {
+    rethrowIfDynamic(error);
+      console.error("[shop] Wishlist state could not be loaded for the product page.", error);
+    }
+  }
   const colors = bracelet.design.colors.split(",").map((c) => c.trim());
   const stock = bracelet.status === "IN_STOCK" ? 1 : 0;
   const inStock = stock > 0;
@@ -149,7 +162,7 @@ export default async function ProductDetailPage({ params }: { params: { code: st
 
             <div id="buy" className="mt-4 grid scroll-mt-24 gap-3 sm:grid-cols-2">
               <AddToCartButton braceletId={bracelet.id} disabled={!inStock} />
-              <WishlistButton designId={bracelet.design.id} />
+              <WishlistButton designId={bracelet.design.id} isInWishlist={saved} returnTo={`/shop/${bracelet.code}`} />
             </div>
 
             <StickyBuyBar targetId="buy" name={bracelet.design.name} price={formatUSD(bracelet.priceUSD)} available={inStock} />

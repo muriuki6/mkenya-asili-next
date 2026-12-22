@@ -48,3 +48,13 @@ async function checkStock(designId: string) {
     .limit(1);
   return Boolean(result);
 }
+
+/** Whether this person has already saved the design (so the product page can say so). */
+export async function isDesignInWishlist(userId: string, designId: string) {
+  const [row] = await db
+    .select({ id: wishlists.id })
+    .from(wishlists)
+    .where(and(eq(wishlists.userId, userId), eq(wishlists.designId, designId)))
+    .limit(1);
+  return Boolean(row);
+}

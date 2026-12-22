@@ -90,12 +90,14 @@ export default async function AdminContentPage({
         {kind ? <input type="hidden" name="kind" value={kind} /> : null}
         <input
           name="q"
+          aria-label="Search titles and standfirsts"
           defaultValue={searchParams.q}
           placeholder="Search titles and standfirsts"
           className="min-h-[40px] flex-1 rounded-[3px] border border-ink/20 bg-bone px-3.5 py-2 text-[0.9375rem] text-ink placeholder:text-stone focus:border-brand focus:outline-none"
         />
         <select
           name="kind"
+          aria-label="Kind"
           defaultValue={kind ?? ""}
           className="min-h-[40px] rounded-[3px] border border-ink/20 bg-bone px-3 py-2 text-[0.9375rem] text-ink focus:border-brand focus:outline-none"
         >

@@ -14,7 +14,7 @@ export default function ForgotPasswordPage({
     <div className="shell py-14 max-w-md">
       <h1 className="text-3xl font-bold">Reset your password</h1>
       <p className="mt-2 text-stone text-sm">
-        Enter your account email and we&rsquo;ll generate a reset link.
+        Enter your account email and we&rsquo;ll email you a link to choose a new password.
       </p>
       {searchParams.error && (
         <div className="mt-5"><Alert tone="error">{searchParams.error}</Alert></div>

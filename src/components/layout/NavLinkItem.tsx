@@ -65,7 +65,7 @@ export function NavLinkItem({
           onClick={onToggle}
           aria-expanded={open}
           aria-controls={panelId}
-          aria-label={`${open ? "Close" : "Open"} the ${item.label} menu`}
+          aria-label={`${open ? "Close" : "Open"} the ${item.label.replace(/^the\s+/i, "")} menu`}
           className={clsx(
             "grid h-11 w-6 place-items-center rounded-[3px] transition-colors duration-200 xl:w-7",
             dark ? "text-bone/70 hover:text-bone" : "text-ink/55 hover:text-ink"

@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getCartItems } from "@/lib/cart";
 import { getCurrentUser } from "@/lib/auth";
 import { placeOrderAction } from "@/lib/order-actions";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { getPrimaryImageIdsByDesignIds } from "@/lib/queries/design-images";
-import { Field, TextInput, TextArea, Select } from "@/components/ui/Field";
+import { Field, TextInput, Select } from "@/components/ui/Field";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { formatUSD, formatKes, usdToKes } from "@/lib/money";
-import { availableMethods } from "@/lib/payments/config";
+import { availableMethods, demoOrdersAllowed } from "@/lib/payments/config";
 import { PaymentMethodFields } from "@/components/shop/PaymentMethodFields";
 import { CheckoutOptions, QuoteTotals } from "@/components/shop/CheckoutOptions";
 import { activeShipping } from "@/lib/settings";
@@ -26,16 +25,17 @@ export default async function CheckoutPage({
 }: {
   searchParams: { error?: string };
 }) {
-  const [user, cartItems] = await Promise.all([getCurrentUser(), getCartItems({ includeUnavailable: true })]);
+  const [user, items] = await Promise.all([getCurrentUser(), getCartItems()]);
   if (!user) redirect("/login?next=/checkout");
-  if (cartItems.length === 0 || cartItems.some((item) => !item.available)) redirect("/cart?error=Review+unavailable+pieces+before+checkout.");
-  const items = cartItems;
+  if (items.length === 0) redirect("/cart");
   const photos = await getPrimaryImageIdsByDesignIds([...new Set(items.map((item) => item.designId))]);
 
   const total = items.reduce((sum, i) => sum + i.priceUSD, 0);
   const shipping = await activeShipping();
   const methods = availableMethods();
   const live = methods.mpesa || methods.card;
+  // No gateway and demo orders not switched on: the page says so and takes no order.
+  const closed = !live && !demoOrdersAllowed();
 
   return (
     <Container className="pb-32 pt-10 md:pt-12 lg:pb-24 lg:pt-16">
@@ -52,18 +52,11 @@ export default async function CheckoutPage({
 
       <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_22rem] md:gap-12 lg:gap-20">
         <form id="checkout-form" action={placeOrderAction} className="max-w-xl">
-          <input type="hidden" name="checkoutKey" value={randomUUID()} />
           <h2 className="text-title-sm text-ink">Delivery</h2>
 
           <div className="mt-8 space-y-6">
-            <div className="rounded-xl border border-ink/10 bg-bone p-4 text-sm text-stone">
-              Order updates will be associated with <strong className="font-medium text-ink">{user.email}</strong>.
-            </div>
             <Field label="Recipient name" htmlFor="shippingName">
-              <TextInput id="shippingName" name="shippingName" required defaultValue={user.name} />
-            </Field>
-            <Field label="Phone number" htmlFor="customerPhone" hint="Used by the delivery team if they need directions.">
-              <TextInput id="customerPhone" name="customerPhone" type="tel" required autoComplete="tel" defaultValue={user.phone ?? ""} placeholder="0712 345 678" />
+              <TextInput id="shippingName" name="shippingName" required maxLength={120} defaultValue={user.name} />
             </Field>
 
             <Field label="Street address" htmlFor="shippingLine1">
@@ -71,6 +64,7 @@ export default async function CheckoutPage({
                 id="shippingLine1"
                 name="shippingLine1"
                 required
+                maxLength={200}
                 autoComplete="address-line1"
                 placeholder="House and street"
               />
@@ -82,26 +76,22 @@ export default async function CheckoutPage({
                   id="shippingCity"
                   name="shippingCity"
                   required
+                  maxLength={100}
                   autoComplete="address-level2"
                   placeholder="Nairobi"
                 />
-              </Field>
-              <Field label="County" htmlFor="shippingCounty">
-                <TextInput id="shippingCounty" name="shippingCounty" required autoComplete="address-level1" defaultValue={user.county ?? ""} placeholder="Nairobi" />
               </Field>
               <Field label="Country" htmlFor="shippingCountry">
                 <TextInput
                   id="shippingCountry"
                   name="shippingCountry"
                   required
+                  maxLength={100}
                   autoComplete="country-name"
-                  defaultValue="Kenya"
+                  placeholder="Kenya"
                 />
               </Field>
             </div>
-            <Field label="Delivery instructions" htmlFor="shippingInstructions" hint="Optional. Add a landmark or helpful directions.">
-              <TextArea id="shippingInstructions" name="shippingInstructions" rows={3} maxLength={500} />
-            </Field>
 
             <CheckoutOptions methods={shipping.map((m) => ({ id: m.id, name: m.name, description: "", priceUSD: m.priceUSD, freeOverUSD: m.freeOverUSD, countries: m.countries }))} />
 
@@ -124,16 +114,25 @@ export default async function CheckoutPage({
           ) : (
             /* Stated plainly, because a checkout that takes money with no gateway
                must never let you think a card was charged. */
+            closed ? (
+              <div className="mt-10 max-w-prose">
+                <Alert tone="info" title="Orders are paused">
+                  Online payment isn&rsquo;t connected on this site yet, so orders can&rsquo;t be placed right now. Your cart is
+                  saved. Please contact us and we&rsquo;ll arrange your piece with you.
+                </Alert>
+              </div>
+            ) : (
             <div className="mt-10 max-w-prose">
               <Alert tone="info" title="How payment is taken">
                 No online payment is connected on this site yet, so no card or M-Pesa charge is made at this step. Placing an
                 order records it and reserves your piece straight away; payment is arranged with you directly.
               </Alert>
             </div>
+            )
           )}
 
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <Button type="submit" size="lg">
+            <Button type="submit" size="lg" disabled={closed}>
               {live ? "Pay now" : "Place order"}
             </Button>
             <p className="text-[0.8125rem] leading-relaxed text-stone">
@@ -174,7 +173,7 @@ export default async function CheckoutPage({
         </aside>
       </div>
 
-      <MobileSubmitBar formId="checkout-form" label={live ? "Pay now" : "Place order"} amount={formatUSD(total)} />
+      <MobileSubmitBar formId="checkout-form" label={live ? "Pay now" : "Place order"} amount={formatUSD(total)} disabled={closed} />
     </Container>
   );
 }

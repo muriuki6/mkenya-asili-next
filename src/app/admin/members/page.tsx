@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import Link from "next/link";
@@ -63,7 +64,7 @@ export default async function AdminMembersPage({
       communityId,
       consent,
       search: searchParams.q?.trim() || undefined,
-      page: Number(searchParams.page ?? "1") || 1
+      page: parsePage(searchParams.page)
     }),
     getCommunityOptions()
   ]);

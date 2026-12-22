@@ -1,7 +1,7 @@
 import "server-only";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
-import { eq, and, gt, sql } from "drizzle-orm";
+import { eq, and, gt, lt, ne, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { sessions, users } from "@/db/schema";
 import { signSessionToken, verifySessionToken } from "@/lib/jwt";
@@ -15,8 +15,6 @@ export type CurrentUser = {
   id: string;
   name: string;
   email: string;
-  phone?: string | null;
-  county?: string | null;
   role: "CUSTOMER" | "ARTISAN" | "ADMIN";
   /**
    * Account state, as of this request. Optional because it is read from a
@@ -42,6 +40,18 @@ export async function verifyPassword(
   return bcrypt.compare(password, hash);
 }
 
+let dummyHash: string | undefined;
+/**
+ * Checks a password, and when there is no account to check it against still does
+ * the same amount of work, so an unknown email is not faster to refuse than a wrong password.
+ */
+export async function verifyPasswordOrDummy(password: string, hash: string | null | undefined): Promise<boolean> {
+  if (hash) return bcrypt.compare(password, hash);
+  dummyHash ??= await bcrypt.hash("not-a-real-password", 10);
+  await bcrypt.compare(password, dummyHash);
+  return false;
+}
+
 /**
  * Creates a DB-backed session and sets the httpOnly cookie. Must be called
  * from a Server Action or Route Handler (Next.js forbids writing cookies
@@ -62,6 +72,9 @@ export async function createSession(
 
   await db.insert(sessions).values({ id: sid, userId, tokenHash, expiresAt });
 
+  // Expired rows are never read again; clear them out as people sign in so the table does not grow forever.
+  await db.delete(sessions).where(lt(sessions.expiresAt, new Date())).catch(() => undefined);
+
   cookies().set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -69,6 +82,26 @@ export async function createSession(
     path: "/",
     maxAge: SESSION_TTL_SECONDS
   });
+}
+
+/** The id of the session making this request, or null. */
+export async function getCurrentSessionId(): Promise<string | null> {
+  const token = cookies().get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const payload = await verifySessionToken(token);
+  return payload?.sid ?? null;
+}
+
+/**
+ * Signs an account out everywhere. Called when its password changes, so a
+ * stolen session does not outlive the password that was just replaced. Pass the
+ * current session id to keep that one signed in (a password change from
+ * Settings); omit it after a reset, where nobody is signed in yet.
+ */
+export async function revokeSessions(userId: string, exceptSessionId?: string | null): Promise<void> {
+  await db
+    .delete(sessions)
+    .where(exceptSessionId ? and(eq(sessions.userId, userId), ne(sessions.id, exceptSessionId)) : eq(sessions.userId, userId));
 }
 
 export async function destroySession() {
@@ -108,8 +141,6 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       id: users.id,
       name: users.name,
       email: users.email,
-      phone: users.phone,
-      county: users.county,
       role: users.role,
       status: users.status,
       disabledAt: users.disabledAt,

@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePermission } from "@/lib/admin/actor";
@@ -63,7 +64,7 @@ export default async function AdminInventoryPage({
   await requirePermission("inventory.view", "/admin/inventory");
 
   const filter = (FILTERS.find((f) => f.key === searchParams.filter)?.key ?? "all") as StockFilter;
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const focusId = searchParams.design;
 
   const [summary, stock, movements] = await Promise.all([

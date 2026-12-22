@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import { NfcStoryTopBar, NfcStoryBottomNav } from "../NfcStoryChrome";
-import ArtisanPage from "../../../story/[code]/artisan/page";
-import CertificatePage from "../../../story/[code]/certificate/page";
-import CulturePage from "../../../story/[code]/culture/page";
-import ImpactPage from "../../../story/[code]/impact/page";
-import MapPage from "../../../story/[code]/map/page";
-import PassportPage from "../../../story/[code]/passport/page";
-import RewardsPage from "../../../story/[code]/rewards/page";
-import SharePage from "../../../story/[code]/share/page";
+import ArtisanPage, { generateMetadata as artisanMetadata } from "../../../story/[code]/artisan/page";
+import CertificatePage, { generateMetadata as certificateMetadata } from "../../../story/[code]/certificate/page";
+import CulturePage, { generateMetadata as cultureMetadata } from "../../../story/[code]/culture/page";
+import ImpactPage, { generateMetadata as impactMetadata } from "../../../story/[code]/impact/page";
+import MapPage, { generateMetadata as mapMetadata } from "../../../story/[code]/map/page";
+import PassportPage, { generateMetadata as passportMetadata } from "../../../story/[code]/passport/page";
+import RewardsPage, { generateMetadata as rewardsMetadata } from "../../../story/[code]/rewards/page";
+import SharePage, { generateMetadata as shareMetadata } from "../../../story/[code]/share/page";
 
 const pages = {
   artisan: ArtisanPage,
@@ -21,6 +21,23 @@ const pages = {
 } as const;
 
 type Section = keyof typeof pages;
+
+const titles = {
+  artisan: artisanMetadata,
+  certificate: certificateMetadata,
+  culture: cultureMetadata,
+  impact: impactMetadata,
+  map: mapMetadata,
+  passport: passportMetadata,
+  rewards: rewardsMetadata,
+  share: shareMetadata
+} as const;
+
+/** Each section keeps the title of the story page it shows (the tag address had none). */
+export function generateMetadata({ params }: { params: { code: string; section: string } }) {
+  const meta = titles[params.section as Section];
+  return meta ? meta({ params: { code: params.code } }) : {};
+}
 
 /** Serve the existing story section pages under the NFC tag address. */
 export const dynamic = "force-dynamic";

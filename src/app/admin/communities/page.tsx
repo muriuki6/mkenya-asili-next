@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,7 +21,7 @@ export default async function AdminCommunitiesPage({
   searchParams: { q?: string; page?: string; error?: string; county?: string; status?: string };
 }) {
   await requirePermission("communities.view", "/admin/communities");
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const status = searchParams.status === "ACTIVE" || searchParams.status === "FUTURE" ? searchParams.status : undefined;
   const county = searchParams.county || undefined;
   const [{ rows, totalPages, total }, counties] = await Promise.all([

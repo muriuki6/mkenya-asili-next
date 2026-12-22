@@ -9,6 +9,8 @@ import { publishedCategoryNames } from "@/lib/queries/collections";
 import { getPrimaryImagesBySlug } from "@/lib/queries/design-images";
 import { LandingCard } from "@/components/home/LandingCard";
 import { NewlyAddedRow } from "@/components/home/NewlyAddedRow";
+import HeroTap, { type FeaturedBraceletData } from "@/components/home/HeroTap";
+import { rethrowIfDynamic } from "@/lib/dynamic";
 
 /** How many pieces the landing page shows before pointing at the full collection. */
 const SHOWN = 8;
@@ -17,18 +19,22 @@ const SHOWN = 8;
  * The landing page for phones and tablets (below `lg`). From `lg` up the
  * homepage is the desktop one and this is not shown.
  *
- * A compact hero (the woman's portrait on the right, one red arc, the headline
- * and one action), the shop's real categories as a row of chips, and the newest
+ * It opens on the featured piece itself: the live bracelet on a white page, to
+ * turn with a thumb, with its Tap button opening that piece's real passport
+ * (the same object and passport as the desktop hero). If there is no featured
+ * piece yet, it falls back to the compact portrait hero. Then the shop's real
+ * categories as a row of chips, and the newest
  * pieces in two columns (three on a tablet). Every piece, category and price is
  * read from the shop's own queries; the page writes none of them by hand.
  */
-export async function MobileLanding() {
+export async function MobileLanding({ featured = null }: { featured?: FeaturedBraceletData | null }) {
   // "Newly Added" is the administrator's own selection. It is optional: if it
   // cannot be read the rest of the landing page still renders.
   let newlyAdded: Awaited<ReturnType<typeof getNewlyAddedItems>> = [];
   try {
     newlyAdded = await getNewlyAddedItems();
   } catch (error) {
+    rethrowIfDynamic(error);
     console.error("[landing] The Newly Added selection could not be loaded; omitting that row.", error);
   }
   const inRow = new Set(newlyAdded.map((it) => it.code));
@@ -63,6 +69,7 @@ export async function MobileLanding() {
       }
     }
   } catch (error) {
+    rethrowIfDynamic(error);
     console.error("[landing] Wishlist state could not be loaded; cards render without the heart.", error);
   }
 
@@ -70,7 +77,42 @@ export async function MobileLanding() {
 
   return (
     <div className="bg-white lg:hidden">
-      {/* Hero */}
+      {/* Hero: the featured piece, live. */}
+      {featured ? (
+        <section
+          aria-labelledby="landing-title"
+          className="grain on-dark relative isolate overflow-hidden bg-ink"
+        >
+          <div aria-hidden="true" className="light-pool -z-10" />
+          <div aria-hidden="true" className="room-vignette -z-10" />
+          <div className="mx-auto max-w-[34rem] px-4 pb-7 pt-4 text-center md:max-w-[40rem] md:px-8 md:pt-8">
+            <HeroTap featured={featured} large />
+            <h1
+              id="landing-title"
+              className="mt-5 font-display text-[clamp(1.9rem,9vw,2.6rem)] font-semibold leading-[1.05] text-bone md:text-[2.8rem]"
+            >
+              Carry the culture. <em className="font-medium italic text-brand-tint">Discover the story.</em>
+            </h1>
+            <p className="mx-auto mt-3 max-w-[24rem] text-[15px] leading-snug text-bone/70">
+              Rooted in Kenya. Created by communities. Carried by the world.
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <Link
+                href="/shop"
+                className="inline-flex min-h-[50px] items-center justify-center rounded-full bg-brand px-4 text-[15px] font-semibold text-white shadow-[0_14px_28px_-14px_rgb(var(--brand-deep-rgb)/0.75)] transition-colors hover:bg-brand-deep"
+              >
+                The Collection
+              </Link>
+              <Link
+                href={`/bracelet/${featured.code}`}
+                className="inline-flex min-h-[50px] items-center justify-center rounded-full border-[1.5px] border-bone/70 px-4 text-[15px] font-semibold text-bone transition-colors hover:border-brand-tint hover:text-brand-tint"
+              >
+                Open a passport
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : (
       <section aria-labelledby="landing-title" className="relative isolate overflow-hidden">
         <div className="relative mx-auto min-h-[19rem] max-w-[64rem] sm:min-h-[22rem] md:min-h-[26rem]">
           <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 w-[52%] md:w-[48%]">
@@ -104,8 +146,9 @@ export async function MobileLanding() {
           </div>
         </div>
       </section>
+      )}
 
-      <div className="mx-auto max-w-[64rem] px-4 pb-10 md:px-8">
+      <div className={clsx("mx-auto max-w-[64rem] px-4 pb-10 md:px-8", featured && "pt-5")}>
         {/* Newly Added: the administrator's selection, first thing under the hero. */}
         <NewlyAddedRow items={newlyAdded} images={primaryImages} />
 

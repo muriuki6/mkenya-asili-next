@@ -63,9 +63,9 @@ export default async function GiftStoryPage({ params }: { params: { code: string
 
           <div className="relative mt-10 text-center">
             <p className="eyebrow-inv">A gift for you</p>
-            <h1 className="mx-auto mt-5 max-w-measure text-title text-bone">
+            <h2 className="mx-auto mt-5 max-w-measure text-title text-bone">
               Someone chose this for you.
-            </h1>
+            </h2>
             <p className="mx-auto mt-6 max-w-prose text-[1.0625rem] leading-relaxed text-bone/70">
               It was made by hand in {bracelet.community.name}, {bracelet.community.county}. It is
               yours, and it carries the story of the person who made it.

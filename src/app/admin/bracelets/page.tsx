@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listBracelets } from "@/lib/queries/admin";
@@ -20,11 +21,11 @@ export const metadata: Metadata = { title: "Admin · Pieces" };
 export default async function AdminBraceletsPage({ searchParams }: { searchParams: { q?: string; page?: string; error?: string } }) {
   await requirePermission("inventory.view", "/admin/bracelets");
   const siteOrigin = getRequestSiteOrigin();
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const { rows, totalPages } = await listBracelets(searchParams.q, page);
   const photos = await getPrimaryImageIdsByDesignIds([...new Set(rows.map((b) => b.designId))]);
   return <div className="mx-auto max-w-[1440px]">
-    <header className="flex flex-wrap items-end justify-between gap-5 border-b border-ink/15 pb-6"><div><p className="eyebrow">Shop · One of a kind</p><h1 className="mt-2 font-display text-4xl sm:text-5xl">Pieces</h1><p className="mt-2 max-w-prose text-sm text-stone">Every bracelet is an individually numbered work, made by a named artisan and rooted in a community.</p></div><Link href="/admin/bracelets/new" className="admin-btn">＋ New piece</Link></header>
+    <header className="flex flex-wrap items-end justify-between gap-5 border-b border-ink/15 pb-6"><div><p className="eyebrow">Shop · One of a kind</p><h1 className="mt-2 font-display text-4xl sm:text-5xl">Pieces</h1><p className="mt-2 max-w-prose text-sm text-stone">Every bracelet is an individually numbered work, made by a named artisan and rooted in a community.</p></div><Link href="/admin/bracelets/new" className="admin-btn">＋ New passport</Link></header>
     <div className="my-5 flex flex-wrap items-center justify-between gap-3"><AdminSearchForm action="/admin/bracelets" placeholder="Search by code or design..." defaultValue={searchParams.q}/><span className="font-mono text-xs uppercase tracking-[.14em] text-stone">Showing {rows.length} pieces</span></div>
     {searchParams.error && <div className="mb-5"><Alert tone="error">{searchParams.error}</Alert></div>}
     {rows.length === 0 ? <EmptyState title={searchParams.q ? "No pieces match that search" : "No pieces yet"} body={searchParams.q ? "Try another code or design name." : "Add a bracelet to make the first numbered piece available in the shop."}/> : <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{rows.map((b) => <article key={b.id} className="admin-piece-card group admin-card admin-card-lift overflow-hidden">

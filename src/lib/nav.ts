@@ -1,5 +1,5 @@
 export type NavMenu = "collection" | "communities" | "impact";
-export type NavAccent = "circle" | "passport";
+export type NavAccent = "circle";
 
 export type NavLink = {
   href: string;
@@ -13,8 +13,7 @@ export type NavLink = {
    */
   menu?: NavMenu;
   /**
-   * A small mark set inside the label, for the two entries that are objects in
-   * their own right rather than sections of the catalogue.
+   * A small mark set inside the label for a featured entry.
    */
   accent?: NavAccent;
 };
@@ -25,7 +24,7 @@ export type NavLink = {
  * Five items is the ceiling before a primary nav stops being scannable. Order
  * follows the argument the platform makes: the objects, the people and places
  * behind them, the proof of where the money goes, the community of owners, and
- * the passport lookup.
+ * the stories behind the work.
  */
 export const PRIMARY_NAV: NavLink[] = [
   {
@@ -56,12 +55,6 @@ export const PRIMARY_NAV: NavLink[] = [
     href: "/journal",
     label: "Journal",
     blurb: "Stories, culture, heritage and the people behind the work."
-  },
-  {
-    href: "/passports",
-    label: "Passports",
-    blurb: "Look up a bracelet and read its story.",
-    accent: "passport"
   }
 ];
 

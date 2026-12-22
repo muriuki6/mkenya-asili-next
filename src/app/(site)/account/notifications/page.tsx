@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/guard";
 import { getUserNotifications } from "@/lib/queries/account";
@@ -16,7 +17,7 @@ export default async function NotificationsPage({
   searchParams: { page?: string };
 }) {
   const user = await requireUser("/account/notifications");
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const { notifications, totalPages } = await getUserNotifications(user.id, page);
   const unread = notifications.filter((n) => !n.isRead).length;
 

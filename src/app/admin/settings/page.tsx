@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/admin/actor";
 import { saveSettingsAction } from "@/lib/admin-actions/operations";
 import { getSettings } from "@/lib/settings";
 import { PageHead, Notice, L, inputCls, btnCls, card } from "@/components/admin/Ops";
+import { Connections } from "@/components/admin/Connections";
 
 export const metadata: Metadata = { title: "Admin · Settings" };
 
@@ -22,7 +23,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: { e
         <Link href="/admin/settings/templates" className="hit-link hover:underline">Notification wording</Link>
       </nav>
       <Notice error={searchParams.error} success={searchParams.success} />
-      <form action={saveSettingsAction} className="mt-8 grid gap-6 lg:grid-cols-2">
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <Connections />
+      </div>
+      <form action={saveSettingsAction} className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className={card}>
           <h2 className="font-display text-xl">Business</h2>
           <div className="mt-4 space-y-4">

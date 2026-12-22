@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listDesigns } from "@/lib/queries/admin";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Admin · Designs" };
 
 export default async function AdminDesignsPage({ searchParams }: { searchParams: { q?: string; page?: string; error?: string } }) {
   await requirePermission("products.view", "/admin/designs");
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const { rows, totalPages } = await listDesigns(searchParams.q, page);
   const primaryImages = await getPrimaryImageIdsByDesignIds(rows.map((d) => d.id));
 

@@ -430,3 +430,13 @@ describe("lifecycle actions re-assert inside the domain layer", () => {
     );
   });
 });
+
+describe("operations permissions", () => {
+  test("settings stay super-admin; shop admins run discounts and returns", async () => {
+    const { can } = await import("../src/lib/admin/permissions");
+    assert.equal(can(["SHOP_ADMIN"], "settings.manage"), false);
+    assert.equal(can(["SHOP_ADMIN"], "discounts.manage"), true);
+    assert.equal(can(["SHOP_ADMIN"], "returns.manage"), true);
+    assert.equal(can(["SUPPORT_ADMIN"], "discounts.manage"), false);
+  });
+});

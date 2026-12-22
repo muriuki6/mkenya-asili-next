@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listImpactInitiatives } from "@/lib/queries/admin";
@@ -20,7 +21,7 @@ export default async function AdminImpactPage({
   searchParams: { page?: string };
 }) {
   await requirePermission("impact.view", "/admin/impact");
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const { rows, totalPages } = await listImpactInitiatives(page);
 
   return (

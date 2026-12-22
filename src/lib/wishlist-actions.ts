@@ -8,6 +8,7 @@ import { db } from "@/db/client";
 import { wishlists, bracelets } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { addToCart } from "@/lib/cart-actions";
+import { safeNext } from "@/lib/safe-redirect";
 
 const addSchema = z.object({
   designId: z.string().min(1)
@@ -19,7 +20,11 @@ const removeSchema = z.object({
 
 export async function addToWishlistAction(formData: FormData) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/shop");
+  if (!user) {
+    // Bring them back to the piece they were looking at once they have signed in.
+    const back = safeNext(String(formData.get("returnTo") ?? ""), "/shop");
+    redirect(`/login?next=${encodeURIComponent(back)}`);
+  }
 
   const parsed = addSchema.safeParse({
     designId: String(formData.get("designId") ?? "")

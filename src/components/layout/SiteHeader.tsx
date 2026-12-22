@@ -6,6 +6,7 @@ import { logoutAction } from "@/lib/auth-actions";
 import { getHeaderData, type HeaderData } from "@/lib/header-data";
 import HeaderBar from "./HeaderBar";
 import type { NotificationItem } from "./NotificationBell";
+import { rethrowIfDynamic } from "@/lib/dynamic";
 
 /**
  * Server wrapper around the client header: the notification query and the panel
@@ -44,6 +45,7 @@ export default async function SiteHeader({
             createdAt: r.createdAt.toISOString()
           }));
         } catch (error) {
+    rethrowIfDynamic(error);
           console.error("[site-header] Could not load notifications; omitting the bell data.", error);
           return [];
         }

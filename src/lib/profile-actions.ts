@@ -7,7 +7,9 @@ import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import { profileUpdateSchema, passwordChangeSchema } from "@/lib/validation";
 import { readAvatarDataUrl } from "@/lib/avatar";
-import { getCurrentUser, hashPassword, verifyPassword } from "@/lib/auth";
+import { getCurrentSessionId, getCurrentUser, hashPassword, revokeSessions, verifyPassword } from "@/lib/auth";
+import { rateLimit, waitText } from "@/lib/rate-limit";
+import { passwordChangedEmail, sendMail } from "@/lib/mailer";
 
 const bool = (fd: FormData, key: string) => fd.get(key) === "on";
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "");
@@ -102,6 +104,12 @@ export async function changePasswordAction(formData: FormData) {
     redirect(`/account/settings?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Check the form.")}`);
   }
 
+  // Someone with a stolen session could otherwise guess the current password without limit.
+  const limited = rateLimit(`pwchange:${user.id}`, 8, 15 * 60_000);
+  if (!limited.ok) {
+    redirect(`/account/settings?error=${encodeURIComponent(`Too many attempts. Try again in ${waitText(limited.retryAfterSec)}.`)}`);
+  }
+
   const [row] = await db.select().from(users).where(eq(users.id, user.id)).limit(1);
   const valid = row ? await verifyPassword(parsed.data.currentPassword, row.passwordHash) : false;
   if (!valid) {
@@ -110,5 +118,8 @@ export async function changePasswordAction(formData: FormData) {
 
   const passwordHash = await hashPassword(parsed.data.newPassword);
   await db.update(users).set({ passwordHash }).where(eq(users.id, user.id));
+  // Every other device is signed out; this one stays.
+  await revokeSessions(user.id, await getCurrentSessionId());
+  void sendMail({ to: user.email, ...passwordChangedEmail({ name: user.name }) }).catch(() => undefined);
   redirect("/account/settings?success=password");
 }

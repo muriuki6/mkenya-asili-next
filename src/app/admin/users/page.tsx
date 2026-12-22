@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listUsers } from "@/lib/queries/admin";
@@ -37,7 +38,7 @@ export default async function AdminUsersPage({
   searchParams: { q?: string; page?: string; status?: string };
 }) {
   const actor = await requirePermission("users.view", "/admin/users");
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const { rows, totalPages } = await listUsers(searchParams.q, page);
 
   // Which lifecycle buttons the row may offer. Decided from the actor, used only

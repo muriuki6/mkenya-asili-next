@@ -3,8 +3,8 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import { createSession, hashPassword } from "@/lib/auth";
-import { mergeGuestCart } from "@/lib/cart-actions";
-import { fetchProfile, isConfigured, isProvider, siteUrl } from "@/lib/oauth";
+import { fetchProfile, isConfigured, isProvider, oauthOrigin, SocialSignInError } from "@/lib/oauth";
+import { safeNext } from "@/lib/safe-redirect";
 import crypto from "node:crypto";
 
 export const dynamic = "force-dynamic";
@@ -14,12 +14,15 @@ async function handle(
   provider: string,
   q: { code?: string; state?: string; error?: string; user?: string }
 ) {
-  const origin = siteUrl(req.nextUrl.origin);
+  const origin = oauthOrigin(req);
   const go = (path: string) => NextResponse.redirect(`${origin}${path}`, 303);
   const fail = (msg: string) => go(`/login?${new URLSearchParams({ error: msg })}`);
 
   if (!isProvider(provider) || !isConfigured(provider)) return fail("That sign-in method isn't available.");
-  if (q.error || !q.code) return fail("Sign-in was cancelled.");
+  if (q.error || !q.code) {
+    if (q.error && q.error !== "access_denied" && q.error !== "user_cancelled_authorize") console.error(`[oauth] ${provider} returned an error: ${q.error}`);
+    return fail("Sign-in was cancelled.");
+  }
 
   let saved: { state: string; next: string } | null = null;
   try {
@@ -33,16 +36,17 @@ async function handle(
 
   let profile;
   try {
-    profile = await fetchProfile(provider, q.code, req.nextUrl.origin, q.user);
+    profile = await fetchProfile(provider, q.code, origin, q.user);
   } catch (e) {
-    return fail(e instanceof Error ? e.message : "Sign-in failed. Please try again.");
+    if (!(e instanceof SocialSignInError)) console.error(`[oauth] ${provider} sign-in failed:`, e instanceof Error ? e.message : e);
+    return fail(e instanceof SocialSignInError ? e.message : "Sign-in failed. Please try again.");
   }
 
   const [existing] = await db.select().from(users).where(eq(users.email, profile.email)).limit(1);
   let userId: string;
   let role: "CUSTOMER" | "ARTISAN" | "ADMIN";
   if (existing) {
-    if (existing.status === "SUSPENDED" || existing.status === "DEACTIVATED") {
+    if (existing.status === "SUSPENDED" || existing.status === "DEACTIVATED" || existing.disabledAt) {
       return fail("This account can't sign in. Please contact us.");
     }
     if (existing.role === "ADMIN") {
@@ -63,8 +67,7 @@ async function handle(
   }
 
   await createSession(userId, role);
-  await mergeGuestCart(userId);
-  const res = go(saved.next);
+  const res = go(safeNext(saved.next));
   res.cookies.delete({ name: "ma_oauth", path: "/api/auth" });
   return res;
 }

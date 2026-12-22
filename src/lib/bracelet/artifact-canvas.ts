@@ -102,7 +102,24 @@ export class ArtifactBracelet {
   private didFinishIntro = false;
   onReady?: () => void;
 
-  constructor(canvas: HTMLCanvasElement, options: { onTap?: () => void; onDrag?: () => void; onHover?: (hovering: boolean) => void }) {
+  /** How wide the band is drawn, as a share of the canvas width. */
+  private radiusScale = 0.38;
+  /** Darkness of the shadow under the band (lighter on a white page). */
+  private shadowAlpha = 0.5;
+  /** Canvas height as a share of its width. */
+  private heightRatio = 0.68;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    options: {
+      onTap?: () => void;
+      onDrag?: () => void;
+      onHover?: (hovering: boolean) => void;
+      radiusScale?: number;
+      shadowAlpha?: number;
+      heightRatio?: number;
+    }
+  ) {
     const context = canvas.getContext("2d", { alpha: true });
     if (!context) throw new Error("The browser could not create a 2D canvas context.");
     this.canvas = canvas;
@@ -110,6 +127,9 @@ export class ArtifactBracelet {
     this.onTap = options.onTap ?? (() => {});
     this.onDrag = options.onDrag ?? (() => {});
     this.onHover = options.onHover ?? (() => {});
+    this.radiusScale = options.radiusScale ?? this.radiusScale;
+    this.shadowAlpha = options.shadowAlpha ?? this.shadowAlpha;
+    this.heightRatio = options.heightRatio ?? this.heightRatio;
     this.grid = weave(this.seed);
     this.rotation = this.plateTarget + 1.15;
     this.resize();
@@ -183,7 +203,7 @@ export class ArtifactBracelet {
 
   private resize() {
     const width = this.canvas.parentElement?.clientWidth || 320;
-    const height = Math.round(width * 0.68);
+    const height = Math.round(width * this.heightRatio);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(width * dpr);
     this.canvas.height = Math.round(height * dpr);
@@ -191,7 +211,7 @@ export class ArtifactBracelet {
     this.context.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.width = width;
     this.height = height;
-    this.radius = width * 0.38;
+    this.radius = width * this.radiusScale;
     this.bead = (TAU * this.radius) / COLS;
     this.rowHeight = this.bead * 0.95;
     this.bandHeight = ROWS * this.rowHeight;
@@ -302,7 +322,7 @@ export class ArtifactBracelet {
     ctx.translate(cx, cy + ellipseY + bandHeight * 0.62);
     ctx.scale(1, 0.2);
     const shadow = ctx.createRadialGradient(0, 0, 4, 0, 0, radius * 1.1);
-    shadow.addColorStop(0, "rgba(0,0,0,.5)");
+    shadow.addColorStop(0, `rgba(0,0,0,${this.shadowAlpha})`);
     shadow.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = shadow;
     ctx.fillRect(-radius * 1.3, -radius * 1.3, radius * 2.6, radius * 2.6);

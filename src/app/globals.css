@@ -172,7 +172,7 @@
     /* The header's box, in one place. The announcement strip scrolls away; the
        bar stays. Every offset below (anchors, panel heights, the home hero's
        tuck under the bar) reads these, so they cannot drift apart. */
-    --strip-h: 32px;
+    --strip-h: 48px;
     --bar-h: 64px;
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;

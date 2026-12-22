@@ -49,10 +49,14 @@ export async function activateBracelet(braceletId: string) {
   const order = await getOrderForBracelet(braceletId);
   const now = new Date();
 
-  await db
+  // Claim the activation first and carry on only if this request is the one that made it.
+  // Two quick taps would otherwise both pass the status check above and be paid twice.
+  const claimed = await db
     .update(bracelets)
     .set({ status: "ACTIVATED", activatedAt: now })
-    .where(eq(bracelets.id, braceletId));
+    .where(and(eq(bracelets.id, braceletId), eq(bracelets.status, "SOLD")))
+    .returning({ id: bracelets.id });
+  if (claimed.length !== 1) return { ok: true };
 
   await db.insert(journeyEvents).values([
     {
@@ -139,24 +143,27 @@ export async function earnShareReward(braceletId: string) {
     return { ok: false, error: "You don't own this bracelet." };
   }
 
-  const [already] = await db
-    .select({ id: rewardEvents.id })
-    .from(rewardEvents)
-    .where(and(eq(rewardEvents.userId, user.id), eq(rewardEvents.label, "Share Your Story")))
-    .limit(1);
-  if (already) return { ok: true, alreadyEarned: true };
-
-  await db.insert(rewardEvents).values({
-    userId: user.id,
-    label: "Share Your Story",
-    points: 50,
-    status: "EARNED"
+  // Check and write in one transaction, so two quick taps cannot both be paid.
+  const first = await db.transaction(async (tx) => {
+    const [already] = await tx
+      .select({ id: rewardEvents.id })
+      .from(rewardEvents)
+      .where(and(eq(rewardEvents.userId, user.id), eq(rewardEvents.label, "Share Your Story")))
+      .limit(1);
+    if (already) return false;
+    await tx.insert(rewardEvents).values({
+      userId: user.id,
+      label: "Share Your Story",
+      points: 50,
+      status: "EARNED"
+    });
+    await tx
+      .update(circleMemberships)
+      .set({ points: sqlIncrement(50) })
+      .where(eq(circleMemberships.userId, user.id));
+    return true;
   });
-
-  await db
-    .update(circleMemberships)
-    .set({ points: sqlIncrement(50) })
-    .where(eq(circleMemberships.userId, user.id));
+  if (!first) return { ok: true, alreadyEarned: true };
 
   await notify({
     userId: user.id,

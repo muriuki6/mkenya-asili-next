@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,6 +21,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Container } from "@/components/ui/Container";
 import { CtaLink } from "@/components/ui/Button";
+import { rethrowIfDynamic } from "@/lib/dynamic";
 
 export const metadata: Metadata = {
   title: "The Collection",
@@ -37,7 +39,7 @@ export default async function ShopPage({
   const sort = VALID_SORTS.includes(searchParams.sort as ShopSort)
     ? (searchParams.sort as ShopSort)
     : "newest";
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
 
   const [{ items, totalPages, totalCount }, communities, collections, categories] = await Promise.all([
     getShopListing({
@@ -83,6 +85,7 @@ export default async function ShopPage({
       }
     }
   } catch (error) {
+    rethrowIfDynamic(error);
     console.error("[shop] Wishlist state could not be loaded; cards render without the heart.", error);
   }
 

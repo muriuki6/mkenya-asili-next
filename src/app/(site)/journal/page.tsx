@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default async function JournalPage({
   searchParams: { kind?: string; page?: string };
 }) {
   const kind = searchParams.kind;
-  const page = Math.max(1, Number.parseInt(searchParams.page ?? "1", 10) || 1);
+  const page = parsePage(searchParams.page);
   const [entries, total, promoted] = await Promise.all([
     listJournalEntries({ kind: kind as never, page, pageSize: PAGE_SIZE }),
     countPublishedContent(),

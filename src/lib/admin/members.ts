@@ -161,7 +161,7 @@ export async function listMembers(options: {
   search?: string;
   page: number;
 }) {
-  const page = Math.max(1, Math.floor(options.page) || 1);
+  const page = Math.min(10_000, Math.max(1, Math.floor(options.page) || 1));
 
   const filters = [];
   if (options.communityId) filters.push(eq(communityMembers.communityId, options.communityId));

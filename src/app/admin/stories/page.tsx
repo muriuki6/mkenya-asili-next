@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { inArray } from "drizzle-orm";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Admin · Story pages" };
 export default async function AdminStoriesPage({ searchParams }: { searchParams: { q?: string; page?: string; error?: string } }) {
   await requirePermission("products.update", "/admin/stories");
   const siteOrigin = getRequestSiteOrigin();
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const { rows, totalPages } = await listBracelets(searchParams.q, page);
   const custom = rows.length ? await db.select({ id: storyContent.braceletId }).from(storyContent).where(inArray(storyContent.braceletId, rows.map((r) => r.id))) : [];
   const customised = new Set(custom.map((c) => c.id));

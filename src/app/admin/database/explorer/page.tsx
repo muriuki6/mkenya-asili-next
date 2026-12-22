@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import clsx from "clsx";
@@ -71,7 +72,7 @@ export default async function ExplorerPage({ searchParams }: { searchParams: SP 
 
 function TableView({ name, type, sp, href }: { name: string; type: "table" | "view"; sp: SP; href: (o: Partial<SP>) => string }) {
   const info = describeTable(name);
-  const page = Math.max(1, Number(sp.page ?? "1") || 1);
+  const page = parsePage(sp.page);
   const dir = sp.dir === "desc" ? "desc" : "asc";
   const res = browseTable({ table: name, page, pageSize: PAGE_SIZE, q: sp.q, sort: sp.sort, dir });
   const totalPages = Math.max(1, Math.ceil(res.total / PAGE_SIZE));

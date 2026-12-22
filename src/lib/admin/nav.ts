@@ -295,25 +295,25 @@ export const ADMIN_NAV: AdminNavEntry[] = [
     permission: "settings.view",
     items: [
       {
-        label: "Overview",
+        label: "General",
         href: "/admin/settings",
         status: "live",
         permission: "settings.view",
-        blurb: "Platform configuration and operational settings."
+        blurb: "Business details, tax, minimum order, promotion bar, search and sharing, and which sign-in and email services are connected."
       },
       {
-        label: "Delivery methods",
+        label: "Delivery",
         href: "/admin/settings/shipping",
         status: "live",
         permission: "settings.view",
-        blurb: "Shipping options, prices and availability at checkout."
+        blurb: "Delivery methods, prices and the countries they cover."
       },
       {
         label: "Notification wording",
         href: "/admin/settings/templates",
         status: "live",
         permission: "settings.view",
-        blurb: "Customer email and notification templates."
+        blurb: "The wording of the messages customers receive."
       }
     ]
   }

@@ -439,6 +439,28 @@ export default async function HomePage() {
         </Container>
       </Section>
 
+      {/* ═══════════════ PHOTO BAND ═══════════════ */}
+      <section className="relative isolate bg-ink">
+        <Photo
+          name="craft-beadwork"
+          alt="A Maasai woman wearing elaborate beadwork at a gathering in Kajiado County, Kenya."
+          ratio="panorama"
+          quality={74}
+          sizes="100vw"
+          className="h-[52vh] min-h-[340px] w-full"
+          imgClassName="object-cover"
+        />
+        <div aria-hidden="true" className="scrim-flat absolute inset-0" />
+        <Container className="absolute inset-x-0 bottom-0 pb-8">
+          <p className="max-w-xl font-display text-[clamp(1.35rem,1rem+1.4vw,2rem)] leading-tight text-bone">
+            The craft is the evidence. Everything the passport claims can be seen in the making.
+          </p>
+          <p className="mt-3 font-mono text-label uppercase tracking-wider text-bone/50">
+            Kajiado County, Kenya · beadwork
+          </p>
+        </Container>
+      </section>
+
       {/* ═══════════════ JOURNEY ═══════════════ */}
       <Section
         id="journey"

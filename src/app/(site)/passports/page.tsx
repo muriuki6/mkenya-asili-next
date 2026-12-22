@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPassportRegistry, getPassportCommunities } from "@/lib/queries/passport";
@@ -23,7 +24,7 @@ export default async function PassportsPage({
 }) {
   const search = searchParams.search?.trim() || undefined;
   const community = searchParams.community || undefined;
-  const page = Number(searchParams.page) || 1;
+  const page = parsePage(searchParams.page);
 
   const [registry, communities] = await Promise.all([
     getPassportRegistry({ search, community, page }),

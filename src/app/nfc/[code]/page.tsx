@@ -1,8 +1,13 @@
-import StoryHome from "../../story/[code]/page";
+import StoryHome, { generateMetadata as storyMetadata } from "../../story/[code]/page";
 import { NfcStoryTopBar, NfcStoryBottomNav } from "./NfcStoryChrome";
 
 /** Render the bracelet's real story page at its NFC tag address. */
 export const dynamic = "force-dynamic";
+
+/** The tag address carries the same title as the story page it shows (it had none). */
+export function generateMetadata({ params }: { params: { code: string } }) {
+  return storyMetadata({ params });
+}
 
 export default async function NfcStoryPage({
   params

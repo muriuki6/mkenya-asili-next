@@ -53,7 +53,7 @@ export default async function SettingsPage({
         <div className="mt-4 max-w-3xl" role="status"><Alert tone="success">Profile saved.</Alert></div>
       )}
       {searchParams.success === "password" && (
-        <div className="mt-4 max-w-3xl" role="status"><Alert tone="success">Password updated.</Alert></div>
+        <div className="mt-4 max-w-3xl" role="status"><Alert tone="success">Password updated. Your other devices were signed out.</Alert></div>
       )}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-7">

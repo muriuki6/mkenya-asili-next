@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/pagination";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedCollection } from "@/lib/queries/collections";
@@ -24,7 +25,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
   const collection = await getPublishedCollection(params.slug);
   if (!collection) notFound();
 
-  const page = Math.max(1, Number(searchParams.page ?? "1") || 1);
+  const page = parsePage(searchParams.page);
   const { items, totalPages } = await getShopListing({ collection: collection.label, sort: "newest", page, pageSize: 12 });
   const primaryImages = await getPrimaryImagesBySlug(items.map((i) => i.designSlug));
 

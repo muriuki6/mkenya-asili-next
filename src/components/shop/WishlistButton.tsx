@@ -4,12 +4,13 @@ import { useState } from "react";
 import { addToWishlistAction } from "@/lib/wishlist-actions";
 import { Button } from "@/components/ui/Button";
 
-export function WishlistButton({ designId, isInWishlist = false }: { designId: string; isInWishlist?: boolean }) {
+export function WishlistButton({ designId, isInWishlist = false, returnTo }: { designId: string; isInWishlist?: boolean; returnTo?: string }) {
   const [loading, setLoading] = useState(false);
 
   return (
     <form action={addToWishlistAction} onSubmit={() => setLoading(true)}>
       <input type="hidden" name="designId" value={designId} />
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
       <Button
         type="submit"
         variant="outline"

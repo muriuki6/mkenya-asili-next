@@ -5,9 +5,7 @@ import Link from "next/link";
  * fixed layer: it scrolls away, and only the bar stays.
  *
  * What it says is either the promotion an admin has set (Settings, `promo.text`
- * and `promo.href`) or one thing the site really does: every piece carries a
- * digital passport, with a way to look one up. It never states a discount, a
- * delivery time or an offer that is not in the settings.
+ * and `promo.href`) or the site's brand message and digital passport note.
  */
 function Shield() {
   return (
@@ -26,22 +24,27 @@ function Arrow() {
 }
 
 export function AnnouncementBar({ promo }: { promo?: { text: string; href?: string } | null }) {
-  const text = promo?.text || "Every piece carries a digital passport";
-  const href = promo?.text ? promo.href : "/passports";
+  const defaultPromo = !promo?.text;
+  const text = promo?.text || "";
 
   return (
-    <div className="flex h-[var(--strip-h)] items-center overflow-hidden bg-brand-deep text-white">
-      <div className="mx-auto flex w-full max-w-[1280px] items-center justify-center px-4 text-[0.875rem] font-medium sm:px-6 lg:px-10">
-        {href ? (
-          <Link href={href} className="group inline-flex min-w-0 items-center gap-2.5 underline-offset-4 hover:underline">
+    <div className="flex min-h-[var(--strip-h)] items-center overflow-hidden bg-brand-deep text-white">
+      <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-3 px-3 py-1 text-[0.6rem] font-medium sm:px-6 sm:text-[0.875rem] lg:px-10">
+        {defaultPromo ? (
+          <>
+            <span className="min-w-0 text-left leading-tight">Authentic Kenyan crafts · Empowering communities · Preserving our heritage</span>
+            <span className="shrink-0 text-right leading-tight">Every piece carries a digital passport</span>
+          </>
+        ) : promo.href ? (
+          <Link href={promo.href} className="group mx-auto inline-flex min-w-0 items-center gap-2.5 underline-offset-4 hover:underline">
             <Shield />
-            <span className="min-w-0 truncate">{text}</span>
+            <span className="truncate">{text}</span>
             <Arrow />
           </Link>
         ) : (
-          <p className="inline-flex min-w-0 items-center gap-2.5">
+          <p className="mx-auto inline-flex min-w-0 items-center gap-2.5">
             <Shield />
-            <span className="min-w-0 truncate">{text}</span>
+            <span className="truncate">{text}</span>
           </p>
         )}
       </div>

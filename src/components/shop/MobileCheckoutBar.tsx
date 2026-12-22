@@ -42,11 +42,13 @@ export function MobileCheckoutBar({
 export function MobileSubmitBar({
   formId,
   label,
-  amount
+  amount,
+  disabled = false
 }: {
   formId: string;
   label: string;
   amount: React.ReactNode;
+  disabled?: boolean;
 }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 pb-safe shadow-[0_-12px_30px_-20px_rgb(20_10_10/0.4)] backdrop-blur lg:hidden">
@@ -58,7 +60,8 @@ export function MobileSubmitBar({
         <button
           type="submit"
           form={formId}
-          className="inline-flex min-h-[46px] flex-none items-center rounded-[10px] bg-brand px-5 text-[0.9375rem] font-medium text-white transition-colors hover:bg-brand-deep"
+          disabled={disabled}
+          className="inline-flex min-h-[46px] flex-none items-center rounded-[10px] bg-brand px-5 text-[0.9375rem] font-medium text-white transition-colors hover:bg-brand-deep disabled:pointer-events-none disabled:opacity-45"
         >
           {label}
         </button>

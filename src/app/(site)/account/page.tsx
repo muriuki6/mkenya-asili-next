@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { BeadRing } from "@/components/account/BeadRing";
+import { Badge } from "@/components/ui/Badge";
+import { Swatch } from "@/components/ui/Swatch";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/guard";
@@ -142,6 +145,56 @@ export default async function AccountOverviewPage() {
           </div>
         </section>
       )}
+
+      <section aria-labelledby="bracelets" className={`${ACARD} p-5`}>
+        <h2 id="bracelets" className="font-display text-[1.25rem] font-semibold text-ink">Your bracelets</h2>
+        {bracelets.length === 0 ? (
+          <div className="mt-3 flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+            <BeadRing beads={[]} size={84} className="text-brand/60" />
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-[1.125rem] font-semibold text-ink">Your ring is empty</p>
+              <p className="mt-1 max-w-measure text-[0.9375rem] text-stone">
+                Every bracelet you own adds its colours to the pattern around your photo. Each one is a one-off, made by a named artisan.
+              </p>
+            </div>
+            <Link href="/shop" className={PILL_SOLID}>
+              Browse the collection
+              <AIcon name="arrow" size={17} />
+            </Link>
+          </div>
+        ) : (
+          <ul
+            className={
+              "-mx-5 mt-3 flex snap-x gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:overflow-visible sm:px-0 " +
+              (bracelets.length === 1 ? "sm:max-w-md sm:grid-cols-1" : bracelets.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3")
+            }
+          >
+            {bracelets.map((b) => (
+              <li key={b.code} className="relative w-[17rem] flex-none snap-start sm:w-auto">
+                <div className="flex h-full items-center gap-3.5 rounded-[1rem] bg-white p-3.5 ring-1 ring-ink/10">
+                  <Link href={`/bracelet/${b.code}`} tabIndex={-1} aria-hidden="true" className="flex-none">
+                    <Swatch colors={b.designColors} size={64} />
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/bracelet/${b.code}`} className="block hover:text-brand-deep">
+                      <span className="block [overflow-wrap:anywhere] font-display text-[1.0625rem] font-semibold leading-tight">{b.designName}</span>
+                      <span className="block font-mono text-meta text-stone">{b.code}</span>
+                    </Link>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <Badge tone={b.status === "ACTIVATED" ? "brand" : "ink"}>
+                        {b.status === "ACTIVATED" ? "Activated" : "Not yet activated"}
+                      </Badge>
+                      {b.status !== "ACTIVATED" && (
+                        <Link href={`/bracelet/${b.code}`} className={`${PILL_SOLID} !min-h-[38px] !px-4 !text-[0.875rem]`}>Activate now</Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[1.2fr_1fr]">
         <section aria-labelledby="orders" className={`${ACARD} p-5`}>

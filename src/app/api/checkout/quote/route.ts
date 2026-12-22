@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCartItems } from "@/lib/cart";
 import { computeTotals, discountAmountUSD, discountProblem, shippingFor } from "@/lib/pricing";
+import { ipFrom, rateLimit, waitText } from "@/lib/rate-limit";
 import { activeShipping, findDiscount, getSettings, minOrderUSD, taxRule } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -18,8 +19,15 @@ export async function POST(req: Request) {
   const settings = await getSettings();
   const ship = shippingFor(await activeShipping(), body.methodId || null, String(body.country ?? ""), subtotal);
   const code = String(body.code ?? "").trim();
-  const discount = code ? await findDiscount(code) : null;
-  const discountError = code ? discountProblem(discount, subtotal) : null;
+  // A discount box is a guessing target, so tries are limited per visitor (the totals still return).
+  const tries = code ? rateLimit(`quote-code:${ipFrom((n) => req.headers.get(n))}`, 40, 10 * 60_000) : null;
+  const throttled = tries !== null && !tries.ok;
+  const discount = code && !throttled ? await findDiscount(code) : null;
+  const discountError = code
+    ? throttled
+      ? `Too many code attempts. Please try again in ${waitText(tries.retryAfterSec)}.`
+      : discountProblem(discount, subtotal)
+    : null;
   const tax = taxRule(settings);
   const totals = computeTotals({
     subtotalUSD: subtotal,

@@ -58,11 +58,21 @@ export const viewport = {
  * The session work lives here rather than in the app root so the admin area does
  * not pay for a cart count and a notification query it will never use.
  */
+/**
+ * Reading the cookies makes a route dynamic by throwing a signal Next.js expects to
+ * see. Swallowing it with the rest of the errors worked, but printed a long error for
+ * every page at build time. Let that one signal through; keep handling real failures.
+ */
+function rethrowIfDynamic(error: unknown): void {
+  if ((error as { digest?: string } | null)?.digest === "DYNAMIC_SERVER_USAGE") throw error;
+}
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   let user: CurrentUser | null = null;
   try {
     user = await getCurrentUser();
   } catch (error) {
+    rethrowIfDynamic(error);
     console.error("[site-layout] Could not load the current session; rendering as signed out.", error);
   }
 
@@ -70,6 +80,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   try {
     cartCount = await getCartCount();
   } catch (error) {
+    rethrowIfDynamic(error);
     console.error("[site-layout] Could not load the cart count; omitting it from the header.", error);
   }
 

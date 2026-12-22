@@ -64,3 +64,18 @@ Restyled to the two mockups on the site's white background. Layout and wording o
 - **Order Details (`/account/orders/[id]`)**: four-step progress (Order Placed, Payment Confirmed, Processing, Fulfilled; a cancelled order shows two), item card, Order Progress, Items, and an Order Summary built from the order's own amounts. Tax and Discount lines appear only when they are above zero. It is labelled "Fulfilled" because that is the status the data has; there is no "Delivered", and no dates are made up.
 - **Responsive**: item cards stack on tablets (the summary sits beside them there), go side by side from 1024px, and stay in one column on phones. Checked 320 to 1440px and at 200% text with no sideways scrolling, including the cart, both order pages and checkout.
 - **Files**: `components/shop/OrderBits.tsx` (new shared pieces), `RemoveFromCartButton.tsx` (icon and text variants), `SummaryDisclosure.tsx` (the phone total row now wraps instead of overflowing at very large text), and the two pages.
+
+## Current announcement strip (customized)
+
+The announcement strip remains 48px high. The default message is presented in
+two parts:
+
+- "Authentic Kenyan crafts · Empowering communities · Preserving our heritage"
+- "Every piece carries a digital passport"
+
+The layout retains responsive spacing and smaller mobile typography. An admin
+promotion replaces both default messages and is displayed centrally.
+
+The 48px value in `app/globals.css` and the corresponding dimensions documented
+in `components/layout/header-dims.ts` must remain consistent. Do not restore
+V19's 32px fixed-height strip.

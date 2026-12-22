@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import Link from "next/link";
 import { Seal } from "@/components/ui/Seal";
 import type { FeaturedBraceletData } from "./HeroTap";
@@ -16,15 +16,23 @@ export default function PassportPreview({
   onClose: () => void;
   returnFocusTo?: React.RefObject<HTMLElement> | (() => HTMLElement | null);
 }) {
+  // The home page mounts one preview per hero (phone and desktop), so the ids must not be shared.
+  const uid = useId();
+  const titleId = `passport-preview-title-${uid}`;
+  const descId = `passport-preview-desc-${uid}`;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  // Focus goes back to the trigger only after the passport has really been open,
+  // not on the first render (that put a focus ring on the button at page load).
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
     if (open) {
+      wasOpenRef.current = true;
       lastFocusedRef.current = document.activeElement as HTMLElement | null;
       if (!dialog.open) {
         dialog.showModal();
@@ -42,7 +50,9 @@ export default function PassportPreview({
       if (dialog.open) {
         dialog.close();
       }
-      // Return focus
+      // Return focus, but only if it was open.
+      if (!wasOpenRef.current) return;
+      wasOpenRef.current = false;
       const getFocusTarget = () => {
         if (typeof returnFocusTo === "function") {
           return returnFocusTo();
@@ -98,8 +108,8 @@ export default function PassportPreview({
       ref={dialogRef}
       className="passport-preview"
       onClick={handleScrimClick}
-      aria-labelledby="passport-preview-title"
-      aria-describedby="passport-preview-desc"
+      aria-labelledby={titleId}
+      aria-describedby={descId}
     >
       <div className="passport-preview__card" role="document">
         <div className="passport-preview__top-rule" aria-hidden="true" />
@@ -130,7 +140,7 @@ export default function PassportPreview({
 
         <div className="passport-preview__body">
           <h2
-            id="passport-preview-title"
+            id={titleId}
             ref={titleRef}
             tabIndex={-1}
             className="passport-preview__title"
@@ -171,7 +181,7 @@ export default function PassportPreview({
             </div>
           </dl>
 
-          <p id="passport-preview-desc" className="passport-preview__explain">
+          <p id={descId} className="passport-preview__explain">
             This is the page the tag on the bracelet opens on a phone.
           </p>
 
