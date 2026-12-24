@@ -91,7 +91,7 @@ domain (it refuses `localhost` and plain `http`).
         APPLE_CLIENT_ID   = com.yourname.mkenyaasili.web      (the Services ID)
         APPLE_TEAM_ID     = ABCDE12345
         APPLE_KEY_ID      = FGHIJ67890
-        APPLE_PRIVATE_KEY = "YOUR_APPLE_PRIVATE_KEY_HERE"
+        APPLE_PRIVATE_KEY = -----BEGIN PRIVATE KEY-----\nMIGT...\n-----END PRIVATE KEY-----
 
    `APPLE_PRIVATE_KEY` may be pasted either with real line breaks or as one line with
    `\n` between the lines. Surrounding quotes are tolerated.

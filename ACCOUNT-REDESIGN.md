@@ -65,17 +65,63 @@ Restyled to the two mockups on the site's white background. Layout and wording o
 - **Responsive**: item cards stack on tablets (the summary sits beside them there), go side by side from 1024px, and stay in one column on phones. Checked 320 to 1440px and at 200% text with no sideways scrolling, including the cart, both order pages and checkout.
 - **Files**: `components/shop/OrderBits.tsx` (new shared pieces), `RemoveFromCartButton.tsx` (icon and text variants), `SummaryDisclosure.tsx` (the phone total row now wraps instead of overflowing at very large text), and the two pages.
 
-## Current announcement strip (customized)
+## v18-v20: the top strip
 
-The announcement strip remains 48px high. The default message is presented in
-two parts:
+The strip above the header is the original maroon one again, exactly as it was before the red shield version: small uppercase monospace type on dark maroon, "Authentic Kenyan crafts · Empowering communities · Preserving our heritage" on the left and "Every piece carries a digital passport" on the right (the last part of the tagline drops out below 1280px so it never gets cut off; phones show just the passport line, centred). An admin promotion (Settings) still replaces the text, centred.
 
-- "Authentic Kenyan crafts · Empowering communities · Preserving our heritage"
-- "Every piece carries a digital passport"
+Only `components/layout/AnnouncementBar.tsx` differs from v17. `app/globals.css` is the same as in v17 (an animation added in v19 for a phone marquee was taken out again). The strip is 32px high, as before.
 
-The layout retains responsive spacing and smaller mobile typography. An admin
-promotion replaces both default messages and is displayed centrally.
+## v21: phone landing, "In Your Hand"
 
-The 48px value in `app/globals.css` and the corresponding dimensions documented
-in `components/layout/header-dims.ts` must remain consistent. Do not restore
-V19's 32px fixed-height strip.
+The first screen of Home on phones and tablets (below 1024px) is now the live bracelet itself, floating on a dark field like the desktop hero. Desktop is untouched.
+
+- **What it shows:** the same canvas bracelet as the desktop hero (drag to turn it, "Weave a new pattern"), a **Tap the bracelet** button, the featured piece's name, the headline "Carry the culture. *Discover the story.*", the one-line promise and two buttons: **The Collection** (`/shop`) and **Open a passport** (the featured piece's own passport).
+- **Tap the bracelet** turns the plate to face you and opens that piece's real passport preview (name, artisan, community, county, edition, date, "Open the full passport"). Everything in it comes from the featured piece in the database (`getFeaturedBracelet()`); nothing is written into the page.
+- **The bracelet pattern** comes from the drawing engine's own weave, not from the piece's colours, so it can differ from the photograph of the real piece.
+- **No featured piece:** the previous portrait hero is shown instead, so the page never has an empty first screen.
+- **Dark field (revised):** the first screen sits on the same dark field as the desktop hero (ink, a soft red glow, a fine grain), full width, with the headline and buttons in light type; everything below it stays white and the header stays white. `HeroTap`/`HeroBracelet` take `large` (the bigger bracelet) separately from `tone`, so the phone uses `large` on the normal dark tone and the desktop call is unchanged. The phone hides the second "Read the passport" button because "Tap the bracelet" and "Open a passport" already do that.
+- **Light tone (not used by the page now):** `HeroBracelet` and `HeroTap` take an optional `tone="light"`. The engine gets a larger bracelet and a softer shadow (new optional constructor options `radiusScale`, `shadowAlpha`, `heightRatio` in `lib/bracelet/artifact-canvas.ts`; the defaults are the old values, so the dark desktop hero draws exactly as before). Control colours for the light tone are in `app/globals.css` under `[data-tone="light"]`.
+- **Small fix that also affects desktop:** `PassportPreview` used to hand keyboard focus to the "Read the passport" button when the page loaded, which drew a focus ring there. Focus now returns to the trigger only after the preview has actually been open.
+- **Files:** `app/(site)/page.tsx` (builds the featured-piece data once and passes it to both heroes), `components/home/MobileLanding.tsx`, `HeroTap.tsx`, `HeroBracelet.tsx`, `PassportPreview.tsx`, `lib/bracelet/artifact-canvas.ts`, `app/globals.css`. No schema, route or API changes.
+- **Checked:** 320 to 1440px and 200% text with no sideways scrolling; tap, Escape, close button and focus return; weave; tablet and desktop screenshots.
+
+## v22: bug-fix pass, working password reset, social sign-in hardening
+
+No schema, migration or data changes; the same tables are used (a reset token is now stored as a SHA-256 hash in the existing `token` column, so reset links issued before this update stop working, which is intended). Setup for the keys is in `SOCIAL-LOGIN.md`.
+
+**Security**
+- **Forgot password now sends an email** (Resend over HTTPS, `RESEND_API_KEY` + `MAIL_FROM`). Before, the reset link was printed on the page for anyone who typed an address, which let a stranger take over any account. The page now always says "Check your email", whether or not the address exists. Links last 30 minutes, work once, and using one signs out every other device and sends a "your password was changed" notice. Without mail configured, production says "We couldn't send that email"; only `npm run dev` shows the link, for testing.
+- **Changing your password** (Account → Settings) also signs out your other devices.
+- **Login, register, forgot and reset are rate-limited** (per account and per visitor). The counters are in each server's memory, so on Vercel they are per instance.
+- **Open redirect closed:** `?next=//evil.example` (and `/\`, control characters, over-long values) no longer redirects off-site after sign-in, register, or social sign-in (`lib/safe-redirect.ts`).
+- Login now takes the same time whether or not the account exists, and tells suspended/deactivated accounts why they cannot sign in instead of silently returning to the form.
+- Expired sessions are purged when a new one is created.
+- **Checkout without a gateway:** in production, an order with no M-Pesa/Pesapal configured used to be marked paid automatically. Checkout is now shown as paused (all Place-order buttons disabled, server refuses too) unless `ALLOW_DEMO_ORDERS=1` is set.
+
+**Social sign-in (Google, Facebook, Apple)**
+- The return address is now derived from `NEXT_PUBLIC_SITE_URL` (or the live request host behind a proxy), not guessed; Facebook uses the unversioned Graph API unless `FACEBOOK_GRAPH_VERSION` is set; the Apple key tolerates quotes and `\n`.
+- Every failure now says what is wrong ("not switched on", "return address doesn't match", "Facebook gave no email") and logs the provider's error code (never a secret) to the server log.
+- The callback also refuses accounts that are disabled. Tested start → callback → session → redirect → new account against stand-in Google and Facebook servers; Apple could not be run end to end (it needs a real signed token from Apple).
+- **Admin → Settings → Connections** shows what is switched on and the exact return addresses.
+
+**Other bugs fixed**
+- Admin Settings, Delivery and Notification wording were unreachable from the sidebar; now linked.
+- Page numbers such as `?page=99999999999999999999` caused a server error on 18 list pages; now clamped (`lib/pagination.ts`).
+- Activating a bracelet twice at once, or claiming a share reward twice at once, could award points twice; both are now single atomic steps.
+- Product page: the wishlist button now shows "In Wishlist" when the piece is already saved, and a signed-out visitor returns to that piece after signing in (it used to land on the shop).
+- Menu button label read "Open the The Collection menu".
+- Duplicate element ids on Home (passport preview), a heading missing on the application-status page, several unlabeled admin search/select fields.
+- A test referred to a permission that does not exist (type error); fixed. The build log no longer fills with "Could not load the current session" noise.
+
+**Not done:** `npm audit` still lists advisories. Almost all need major upgrades (Next 16, zod 4, eslint 10, drizzle-kit) that should be done on your machine and tested; none of the issues were found to be reachable in this code (no raw SQL identifiers; zod runs on small forms only).
+
+## v23: second bug-hunt pass
+
+Small fixes found after v22; no schema or data changes.
+- **NFC tag pages** (`/nfc/<code>` and its sections) had no page title; they now carry the same title as the story page they show.
+- **Reset-password** "link expired / missing" states now have a proper page heading.
+- **Discount codes:** the checkout preview let anyone try codes without limit; it is now capped at 40 tries per 10 minutes per visitor (the totals still return). Redeeming a code was already atomic.
+- **Input lengths:** login (email, password), the checkout delivery fields and the Become-an-artisan form now have sensible maximum lengths, so a very large submission is refused instead of stored.
+- **Build log:** the Home, shop, product and header pages no longer print a long "Dynamic server usage" error for each page during `next build` (`lib/dynamic.ts`).
+- **Dependencies:** `package-lock.json` is updated with the fixes that do not need a major upgrade (ws, source-map-js and several dev tools: esbuild, tsx, typescript-eslint, cross-spawn, semver). `package.json` is unchanged. Type-check, lint, 585 tests and a production build pass on a clean `npm ci` of this lockfile. Still open: Next 16 and zod 4 (major upgrades) and drizzle-orm 0.45.4.
+- Checked and found sound: access to other people's orders (404), admin pages and exports for customers/artisans/visitors (redirected), the backup-download path, photo upload validation, cart handling of sold pieces and tampered cookies.

@@ -25,6 +25,7 @@ import { MobileLanding } from "@/components/home/MobileLanding";
 import GoldenRule from "@/components/home/GoldenRule";
 import { PillCta } from "@/components/home/PillCta";
 import { BookLine, PeopleLine, PatternLine, BoxLine, LinkLine, BagLine } from "@/components/home/JourneyGlyphs";
+import { rethrowIfDynamic } from "@/lib/dynamic";
 
 export const metadata: Metadata = {
   title: "Mkenya Asili — Discover Kenya's Culture & Heritage",
@@ -133,6 +134,7 @@ export default async function HomePage() {
     impact = impactSummary;
     prices = priceRange;
   } catch (error) {
+    rethrowIfDynamic(error);
     liveDataAvailable = false;
     console.error("[home] Live catalogue and impact data could not be loaded; rendering the editorial page without those sections.", error);
   }
@@ -144,6 +146,7 @@ export default async function HomePage() {
     try {
       story = await getFeaturedStory(featured.id);
     } catch (error) {
+    rethrowIfDynamic(error);
       console.error("[home] The featured bracelet story could not be loaded; omitting that section.", error);
     }
   }
@@ -155,6 +158,7 @@ export default async function HomePage() {
   try {
     featuredStories = await getFeaturedStories(3);
   } catch (error) {
+    rethrowIfDynamic(error);
     console.error("[home] Promoted journal entries could not be loaded; omitting that band.", error);
   }
 
@@ -168,6 +172,23 @@ export default async function HomePage() {
     lon: c.lon
   }));
 
+  // The featured piece as the live bracelet and its passport need it: shared by
+  // the desktop hero and the phone landing, so both show the same real piece.
+  const heroFeatured = featured
+    ? {
+        code: featured.code,
+        designName: featured.designName,
+        designColors: featured.designColors,
+        artisanName: featured.artisanName,
+        communityName: featured.communityName,
+        collection: featured.collection || "The Collection",
+        editionNumber: featured.editionNumber,
+        editionSize: featured.editionSize,
+        county: featured.county,
+        createdLabel: formatDate(featured.createdAt)
+      }
+    : null;
+
   return (
     <>
       {/* Phones and tablets open with their own landing page (the hero, Newly Added,
@@ -175,7 +196,7 @@ export default async function HomePage() {
           dark desktop hero below. Every section after the hero is the same on every
           screen size, so a phone reads on into the story, the questions, the
           communities and the impact exactly as the desktop does. */}
-      <MobileLanding />
+      <MobileLanding featured={heroFeatured} />
       <div className="max-lg:hidden">
       {/* ═══════════════ HERO ═══════════════
           The object is the photograph now. There is no image behind it and no
@@ -264,23 +285,10 @@ export default async function HomePage() {
 
             {/* The object. In the flow on narrow screens, in the second column
                 on wide ones. No wrapper box, no border, no background. */}
-            {featured && (
+            {heroFeatured && (
               <div className="animate-fade-rise order-1 lg:order-2" style={{ animationDelay: "120ms" }}>
                 <div className="mx-auto w-full max-w-[30rem] lg:max-w-none">
-                  <HeroTap
-                    featured={{
-                      code: featured.code,
-                      designName: featured.designName,
-                      designColors: featured.designColors,
-                      artisanName: featured.artisanName,
-                      communityName: featured.communityName,
-                      collection: featured.collection || "The Collection",
-                      editionNumber: featured.editionNumber,
-                      editionSize: featured.editionSize,
-                      county: featured.county,
-                      createdLabel: formatDate(featured.createdAt)
-                    }}
-                  />
+                  <HeroTap featured={heroFeatured} />
                 </div>
               </div>
             )}

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { BeadRing } from "@/components/account/BeadRing";
-import { Badge } from "@/components/ui/Badge";
-import { Swatch } from "@/components/ui/Swatch";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/guard";
 import { getUserOrders, getUserOwnedBracelets, getRewardsSummary, tierFor } from "@/lib/queries/account";
 import { getProfileRow } from "@/lib/queries/profile";
+import { Swatch } from "@/components/ui/Swatch";
+import { Badge } from "@/components/ui/Badge";
+import { BeadRing } from "@/components/account/BeadRing";
 import { PassportCard } from "@/components/account/PassportCard";
 import { AccountHeading, ACARD, AIcon, IconBadge, PILL_SOLID, PILL_OUTLINE } from "@/components/account/AccountBits";
 import { formatUSD, formatKes, usdToKes, USD_TO_KES_RATE, formatDate } from "@/lib/money";

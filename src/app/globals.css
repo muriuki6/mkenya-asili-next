@@ -172,7 +172,7 @@
     /* The header's box, in one place. The announcement strip scrolls away; the
        bar stays. Every offset below (anchors, panel heights, the home hero's
        tuck under the bar) reads these, so they cannot drift apart. */
-    --strip-h: 48px;
+    --strip-h: 32px;
     --bar-h: 64px;
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
@@ -553,6 +553,17 @@
   }
   .artifact-bracelet-tools [aria-live] {
     transition: opacity 0.4s;
+  }
+  /* The same controls on a white page (the phone landing): ink text and
+     the full brand red instead of the pale tint made for a dark ground. */
+  [data-tone="light"] .artifact-bracelet-tools {
+    color: rgb(var(--charcoal-rgb) / 0.72);
+  }
+  [data-tone="light"] .artifact-bracelet-weave {
+    color: rgb(var(--brand-rgb));
+  }
+  [data-tone="light"] .artifact-bracelet-tap {
+    color: #fff;
   }
 
   .scanphone-layer {
